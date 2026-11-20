@@ -1,0 +1,453 @@
+import { loadReadingPreferences, loadSpellingResults, READING_FONT, readStudyValue, saveStudyValue, studyKeys } from "./studyStorage";
+import { sentenceIndex } from "../courses/identity";
+import { wordStatuses } from "../../store/session";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Bookmark, Volume2 } from "lucide-react";
+import { playingSentence, sentenceBookmarked, toggleSentenceBookmark } from "../courses/reading";
+import { useAtlas } from "../../atlas/context";
+import { REVEAL_KEYS, useRevealShortcut } from "../../lib/revealShortcut";
+import { openWord, useLocation } from "../../lib/router";
+import { useCourseCatalog } from "../courses/useCourseCatalog";
+import { prepareCourse, type CourseReference, type PreparedCourse } from "../courses/sourceAdapter";
+import { play as playSpeech, stopAudio } from "../../lib/audio";
+import { store, useStore } from "../../store/store";
+import { backfillCourseWords, toggleCourseReview } from "../../store/learningEvents";
+import { resolveWord } from "../../lib/wordLookup";
+import { toast } from "../../ui/Toast";
+import { escapeRegex } from "./ethanVocabulary";
+import { EthanReview } from "./EthanReview";
+import { EthanSentenceStudy, type EthanStudyProps } from "./EthanSentenceStudy";
+import { addSpellingCards, sentenceReviewKey } from "./ethanSpelling";
+import type { AudioRange } from "./sentenceStudy";
+import { SceneTabs } from "./SceneTabs";
+import { LookupText } from "../../ui/LookupText";
+import { LocalDictionary } from "./LocalDictionary";
+import { importedReviewCards } from "./ethanLibrary";
+
+export function EthanLesson() {
+  const { route } = useLocation();
+  const library = route.page === "ethan-lesson" ? route.library : undefined;
+  const catalog = useCourseCatalog(library);
+  const { tracks, selectionKey, series, wordmap, coverage } = catalog;
+  const [preferred, setPreferred] = useState(() => Number(readStudyValue(selectionKey)) || 1);
+  useEffect(() => { setPreferred(Number(readStudyValue(selectionKey)) || 1); }, [selectionKey]);
+  const episode = tracks.find((track) => track.studyId === preferred) ?? tracks[0];
+  return (
+    <div className="page ngsl-page">
+      <header className="page-head"><h1 className="display">按场景学习</h1></header>
+      <SceneTabs ethan />
+      <label className="ethan-jump scene-picker ethan-episode-picker">
+        {series} 分集
+        <select value={episode?.studyId ?? ""} onChange={(event) => {
+          const id = Number(event.target.value);
+          setPreferred(id);
+          saveStudyValue(selectionKey, id);
+        }}>
+          {tracks.map(({ studyId, title, number }) => <option key={studyId} value={studyId}>
+            {String(number).padStart(2, "0")} {title}
+          </option>)}
+        </select>
+      </label>
+      {coverage && <p className="ngsl-count">
+        已导入 {tracks.length} 集 · 原站统计 {coverage.uniqueWords.toLocaleString()} 个不同拼写 ·
+        与 NGSL 同拼写 {coverage.exact.toLocaleString()} 词，词形还原后覆盖 {coverage.ngslCovered.toLocaleString()} / {coverage.ngslTotal.toLocaleString()} 个词元
+        {" · "}<a className="scene-word" href={catalog.coverageUrl} download>下载对照表</a>
+      </p>}
+      {episode ? <EthanEpisode key={episode.studyId} reference={episode} wordmap={wordmap} />
+        : <p role="status">正在读取导入课程；若尚未导入，请点击「导入音频」。</p>}
+    </div>
+  );
+}
+
+function EthanEpisode({ reference, wordmap }: { reference: CourseReference; wordmap: Readonly<Record<string, string>> }) {
+  const atlas = useAtlas();
+  const accent = useStore((state) => state.settings.accent);
+  const { studyId: id, lessonUrl, audioUrl, series } = reference;
+  const [prepared, setPrepared] = useState<PreparedCourse>();
+  const lesson = prepared?.lesson;
+  const groups = prepared?.groups ?? [];
+  const sentences = prepared?.sentences ?? [];
+  const saved = useStore((state) => state.progress.ethanCards);
+  const progress = useStore((state) => state.progress);
+  const words = useMemo(() => new Map(atlas.words.map((word) => [word.word.toLowerCase(), word])), [atlas]);
+  const learningIds = useMemo(() => new Set([...wordStatuses(progress)]
+    .filter(([, status]) => status === "学习中").map(([id]) => id)), [progress]);
+  const [readingPreferences, setReadingPreferences] = useState(loadReadingPreferences);
+  const { fontSize: readingSize, showMarks: readingMarks } = readingPreferences;
+  useEffect(() => {
+    const next = loadReadingPreferences();
+    setReadingPreferences((current) => current.fontSize === next.fontSize && current.showMarks === next.showMarks ? current : next);
+  }, [progress.studyRecords]);
+  const [playingIndex, setPlayingIndex] = useState(-1);
+  const [bookmarkTarget, setBookmarkTarget] = useState<string>();
+  const readingRoot = useRef<HTMLDivElement>(null);
+  const saveError = useStore((state) => state.saveError);
+  const [error, setError] = useState("");
+  const [audioError, setAudioError] = useState("");
+  const [deviceSpeech, setDeviceSpeech] = useState(false);
+  const [audioDuration, setAudioDuration] = useState<number>();
+  const [mode, setMode] = useState<"passage" | "sentence">("sentence");
+  const [reviewing, setReviewing] = useState(false);
+  // Refresh on entering/leaving study modes, not on every audio timeupdate render.
+  const spellingResults = useMemo(() => loadSpellingResults(String(id)), [id, mode, reviewing, progress.studyRecords]);
+  const cards = useMemo(() => {
+    if (!prepared) return new Map();
+    const cards = importedReviewCards(prepared.sentences, atlas, wordmap, String(id));
+    for (const [key, card] of prepared.extraCards) cards.set(key, card);
+    addSpellingCards(cards, prepared.sentences, words, wordmap, String(id));
+    return cards;
+  }, [id, prepared, atlas, wordmap, words]);
+  useEffect(() => {
+    if (!prepared) return;
+    const ids = Object.keys(saved).flatMap((key) => {
+      // Sentence enrollment does not imply every word in that sentence is unfamiliar.
+      if (sentenceReviewKey(key)) return [];
+      const card = cards.get(key);
+      const word = card && resolveWord((card.headword ?? card.text).toLowerCase(), words, wordmap);
+      return word ? [word.id] : [];
+    });
+    const current = store.get().progress;
+    const next = backfillCourseWords(current, ids);
+    if (next !== current) store.progress(() => next);
+  }, [prepared, cards, saved, words, wordmap]);
+  const [position, setPosition] = useState(0);
+  const [selected, setSelected] = useState<{ index: number; paragraph?: number }>();
+  const [readingLookup, setReadingLookup] = useState<{ word: string; paragraph: number }>();
+  const [showChinese, setShowChinese] = useState(false);
+  const revealScope = useRef<HTMLDivElement>(null);
+  const toggleChinese = () => setShowChinese((shown) => !shown);
+  useRevealShortcut(revealScope, toggleChinese);
+  const player = useRef<HTMLAudioElement>(null);
+  const playRequest = useRef(0);
+  const segment = useRef<{ end: number; fallback: () => void } | null>(null);
+  const fallbackRequest = useRef<AbortController>(undefined);
+  useEffect(() => () => {
+    playRequest.current++;
+    fallbackRequest.current?.abort();
+  }, []);
+
+  const passage = groups[position];
+  const phrase = selected && passage?.vocabulary[selected.index];
+  const card = phrase && cards.get(phrase.id);
+  const added = !!card && Object.hasOwn(saved, card.id);
+  const word = phrase?.headword && atlas.words.find((entry) => entry.word.toLowerCase() === phrase.headword);
+  const image = word ? atlas.img(word, "thumb") : null;
+  const targets = passage?.vocabulary.map(({ text }) => escapeRegex(text)).join("|");
+  const pattern = targets ? new RegExp("\\b(" + targets + ")\\b", "gi") : /(?!)/;
+  const bookmarkedSentences = sentences.filter((sentence) => sentenceBookmarked(progress, String(id), sentence));
+
+  useEffect(() => {
+    if (!bookmarkTarget || mode !== "passage") return;
+    const target = Array.from(readingRoot.current?.querySelectorAll<HTMLElement>("[data-sentence-id]") ?? [])
+      .find((element) => element.dataset.sentenceId === bookmarkTarget);
+    if (target) {
+      target.scrollIntoView({ block: "center", behavior: "smooth" });
+      target.focus({ preventScroll: true });
+      setBookmarkTarget(undefined);
+    }
+  }, [bookmarkTarget, position, mode]);
+
+  const syncPlayingSentence = (audio: HTMLAudioElement) => {
+    setPlayingIndex(audio.paused || audio.ended ? -1 : playingSentence(sentences, audio.currentTime));
+  };
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(lessonUrl, { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("找不到本机课程文件。");
+        const data = await response.json();
+        if (!controller.signal.aborted) setPrepared(prepareCourse(reference, data));
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setError(error instanceof Error ? error.message : "找不到可用的本机课程。");
+      });
+    return () => controller.abort();
+  }, [lessonUrl, id]);
+
+  const play = async ({ start, end, en }: AudioRange & { en: string }) => {
+    const audio = player.current;
+    const request = ++playRequest.current;
+    stopAudio();
+    fallbackRequest.current?.abort();
+    fallbackRequest.current = undefined;
+    setPlayingIndex(-1);
+    setAudioError("");
+    setDeviceSpeech(false);
+
+    const fallback = async () => {
+      if (request !== playRequest.current || fallbackRequest.current) return;
+      segment.current = null;
+      audio?.pause();
+      const controller = new AbortController();
+      fallbackRequest.current = controller;
+      const result = await playSpeech(null, en, accent, 1, () => {
+        if (request !== playRequest.current) return;
+        setDeviceSpeech(true);
+        // System speech has no cue clock; only highlight an exact single-sentence request.
+        setPlayingIndex(sentences.findIndex((sentence) => sentence.start === start && sentence.end === end));
+      }, controller.signal);
+      if (request !== playRequest.current) return;
+      setPlayingIndex(-1);
+      fallbackRequest.current = undefined;
+      if (result === "unsupported") setAudioError("缺少原声，浏览器没有可用的本机英文语音。");
+      if (result === "failed") setAudioError("系统朗读暂时无法播放。");
+    };
+
+    if (!audio || audio.error || (Number.isFinite(audio.duration) && end > audio.duration + 0.25)) {
+      await fallback();
+      return;
+    }
+
+    // Leave room for the onset of the first word without replaying the previous cue.
+    const previousEnd = lesson?.lines.reduce((end, cue) => cue.end <= start ? Math.max(end, cue.end) : end, 0) ?? 0;
+    const playbackStart = Math.max(previousEnd, start - 0.35, 0);
+    audio.pause();
+    segment.current = { end, fallback: () => void fallback() };
+    try {
+      audio.currentTime = playbackStart;
+      await audio.play();
+    } catch {
+      await fallback();
+    }
+  };
+
+  const playPassage = () => {
+    if (!lesson || !passage) return;
+    void play({
+      start: lesson.lines[passage.breaks[0]].start,
+      end: lesson.lines[passage.breaks.at(-1)! - 1].end,
+      en: lesson.lines.slice(passage.breaks[0], passage.breaks.at(-1)).map(({ en }) => en).join(" "),
+    });
+  };
+
+  const changePassage = (next: number) => {
+    if (next === position) return;
+    pauseAudio();
+    setPosition(next);
+    setSelected(undefined);
+    setReadingLookup(undefined);
+  };
+
+  const pauseAudio = () => {
+    playRequest.current++;
+    player.current?.pause();
+    segment.current = null;
+    fallbackRequest.current?.abort();
+    fallbackRequest.current = undefined;
+    setDeviceSpeech(false);
+    setPlayingIndex(-1);
+  };
+
+  const toggleReview = (id: string) => {
+    const item = cards.get(id);
+    const word = item && resolveWord((item.headword ?? item.text).toLowerCase(), words, wordmap);
+    const result = toggleCourseReview(store.get().progress, id, word?.id);
+    store.progress(() => result.progress);
+    toast(!result.added ? "已移出课程复习" : word ? `${word.word} 已加入课程复习，并进入学习中`
+      : sentenceReviewKey(id) ? "已加入整句复习" : "已加入课程复习；暂无对应词光词条，不进入每日单词学习");
+  };
+
+  const remember = (id: string) => {
+    store.progress((progress) => {
+      if (Object.keys(progress.ethanCards).some((saved) => saved === id || sentenceReviewKey(saved) === id)) return progress;
+      return { ...progress, ethanCards: { ...progress.ethanCards, [id]: null } };
+    });
+  };
+
+  const study: EthanStudyProps = {
+    episodeId: String(id), wordmap, sentences, reviewCards: cards, showChinese, toggleChinese,
+    play, pause: pauseAudio, toggleReview, remember,
+    linkedReviewBeforeCompletion: prepared?.linkedReviewBeforeCompletion,
+  };
+
+  const definition = phrase && (
+    <div className="ethan-definition" aria-label="语境释义">
+      {image && <img src={image} alt="" />}
+      <div>
+        <strong lang="en">{phrase.text}</strong>
+        <p lang="en">{phrase.meaning}</p>
+        <div className="scene-listening-actions">
+          {card && <button className="btn btn-ghost" type="button" aria-pressed={added}
+            onClick={() => toggleReview(card.id)}>{added ? "已加入复习 · 移出" : "加入复习"}</button>}
+          {word ? <button className="scene-word" type="button" onClick={() => {
+            pauseAudio();
+            openWord(word.id);
+          }}>看词光卡片 · {word.word}</button> : <LocalDictionary key={phrase.id} word={phrase.headword ?? phrase.text} />}
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div ref={lesson ? revealScope : undefined}>
+      {error && <p role="alert">{error}</p>}
+      {saveError && <p role="alert">浏览器暂时无法保存学习进度。</p>}
+      {lesson && passage && (
+        <>
+          <section className="panel scene-listening ethan-lesson" aria-label="原版音频">
+            <h2>原版音频</h2>
+            <audio ref={player} controls preload="metadata" src={audioUrl}
+              aria-label={reference.title + " 原版音频"}
+              onSeeking={(event) => {
+                syncPlayingSentence(event.currentTarget);
+                if (player.current && segment.current &&
+                    player.current.currentTime >= segment.current.end) segment.current = null;
+              }}
+              onPlay={(event) => {
+                syncPlayingSentence(event.currentTarget);
+                if (event.currentTarget.paused || !fallbackRequest.current) return;
+                fallbackRequest.current.abort();
+                fallbackRequest.current = undefined;
+                playRequest.current++;
+                setDeviceSpeech(false);
+              }}
+              onPlaying={(event) => syncPlayingSentence(event.currentTarget)}
+              onPause={() => setPlayingIndex(-1)}
+              onEnded={(event) => {
+                setPlayingIndex(-1);
+                const active = segment.current;
+                segment.current = null;
+                if (active && active.end > event.currentTarget.duration + 0.25) active.fallback();
+              }}
+              onError={() => {
+                setPlayingIndex(-1);
+                if (segment.current) segment.current.fallback();
+                else setAudioError("原声音频无法加载，单句和分段可以尝试系统朗读。");
+              }}
+              onLoadedMetadata={(event) => setAudioDuration(event.currentTarget.duration)}
+              onTimeUpdate={() => {
+                const audio = player.current;
+                if (audio && segment.current && audio.currentTime >= segment.current.end) {
+                  segment.current = null;
+                  audio.pause();
+                }
+                if (audio) syncPlayingSentence(audio);
+              }} />
+            {audioError ? <p role="alert">{audioError}</p> : deviceSpeech && <p role="status">系统朗读 · 本机英文语音</p>}
+            {audioDuration !== undefined && lesson.lines.at(-1)!.end > audioDuration + 1 &&
+              <p className="ngsl-count">原站音频短于字幕，超出原声的句子会使用系统朗读。</p>}
+            {lesson.source && <p className="ngsl-count">
+              <a href={lesson.source} target="_blank" rel="noreferrer">去 {lesson.author} 原站拼写、跟读 ↗</a>
+            </p>}
+          </section>
+          {cards.size > 0 && <EthanReview study={study} series={series} onRoundChange={setReviewing} />}
+          {!reviewing && <div className="chips scene-picker" role="group" aria-label={series + " 学习模式"}>
+            <button className={"chip-btn" + (mode === "sentence" ? " is-on" : "")} type="button"
+              aria-pressed={mode === "sentence"} onClick={() => { pauseAudio(); setMode("sentence"); }}>逐句学词</button>
+            <button className={"chip-btn" + (mode === "passage" ? " is-on" : "")} type="button"
+              aria-pressed={mode === "passage"} onClick={() => { pauseAudio(); setMode("passage"); }}>分段阅读</button>
+          </div>}
+          <div hidden={mode !== "sentence" || reviewing}>
+            <EthanSentenceStudy {...study} active={mode === "sentence" && !reviewing} />
+          </div>
+          <div hidden={mode !== "passage" || reviewing}>
+            <div className="chips scene-picker" role="group" aria-label="本集段落">
+              {groups.map(({ title }, index) => (
+                <button key={title} type="button" className={"chip-btn" + (position === index ? " is-on" : "")}
+                  aria-pressed={position === index} onClick={() => changePassage(index)}>{title}</button>
+              ))}
+            </div>
+            <section className="panel scene-listening" aria-labelledby="ethan-passage">
+              <h2 id="ethan-passage">{passage.title}</h2>
+              <div className="scene-listening-actions">
+                <button className="btn btn-ghost" type="button" onClick={() => void playPassage()}>听这段</button>
+                <button className="btn btn-ghost" type="button" aria-pressed={showChinese}
+                  onClick={toggleChinese}>{showChinese ? "隐藏中文" : "显示中文"} <kbd>{REVEAL_KEYS}</kbd></button>
+                <label className="reading-size">字号 <input aria-label="阅读字号" type="range" min={READING_FONT.min} max={READING_FONT.max} step={READING_FONT.step}
+                  value={readingSize} onChange={(event) => {
+                    const size = Number(event.target.value);
+                    setReadingPreferences((preferences) => ({ ...preferences, fontSize: size }));
+                    saveStudyValue(studyKeys.readingSize, size);
+                  }} />{readingSize}</label>
+                <label><input type="checkbox" checked={readingMarks} onChange={(event) => {
+                  const showMarks = event.target.checked;
+                  setReadingPreferences((preferences) => ({ ...preferences, showMarks }));
+                  saveStudyValue(studyKeys.readingMarks, showMarks);
+                }} /> 学习标记</label>
+              </div>
+              <details className="reading-legend ngsl-count">
+                <summary>标记说明</summary>
+                <p>喇叭：重听本句 · 书签：收藏句子 · 淡底色：当前播放句 · 金色高亮：学习中单词 · 左侧竖线：最近一次未独立拼对（用过提示、看过原文或纠错）。双击单词可以查词。</p>
+              </details>
+              <details className="reading-bookmarks ngsl-count">
+                <summary>本集收藏（{bookmarkedSentences.length}）</summary>
+                {bookmarkedSentences.length ? <ul>{bookmarkedSentences.map((sentence) => <li key={sentence.id}>
+                  <button type="button" className="scene-word" onClick={() => {
+                    const next = groups.findIndex((group) => group.title === sentence.group);
+                    if (next >= 0) changePassage(next);
+                    setBookmarkTarget(sentence.id);
+                  }}>{sentence.en}</button>
+                </li>)}</ul> : <p>点击句旁书签收藏，之后可以从这里回到原句。收藏不影响复习安排。</p>}
+              </details>
+              <div ref={readingRoot} className="ethan-reading course-reading" style={{ fontSize: readingSize }}>
+                {sentences.map((sentence, index) => {
+                  if (sentence.group !== passage.title) return null;
+                  const stableIndex = sentenceIndex(sentence, index);
+                  const result = spellingResults[stableIndex];
+                  const resultText = result === "corrected" ? "删改或拼错后完成" : result === "hint" ? "提示后完成"
+                    : result === "original" ? "看原文后完成" : result === "independent" ? "独立拼完" : "";
+                  const bookmarked = sentenceBookmarked(progress, String(id), sentence);
+                  return <div key={sentence.id ?? stableIndex} className={"reading-sentence" +
+                    (readingMarks && result && result !== "independent" ? " reading-needs-attention" : "") +
+                    (playingIndex === index ? " reading-is-playing" : "")}
+                    data-sentence-id={sentence.id} tabIndex={-1}
+                    title={readingMarks && result && result !== "independent" ? resultText : undefined}>
+                    <div className="reading-sentence-actions">
+                    <button className="reading-icon" type="button" onClick={() => void play(sentence)}
+                      title="重听本句" aria-label={`重听第 ${index + 1} 句`}><Volume2 size={17} aria-hidden="true" /></button>
+                    <button className={"reading-icon" + (bookmarked ? " is-bookmarked" : "")} type="button"
+                      title={bookmarked ? "取消收藏" : "收藏句子"} aria-label={`收藏第 ${index + 1} 句`} aria-pressed={bookmarked}
+                      onClick={() => store.progress((progress) => toggleSentenceBookmark(progress, String(id), sentence))}>
+                      <Bookmark size={16} fill={bookmarked ? "currentColor" : "none"} aria-hidden="true" />
+                    </button>
+                    </div>
+                    <p lang="en">
+                      {sentence.en.split(pattern).map((part, partIndex) => {
+                        const lookupText = <LookupText text={part} wordmap={wordmap} learningIds={readingMarks ? learningIds : undefined} onLookup={(wordId) => {
+                          pauseAudio();
+                          openWord(wordId);
+                        }} onUnknown={(word) => {
+                          pauseAudio();
+                          setSelected(undefined);
+                          setReadingLookup({ word, paragraph: index });
+                        }} />;
+                        if (partIndex % 2 === 0) return <Fragment key={partIndex}>{lookupText}</Fragment>;
+                        const target = passage.vocabulary.findIndex(({ text }) => text.toLowerCase() === part.toLowerCase());
+                        return <button className="scene-word" type="button" key={partIndex}
+                          aria-pressed={selected?.index === target && selected.paragraph === index}
+                          onClick={() => {
+                            setReadingLookup(undefined);
+                            setSelected({ index: target, paragraph: index });
+                          }}>{lookupText}</button>;
+                      })}
+                    </p>
+                    {selected?.paragraph === index && definition}
+                    {readingLookup?.paragraph === index && <div className="ethan-definition" aria-label="查词结果">
+                      <div>
+                        <strong lang="en">{readingLookup.word}</strong>
+                        <LocalDictionary key={readingLookup.word} word={readingLookup.word}
+                          auto onClose={() => setReadingLookup(undefined)} />
+                      </div>
+                    </div>}
+                    {showChinese && sentence.zh && <p className="ethan-translation">{sentence.zh}</p>}
+                  </div>;
+                })}
+              </div>
+              {passage.vocabulary.length > 0 && <div className="ethan-vocabulary">
+                <h2>本段单词和词组</h2>
+                <div className="chips" lang="en">
+                  {passage.vocabulary.map(({ text }, index) => (
+                    <button key={text} type="button" className={"chip-btn" + (selected?.index === index ? " is-on" : "")}
+                      aria-pressed={selected?.index === index} onClick={() => setSelected({ index })}>{text}</button>
+                  ))}
+                </div>
+                {selected?.paragraph === undefined && definition}
+              </div>}
+            </section>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

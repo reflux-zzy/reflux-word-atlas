@@ -1,0 +1,42 @@
+export const scenes = [
+  { id: "breakfast", name: "做早餐", words: ["kitchen", "egg", "bread", "milk", "cut", "cook", "hot", "plate", "eat", "breakfast"], lines: [
+      "Are you in the kitchen? I only have ten minutes before I leave.",
+      "Yes. I'll cook an egg for breakfast. Can you cut some bread?",
+      "Sure. Do you want milk or tea?",
+      "Milk, please. There's a clean plate by the sink.",
+      "I'll put the bread on it. Is the egg ready?",
+      "Yes, but it's still hot. Let's eat by the window.",
+    ] },
+  { id: "restaurant", name: "餐厅点餐", words: ["restaurant", "table", "menu", "order", "food", "drink", "water", "bill", "pay"], lines: [
+      "Is this the restaurant you told me about? It looks busy.",
+      "Yes. There's a free table by the door. Let's look at the menu.",
+      "I'm ready to order. What would you like to drink?",
+      "Just water for me. The food here is really good.",
+      "When we finish, can we ask for the bill?",
+      "Sure. We can each pay for what we had.",
+    ] },
+  { id: "transit", name: "公共交通", words: ["walk", "street", "turn", "left", "right", "station", "ticket", "bus", "train", "stop"], lines: [
+      "Excuse me, can I walk to the train station from here?",
+      "Yes. Go down this street and turn right at the lights.",
+      "Is the entrance on the left?",
+      "It is. You can buy a ticket at the machine. There’s also a bus stop outside.",
+      "Which is faster at this time of day?",
+      "Take the train. The bus gets stuck in traffic around five.",
+    ] },
+  { id: "airport", name: "机场出行", words: ["travel", "airport", "bag", "carry", "ticket", "flight", "wait", "seat", "leave", "arrive"], lines: [
+      "How often do you travel for work? I'm already lost in this airport.",
+      "About once a month. Let me see your ticket. What time does your flight leave?",
+      "At ten thirty. Can I carry this bag onto the plane?",
+      "Yes, it should fit under your seat. We can wait by the gate.",
+      "Will we arrive before lunch?",
+      "If the flight leaves on time, we should.",
+    ] },
+  { id: "checkout", name: "购物结账", words: ["shop", "price", "cost", "buy", "money", "card", "cash", "pay", "change", "receipt"], lines: [
+      "I saw this jacket in the shop window. Is that the sale price?",
+      "It is. It costs twenty pounds less today.",
+      "I'll buy it. Can I pay by card?",
+      "Of course. We also take cash if you prefer.",
+      "I'll use cash. Here's the money. Could I have the receipt, please?",
+      "Here you go, and here's your change.",
+    ] },
+];
