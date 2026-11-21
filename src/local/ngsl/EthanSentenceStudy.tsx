@@ -245,7 +245,10 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
     }
   }
   placed.sort((a, b) => Number(b.flags.length > 0) - Number(a.flags.length > 0) || a.start - b.start);
-  const endOfGroup = !sentences[index + 1] || sentences[index + 1].group !== group;
+  let groupEnd = index + 1;
+  while (sentences[groupEnd]?.group === group) groupEnd++;
+  const endOfGroup = groupEnd === index + 1;
+  const remainingInGroup = groupEnd - index - (result ? 1 : 0);
   const nextSentence = () => {
     if (!review && result && endOfGroup) {
       pause();
@@ -317,7 +320,10 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
         onClose={() => setSummary(false)} />}
       <div hidden={summary}>
       <header className="ethan-sentence-header">
-        <h2 id={headingId}>{sentence.group} · {index + 1} / {sentences.length}</h2>
+        <h2 id={headingId}>
+          {sentence.group} · {index + 1} / {sentences.length}
+          {!review && ` · 本段还剩 ${remainingInGroup} 句`}
+        </h2>
         {!review && <span className="ethan-study-timer" aria-label="本段专注用时">◷ {studyTime(stats.seconds)} · 已完成 {Object.keys(stats.completed).length} 句</span>}
         {!review && <button className="btn btn-ghost" type="button" onClick={() => { pause(); setSummary(true); }}>查看成果</button>}
         {(!canSpell || wordsMode) && <div className="scene-listening-actions">
