@@ -1,7 +1,7 @@
 {
  "exporter": "reflux-public-v2",
  "files": 37864,
- "bytes": 715304609,
+ "bytes": 715289688,
  "items": [
   {
    "path": ".github/ISSUE_TEMPLATE/bug-report.md",
@@ -50,8 +50,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 7946,
-   "sha256": "99e9f9386c4c6512dcfe429cec1cf0f0b210555cb1ebfb90d1ffa2155118c15a"
+   "bytes": 7983,
+   "sha256": "6cb2e3f376fe4b453892254b447ac3cbe3018d029274873ea44c4057267c3db5"
   },
   {
    "path": "README.upstream.md",
@@ -60,8 +60,8 @@
   },
   {
    "path": "SECURITY.md",
-   "bytes": 1678,
-   "sha256": "10834215f6b3bed27626ea6b5b6046f7a7613a01d1b90ee8fb8611bace034ae2"
+   "bytes": 1959,
+   "sha256": "424adb595a2e8ca36397fc255d83cd0e48e58e003f4041abac51b9c6250497ac"
   },
   {
    "path": "data/README.md",
@@ -150,8 +150,8 @@
   },
   {
    "path": "docs/audio-library.md",
-   "bytes": 4354,
-   "sha256": "b81d6762ce3cd7109bd0661b72411aa9b87528c883b5bd0f0e4baf52a929bcbb"
+   "bytes": 4524,
+   "sha256": "0bb09dfbaf6c989b5e2964b1dde4a97a330f0de5985b91cf9cd713fc09cbe4a6"
   },
   {
    "path": "docs/dataset.md",
@@ -160,8 +160,8 @@
   },
   {
    "path": "docs/deployment.md",
-   "bytes": 660,
-   "sha256": "bc9ec9f17653b7395479a363ffdf54fc99aba3f348ebb13d7fe476f6d80f54c3"
+   "bytes": 759,
+   "sha256": "6a8c80c91aabb9f9c705912a2247131554c9aed47f06028f7105100c4bee8622"
   },
   {
    "path": "docs/learning-extensions.md",
@@ -185,13 +185,13 @@
   },
   {
    "path": "docs/progress-sync.md",
-   "bytes": 9163,
-   "sha256": "128b5f87b92d47429b9493d82bbbe60686d53b3787d50e5f01e0aba1838a5b7b"
+   "bytes": 9074,
+   "sha256": "d031caf006e245c9039232179fd1d438d55e0f442ce4aafdf3c671f1330f85a8"
   },
   {
    "path": "docs/publication.md",
-   "bytes": 2698,
-   "sha256": "2808ca68843aececfe34fba90386ab7dadb5ea4c0e9b98bc365dedf297f1a0f5"
+   "bytes": 2640,
+   "sha256": "f157da43987444fe3a55faf441e2f17370c1d7e560e35fa9da00cb6621eae049"
   },
   {
    "path": "index.html",
@@ -189315,8 +189315,8 @@
   },
   {
    "path": "versionDeatil.md",
-   "bytes": 17064,
-   "sha256": "0e1ad3ab271faa06536fe380f148b0e921657256eff8d6d5f38671eadfde842d"
+   "bytes": 1703,
+   "sha256": "8d53d1fa2d70836c0e63605c1ba4657f678395c509df40dd54b4b6b5a473b38e"
   },
   {
    "path": "vite.config.ts",
