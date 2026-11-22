@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { emptyStudyStats, type StudyStats } from "./studyStatsModel";
+import { emptyStudyStats, cumulativeStudyStats, type StudyStats } from "./studyStatsModel";
 
 export function useStudyStats(group: string, running: boolean) {
   const [groups, setGroups] = useState<Record<string, StudyStats>>({});
@@ -27,5 +27,6 @@ export function useStudyStats(group: string, running: boolean) {
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [group, running]);
-  return { stats: groups[group] ?? emptyStudyStats(), update, reset: () => update(() => emptyStudyStats()) };
+  const totalStats = cumulativeStudyStats(Object.values(groups));
+  return { stats: groups[group] ?? emptyStudyStats(), totalStats, update, reset: () => setGroups({}) };
 }

@@ -48,3 +48,12 @@ test("vocabulary source records survive sanitization, merge independently and pr
   assert.ok(!validStudyRecord(JSON.stringify([akey, null]), { ...stamp, value: { ...item, secret: "not allowed" } }));
   assert.ok(!validStudyRecord(JSON.stringify([akey, null]), { ...stamp, value: { ...item, end: -1 } }));
 });
+
+test("sentence mastery and manual removal survive backup and merge", () => {
+ const base=emptyProgress("test"), key="word-atlas:sentence-review:dictation-1-2";
+ const mastered={status:"mastered",days:["2026-11-01","2026-11-05","2026-11-20"],lastDay:"2026-11-20",lastPassed:true};
+ const a=writeStudyRecords(base,key,mastered,null);
+ const b=writeStudyRecords(a,key,{status:"removed",days:[],lastDay:"",lastPassed:false},mastered);
+ const merged=sanitizeProgress({...base,studyRecords:mergeStudyRecords(a.studyRecords,b.studyRecords)},"test");
+ assert.equal((readSharedStudyValue(merged,key,null) as {status:string}).status,"removed");
+});

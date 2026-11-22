@@ -1,3 +1,5 @@
+import { RotateCcw, X } from "lucide-react";
+import { sentenceState, setSentenceState } from "../courses/sentenceReviewState";
 import { useEffect, useState } from "react";
 import { useAtlas } from "../../atlas/context";
 import { go } from "../../lib/router";
@@ -24,6 +26,7 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
   const progress = useStore((state) => state.progress);
   const activeSession = useStore((state) => state.progress.session);
   const [game, setGame] = useState<"wordle" | "crossword">();
+  const [statusFilter, setStatusFilter] = useState("active");
   const [managing, setManaging] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [round, setRound] = useState<string[]>();
@@ -31,6 +34,7 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
   const [revealedId, setRevealedId] = useState<string>();
   const [removed, setRemoved] = useState<{ id: string; entries: Progress["ethanCards"] }>();
   const [summary, setSummary] = useState(false);
+  const [segmentBreak, setSegmentBreak] = useState<string>();
   const [ended, setEnded] = useState(false);
   const [planned, setPlanned] = useState<string[]>([]);
   const [completedId, setCompletedId] = useState<string>();
@@ -56,7 +60,9 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
     const earliest = schedules.get(key);
     if (!schedules.has(key) || (state?.due ?? 0) < (earliest?.due ?? 0)) schedules.set(key, state);
   }
-  const available = [...schedules];
+  const allEntries = [...schedules].filter(([id]) => !sentenceReviewKey(id) || sentenceState(id).status !== "removed");
+  const available = allEntries.filter(([id]) => !sentenceReviewKey(id) || sentenceState(id).status === "active");
+  const displayed = allEntries.filter(([id]) => statusFilter === "all" || (sentenceReviewKey(id) ? sentenceState(id).status : "active") === statusFilter);
   const due = available.filter(([, state]) => !state || state.due <= now);
   const spellingDue = due.filter(([id]) => id.startsWith("dictation-"));
   const byWord = new Map(atlas.words.map((word) => [word.word.toLowerCase(), word.id]));
@@ -78,7 +84,8 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
   const nextDue = Math.min(...available.map(([, state]) => state?.due ?? now));
   const id = round?.find((id) => members.has(id));
   const reviewing = id !== undefined;
-  const { stats, update: updateStats, reset: resetStats } = useStudyStats("review", reviewing && !summary && completedId !== id);
+  const statGroup = id && sentenceReviewKey(id) ? study.sentences.find((s, i) => sentenceIndex(s, i) === Number(id.split("-").at(-1)))?.group ?? "听写" : "词语复习";
+  const { stats, totalStats, update: updateStats, reset: resetStats } = useStudyStats(statGroup, reviewing && !summary && completedId !== id);
   useEffect(() => {
     onRoundChange(reviewing || summary);
   }, [onRoundChange, reviewing, summary]);
@@ -149,6 +156,7 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
       for (const key of keys) delete ethanCards[key];
       return { ...progress, ethanCards };
     });
+    if (sentenceReviewKey(id)) setSentenceState(id, "removed");
     advance(id);
   };
 
@@ -157,6 +165,7 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
     store.progress((progress) => ({
       ...progress, ethanCards: { ...removed.entries, ...progress.ethanCards },
     }));
+    if (sentenceReviewKey(removed.id)) setSentenceState(removed.id, "active");
     setRemoved(undefined);
   };
 
@@ -175,7 +184,14 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
   };
 
   const startRound = (items: typeof due) => {
+    const ordered = [...items].sort(([a], [b]) => {
+      const ai = sentenceReviewKey(a) ? indexFor(a) : -1;
+      const bi = sentenceReviewKey(b) ? indexFor(b) : -1;
+      return (ai < 0 ? Infinity : ai) - (bi < 0 ? Infinity : bi);
+    });
+    items = ordered;
     resetStats();
+    setSegmentBreak(undefined);
     setSummary(false);
     setEnded(false);
     setCompletedId(undefined);
@@ -191,10 +207,11 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
   return (
     <section className="panel scene-listening" aria-labelledby="ethan-review-title">
       <h2 id="ethan-review-title">{series} 本集生词复习</h2>
-      {summary && <StudySummary group="本轮复习" stats={stats} total={planned.length} reviewing ended={ended}
+      {summary && <StudySummary group={segmentBreak && spellingIndex !== undefined ? study.sentences[spellingIndex].group + "已完成 · 本轮累计" : "本轮复习"} stats={ended ? totalStats : stats} cumulative={totalStats} cumulativeTotal={planned.length} total={ended ? planned.length : planned.filter((key) => sentenceReviewKey(key) ? study.sentences.find((s, i) => sentenceIndex(s, i) === Number(key.split("-").at(-1)))?.group === statGroup : statGroup === "词语复习").length} reviewing ended={ended}
         closeLabel={ended ? "返回复习列表" : "继续复习"}
         onClose={() => {
           setSummary(false);
+          if (segmentBreak && !ended) { const finished = segmentBreak; setSegmentBreak(undefined); advance(finished); }
           if (ended) { setRound(undefined); setRevealedId(undefined); }
         }} />}
       <div hidden={summary}>
@@ -202,6 +219,7 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
         <div className="ethan-review-card" key={id}>
           {spellingIndex !== undefined ? <EthanSentenceStudy key={id} {...study} active={!summary} review={{
             index: spellingIndex,
+            remainingInGroup: (round ?? []).filter((key) => key !== completedId && sentenceReviewKey(key) && study.sentences[indexFor(key)]?.group === study.sentences[spellingIndex]?.group).length,
             started: playedId === id,
             onComplete: (clean, detail) => {
               updateStats((stats) => {
@@ -211,6 +229,10 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
                 } };
               });
               gradeCard(id, clean ? Rating.Good : Rating.Again, false);
+              const nextId = round?.find((entry) => entry !== id && members.has(entry));
+              if (nextId && (!sentenceReviewKey(nextId) || study.sentences[indexFor(nextId)]?.group !== study.sentences[spellingIndex]?.group)) {
+                onStart(); setSegmentBreak(id); setSummary(true);
+              }
               if (!round?.some((entry) => entry !== id && members.has(entry))) {
                 onStart();
                 setEnded(true);
@@ -248,7 +270,7 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
       ) : (
         <>
           <p className="ngsl-count" role="status">
-            {available.length === 0 ? "可以把本集想记的词或词组加入复习。" :
+            {available.length === 0 ? (allEntries.length ? "本集暂无待巩固条目，已掌握记录可在管理复习中查看。" : "可以把本集需要巩固的词语或句子加入复习。") :
               due.length ? `已加入 ${available.length} 项 · 待复习 ${due.length} 项` :
                 `已加入 ${available.length} 项 · 下次复习约 ${formatInterval(nextDue - now)}后`}
           </p>
@@ -256,9 +278,9 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
             {due.length > 0 && <button className="btn btn-primary" type="button" onClick={() => startRound(due)}>
               开始复习（{due.length}）
             </button>}
-            {available.length > 0 && <button className="btn btn-ghost" type="button"
+            {allEntries.length > 0 && <button className="btn btn-ghost" type="button"
               aria-expanded={managing} aria-controls="ethan-review-queue"
-              onClick={() => setManaging((open) => !open)}>管理复习（{available.length}）</button>}
+              onClick={() => setManaging((open) => !open)}>管理复习（{allEntries.length}）</button>}
             {spellingDue.length > 0 && <button className="btn btn-ghost" type="button" onClick={() => startRound(spellingDue)}>
               只练听写句（{spellingDue.length}）
             </button>}
@@ -272,16 +294,25 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
           </div>
           {game && <EthanWordGame key={game + ":" + puzzleWords.map(({ answer }) => answer).join(",")}
             mode={game} words={puzzleWords} />}
-          {available.length > 0 && <ul id="ethan-review-queue" className="ethan-review-queue" hidden={!managing}>
-              {available.map(([id]) => {
+          {allEntries.length > 0 && <><div className="review-list-toolbar" hidden={!managing}><label>句子状态 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="active">待巩固</option><option value="mastered">已掌握</option><option value="all">全部</option></select></label><span>{displayed.length} 项 <span className="review-list-hint">· 独立通过 3 个练习日后停止自动安排</span></span></div><ul id="ethan-review-queue" className="ethan-review-queue" hidden={!managing}>
+              {displayed.map(([id]) => {
                 const item = cards.get(id)!;
                 return <li key={id}>
-                  <div lang="en"><strong>{item.text}</strong><p>{item.prompt}</p></div>
-                  <button className="btn btn-ghost" type="button" onClick={() => remove(id)}
-                    aria-label={"移出复习 " + item.text}>移出复习</button>
+                  <div className="review-row-body"><p className="review-row-sentence" lang="en">{sentenceReviewKey(id) ? item.sentence : item.text}</p>
+                    <div className="review-row-meta"><span>{item.prompt}</span>{sentenceReviewKey(id) && <span className={"review-state-badge" + (sentenceState(id).status === "mastered" ? " is-mastered" : "")}>
+                      {sentenceState(id).status === "mastered" ? "已掌握" : "待巩固"}</span>}
+                      {sentenceReviewKey(id) && <span className="review-day-progress" title="不同练习日独立通过才累计，同一天不重复计数">
+                        <span className="review-day-dots" aria-hidden="true">{[0,1,2].map((n) => <i key={n} className={sentenceState(id).days.length > n ? "is-filled" : ""} />)}</span>
+                        {sentenceState(id).days.length}/3 个练习日</span>}
+                    </div>
+                  </div>
+                  <div className="review-row-actions">
+                    {sentenceReviewKey(id) && <button type="button" className="btn btn-ghost" onClick={() => startRound([[id, schedules.get(id) ?? null]])}><RotateCcw size={16} />重练</button>}
+                    <button className="icon-btn review-remove" type="button" onClick={() => remove(id)} title="移出复习" aria-label={"移出复习 " + item.text}><X size={18} /></button>
+                  </div>
                 </li>;
               })}
-          </ul>}
+          </ul></>}
         </>
       )}
       {removed && <div className="scene-listening-actions ethan-sentence-more">

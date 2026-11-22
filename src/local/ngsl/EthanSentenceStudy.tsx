@@ -1,3 +1,4 @@
+import { recordSentencePass, sentenceState, SENTENCE_REPLAY_LIMIT } from "../courses/sentenceReviewState";
 import { studyKeys, loadKnownWords, saveStudyValue, type SpellingResult } from "./studyStorage";
 import { sentenceIndex, loadCoursePosition, saveCoursePosition, loadCourseResults, saveCourseResults } from "../courses/progressIdentity";
 import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
@@ -42,6 +43,7 @@ interface Props extends EthanStudyProps {
   review?: {
     index: number;
     started: boolean;
+    remainingInGroup?: number;
     onComplete: (clean: boolean, detail: { independent: boolean; words: number; issues: SpellingIssues }) => void;
     onIssue?: (slot: number, issue: SpellingIssue) => void;
     onReplay?: () => void;
@@ -68,6 +70,8 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
   const [result, setResult] = useState<SpellingResult>();
   const [attempt, setAttempt] = useState(0);
   const [issues, setIssues] = useState<SpellingIssues>({});
+  const attemptReplays = useRef(0);
+  useEffect(() => { attemptReplays.current = 0; }, [index]);
   const replayCounts = useRef(new Map<string, number>());
   const soundSetting = useStore((state) => state.settings.sfx);
   const revisionDetection = useStore((state) => state.settings.revisionDetection);
@@ -75,7 +79,7 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
   const [sound, setSound] = useState(soundSetting);
   const [summary, setSummary] = useState(false);
   const group = sentences[index]?.group ?? "";
-  const { stats, update: updateStats } = useStudyStats(group, !review && active && started && !result && !wordsMode && !summary);
+  const { stats, totalStats, update: updateStats } = useStudyStats(group, !review && active && started && !result && !wordsMode && !summary);
   const [previous, setPrevious] = useState(() => loadCourseResults(episodeId, sentences));
   const byWord = useMemo(() => new Map(atlas.words.map((word) => [word.word.toLowerCase(), word])), [atlas]);
   const panel = useRef<HTMLElement>(null);
@@ -144,13 +148,15 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
   const unmarked = [...sentenceIds].filter((id) => !manual(id));
   const previousResult = previous[index];
   const complete = (nextResult: SpellingResult, issues: SpellingIssues) => {
+    if (attemptReplays.current >= SENTENCE_REPLAY_LIMIT && nextResult === "independent") nextResult = "hint";
     setResult(nextResult);
     setIssues(issues);
-    const clean = nextResult === "independent" && Object.keys(issues).length === 0;
+    const clean = nextResult === "independent" && Object.keys(issues).length === 0 && attemptReplays.current < SENTENCE_REPLAY_LIMIT;
+    recordSentencePass(reviewId, clean);
     reportLearningEvent({ type: "sentence-completed", clean,
       wordIds: [...wordIds.values()].filter((id): id is string => !!id) });
     if (review) {
-      review.onComplete(clean, { independent: nextResult === "independent", words: slots.length, issues });
+      review.onComplete(clean, { independent: clean, words: slots.length, issues });
       return;
     }
     updateStats((stats) => {
@@ -173,11 +179,13 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
   };
 
   const replaySentence = () => {
+    attemptReplays.current++;
+    if (attemptReplays.current === SENTENCE_REPLAY_LIMIT) recordSentencePass(reviewId, false);
     void play(sentence);
     review?.onReplay?.();
     if (!review) updateStats((stats) => ({ ...stats, replays: stats.replays + 1 }));
-    if (review || queued) return;
-    const count = (replayCounts.current.get(reviewId) ?? 0) + 1;
+    if (review || queued || sentenceState(reviewId).status === "removed") return;
+    const count = attemptReplays.current;
     replayCounts.current.set(reviewId, count);
     if (reportLearningEvent({ type: "sentence-replayed", sentenceId: reviewId, count, queued }, remember)) {
       toast("这句已重听 5 次，已加入整句复习");
@@ -313,7 +321,7 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
   };
   return (
     <section ref={panel} className="panel scene-listening ethan-sentence-study" aria-label={group + " · 听句拼写"}>
-      {summary && <StudySummary group={group} stats={stats}
+      {summary && <StudySummary group={group} stats={stats} cumulative={totalStats} cumulativeTotal={sentences.length}
         total={sentences.filter((item) => item.group === group).length}
         onContinue={endOfGroup && result && index + 1 < sentences.length ? () => changeSentence(index + 1, true) : undefined}
         closeLabel={result ? "返回本句词卡" : "继续本句练习"}
@@ -322,7 +330,7 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
       <header className="ethan-sentence-header">
         <h2 id={headingId}>
           {sentence.group} · {index + 1} / {sentences.length}
-          {!review && ` · 本段还剩 ${remainingInGroup} 句`}
+          {review ? ` · 本段待复习还剩 ${review.remainingInGroup ?? 0} 句` : ` · 本段还剩 ${remainingInGroup} 句`}
         </h2>
         {!review && <span className="ethan-study-timer" aria-label="本段专注用时">◷ {studyTime(stats.seconds)} · 已完成 {Object.keys(stats.completed).length} 句</span>}
         {!review && <button className="btn btn-ghost" type="button" onClick={() => { pause(); setSummary(true); }}>查看成果</button>}

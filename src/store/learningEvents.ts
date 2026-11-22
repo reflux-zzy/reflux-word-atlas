@@ -1,3 +1,4 @@
+import { SENTENCE_REPLAY_LIMIT } from "../local/courses/sentenceReviewState";
 import { setContextKnown, setWordStatus } from "./session";
 import { store, type Progress } from "./store";
 
@@ -25,7 +26,7 @@ export function applyLearningEvent(progress: Progress, event: LearningEvent) {
       if (event.wordId) next = setWordStatus(progress, event.wordId, "学习中");
       break;
     case "sentence-replayed":
-      if (!event.queued && event.count === 5) reviewId = event.sentenceId;
+      if (!event.queued && event.count === SENTENCE_REPLAY_LIMIT) reviewId = event.sentenceId;
       break;
   }
   return { progress: next, reviewId };

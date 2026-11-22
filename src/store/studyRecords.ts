@@ -4,12 +4,17 @@ import { compareStamps, newStamp, validStamp, type Stamp } from "./progressSync"
 export interface StudyRecord extends Stamp { value: unknown }
 export type StudyRecords = Record<string, StudyRecord>;
 const resultKey = (key: string) => /^word-atlas:ethan-spelling:\d+$/.test(key);
-export const sharedStudyKey = (key: string) => /^word-atlas:(?:ethan-known-senses|ethan-episode|reading-size|reading-marks|library-track:[a-zA-Z0-9_-]+|ethan-sentence:\d+|course-position:\d+|ethan-spelling:\d+|subtitle-layout:\d+|vocabulary:[a-z0-9%\-]+:\d+:\d+)$/.test(key);
+export const sharedStudyKey = (key: string) => /^word-atlas:(?:ethan-known-senses|ethan-episode|reading-size|reading-marks|library-track:[a-zA-Z0-9_-]+|ethan-sentence:\d+|course-position:\d+|ethan-spelling:\d+|subtitle-layout:\d+|sentence-review:dictation-\d+-\d+|vocabulary:[a-z0-9%\-]+:\d+:\d+)$/.test(key);
 const recordKey = (key: string, field: string | null) => JSON.stringify([key, field]);
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 function validValue(key: string, field: unknown, value: unknown) {
   if (resultKey(key)) return typeof field === "string" && /^\d+$/.test(field) && [null, "independent", "hint", "original", "corrected"].includes(value as string | null);
   if (field !== null) return false;
+  if (key.includes(":sentence-review:")) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const v = value as Record<string, unknown>;
+    return ["active", "mastered", "removed"].includes(v.status as string) && Array.isArray(v.days) && v.days.length <= 3 && v.days.every((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)) && typeof v.lastDay === "string" && (v.lastDay === "" || /^\d{4}-\d{2}-\d{2}$/.test(v.lastDay)) && typeof v.lastPassed === "boolean" && Object.keys(v).every((k) => ["status","days","lastDay","lastPassed"].includes(k));
+  }
   if (key.includes(":vocabulary:")) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return false;
     const v = value as Record<string, unknown>;

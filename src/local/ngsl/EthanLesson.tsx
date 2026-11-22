@@ -1,3 +1,4 @@
+import { sentenceState, setSentenceState } from "../courses/sentenceReviewState";
 import { CourseVocabulary } from "../CourseVocabulary";
 import { rememberVocabulary } from "../vocabulary";
 import { loadReadingPreferences, loadSpellingResults, READING_FONT, readStudyValue, saveStudyValue, studyKeys } from "./studyStorage";
@@ -272,12 +273,16 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
     const word = item && resolveWord((item.headword ?? item.text).toLowerCase(), words, wordmap);
     const result = toggleCourseReview(store.get().progress, id, word?.id);
     store.progress(() => result.progress);
+    const sentenceKey = sentenceReviewKey(id);
+    if (sentenceKey) setSentenceState(sentenceKey, result.added ? "active" : "removed");
     if (result.added && item && !sentenceReviewKey(id)) { const at = sentences.findIndex((s) => s.en === item.sentence); const source = sentences[at]; if (source) rememberVocabulary({ word: word?.word ?? item.headword ?? item.text, wordId: word?.id, course: String(reference.studyId), index: sentenceIndex(source, at), sentence: source.en, start: source.start, end: source.end, reason: "manual" }); }
     toast(!result.added ? "已移出课程复习" : word ? `${word.word} 已加入课程复习，并进入学习中`
       : sentenceReviewKey(id) ? "已加入整句复习" : "已加入课程复习；暂无对应词光词条，不进入每日单词学习");
   };
 
   const remember = (id: string) => {
+    if (sentenceReviewKey(id) && sentenceState(id).status === "removed") return;
+    if (sentenceReviewKey(id) && sentenceState(id).status === "mastered") setSentenceState(id, "active");
     store.progress((progress) => {
       if (Object.keys(progress.ethanCards).some((saved) => saved === id || sentenceReviewKey(saved) === id)) return progress;
       return { ...progress, ethanCards: { ...progress.ethanCards, [id]: null } };

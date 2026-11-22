@@ -33,3 +33,7 @@ export function summarizeStudyStats(stats: StudyStats) {
     revised: count("revised"),
   };
 }
+
+export function cumulativeStudyStats(groups: readonly StudyStats[]): StudyStats {
+  return groups.reduce((total, item) => ({ seconds: total.seconds + item.seconds, replays: total.replays + item.replays, completed: { ...total.completed, ...item.completed }, flags: { ...total.flags, ...item.flags } }), emptyStudyStats());
+}

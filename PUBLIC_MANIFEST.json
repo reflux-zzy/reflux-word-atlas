@@ -1,7 +1,7 @@
 {
  "exporter": "reflux-public-v2",
- "files": 37871,
- "bytes": 715326996,
+ "files": 37873,
+ "bytes": 715343696,
  "items": [
   {
    "path": ".github/ISSUE_TEMPLATE/bug-report.md",
@@ -135,13 +135,13 @@
   },
   {
    "path": "docs/learning-extensions.md",
-   "bytes": 13229,
-   "sha256": "29fea33c832a1170baa0a3de4e3a238f67f1d4d353a3c4ff2151ef1546a858fc"
+   "bytes": 14992,
+   "sha256": "28de24d502c3a6873788a114ad21753e872a0b761ea98422ebb9aa9a00f8c308"
   },
   {
    "path": "docs/learning-model.md",
-   "bytes": 2697,
-   "sha256": "87ad73ba188197b7da52aad42a2b205dd4fff9ed27b41a343c829d8cf469fe64"
+   "bytes": 2742,
+   "sha256": "96aea542cbb9861056db094c1d90c109e8603dbd20d20058887d2ef9fd61851b"
   },
   {
    "path": "docs/licenses/lemminflect.txt",
@@ -188535,8 +188535,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 7983,
-   "sha256": "6cb2e3f376fe4b453892254b447ac3cbe3018d029274873ea44c4057267c3db5"
+   "bytes": 8135,
+   "sha256": "e57024cb71bab3d7cd09b0455e3aa1d045953f9da9bca7eedc4633bbab226c0e"
   },
   {
    "path": "README.upstream.md",
@@ -188899,6 +188899,16 @@
    "sha256": "3538e46a27099097866377240041ad1427ee5c15632d58c3de0c930712e6fbdb"
   },
   {
+   "path": "src/local/courses/sentenceReviewState.test.ts",
+   "bytes": 1482,
+   "sha256": "d7b53021539311b8a98d61091ad200fa0ced14b9f30c467764ff33f9bf94de65"
+  },
+  {
+   "path": "src/local/courses/sentenceReviewState.ts",
+   "bytes": 1600,
+   "sha256": "bc6384b10e901775db033d3821480bb300495dc9b7e13491408caac17f421b1a"
+  },
+  {
    "path": "src/local/courses/sourceAdapter.ts",
    "bytes": 1661,
    "sha256": "acdfda486f65fa43cafe44cf4b5f26a80abc98ebf05a3b3c8a11d703ec6b0233"
@@ -188935,13 +188945,13 @@
   },
   {
    "path": "src/local/ngsl/EthanDictation.tsx",
-   "bytes": 12981,
-   "sha256": "cd7bffc8718cb90e548e8fd530f7878d558ae37855af87f4e7f91bd7e2daac1f"
+   "bytes": 13093,
+   "sha256": "0307f4c1a69c362695fc457cf3241b24ae38e8998b2035b5853bbbb0b9f60cd3"
   },
   {
    "path": "src/local/ngsl/EthanLesson.tsx",
-   "bytes": 29643,
-   "sha256": "e1908866e80bbd37e093e3f674465fea4f20c7c53f958a89abd186ce56438dcb"
+   "bytes": 30048,
+   "sha256": "55c4aa774a29b4e625d1a19aa34bba1a81252145d3fabc9f3c7b34c020c79683"
   },
   {
    "path": "src/local/ngsl/ethanLibrary.ts",
@@ -188955,13 +188965,13 @@
   },
   {
    "path": "src/local/ngsl/EthanReview.tsx",
-   "bytes": 13854,
-   "sha256": "caa2cfa15f4de3aaa83a7c9078e40ce221f3367a98448f6777aa3d1a3f0e1da9"
+   "bytes": 17802,
+   "sha256": "8f2124bdd4e7122dcb22b71239c49a804ca14042d778e1ecf453ec1c37d11f09"
   },
   {
    "path": "src/local/ngsl/EthanSentenceStudy.tsx",
-   "bytes": 23729,
-   "sha256": "20896d34af32df5b1838f723450ade3153db93ad2be67ad5241b5a3844d8561d"
+   "bytes": 24427,
+   "sha256": "d9280f11803fec5f43fbff89128a6ab2536ee52f1fa1b121d5dba2ae512e19be"
   },
   {
    "path": "src/local/ngsl/ethanSpelling.ts",
@@ -189000,8 +189010,8 @@
   },
   {
    "path": "src/local/ngsl/ngsl.css",
-   "bytes": 19017,
-   "sha256": "3b4cbec64887e2344119c483818336142231c0caf2fc55406e3e5c34d86368c0"
+   "bytes": 21044,
+   "sha256": "d78719cbf0679c8d7476ded30a608846ce37d8f1728cb622554bb9e814f168bd"
   },
   {
    "path": "src/local/ngsl/Ngsl.tsx",
@@ -189045,8 +189055,8 @@
   },
   {
    "path": "src/local/ngsl/studyStats.test.ts",
-   "bytes": 1475,
-   "sha256": "b2d17e7ef4e00b9b49f320506458c01ea1c8113f4a5c9c0d3a2d155c16c4af35"
+   "bytes": 2093,
+   "sha256": "eaee182c139105b3ff34ca9450705324d9b471306179125dd3817b27ebe17804"
   },
   {
    "path": "src/local/ngsl/studyStats.tsx",
@@ -189055,8 +189065,8 @@
   },
   {
    "path": "src/local/ngsl/studyStatsModel.ts",
-   "bytes": 1477,
-   "sha256": "313db82b1492fff54cdf0233f664697ffd794915310cbdec4ae37c34b01e7fd6"
+   "bytes": 1802,
+   "sha256": "919a0117e5c1d90c64293213514daffca73e90e78a67b091224c84d8ff2f9ed4"
   },
   {
    "path": "src/local/ngsl/studyStorage.test.ts",
@@ -189070,8 +189080,8 @@
   },
   {
    "path": "src/local/ngsl/StudySummary.tsx",
-   "bytes": 2061,
-   "sha256": "99245ef70d176b75a8e6a674c88c93291842c3bdec6d1c17e5a8e53326dc0f91"
+   "bytes": 3740,
+   "sha256": "a8076ce688c1e7ae9d1fbb390548b0558cd3172fa773db3bbe0f6af3a99b63e6"
   },
   {
    "path": "src/local/ngsl/StudyWordRow.tsx",
@@ -189085,8 +189095,8 @@
   },
   {
    "path": "src/local/ngsl/useStudyStats.ts",
-   "bytes": 1381,
-   "sha256": "75005e69d5f03bef4223b7d8d9f7f84404267c084c647000e1acc9321eea8cf7"
+   "bytes": 1463,
+   "sha256": "3f8b9aba27695825d089e9e14e396d4646a38ceee444590f4ff7de4cef57f834"
   },
   {
    "path": "src/local/ngsl/WordExtras.tsx",
@@ -189170,8 +189180,8 @@
   },
   {
    "path": "src/store/learningEvents.ts",
-   "bytes": 2578,
-   "sha256": "2e765198f2479bc246a6d2b0293785833e25d25da374a3d8ba8317b60fee2d39"
+   "bytes": 2676,
+   "sha256": "e2ffba208af30fdb95f3f03d222cd19d2c756f2d5b55634bb02c9541fd4dd305"
   },
   {
    "path": "src/store/mergeBackup.test.ts",
@@ -189220,13 +189230,13 @@
   },
   {
    "path": "src/store/studyRecords.test.ts",
-   "bytes": 3998,
-   "sha256": "0373bce5cf67e7033781274293a825dd146aa0538ea706ebe2dd67fcd4b6470f"
+   "bytes": 4639,
+   "sha256": "8c8a5222f87e5265e1dfdc4de9c382c4144204df933b8280636b6ef2d36c5819"
   },
   {
    "path": "src/store/studyRecords.ts",
-   "bytes": 6009,
-   "sha256": "d6fa6fdcb272489ab3576289834b4557664fb913f9521b5d40d47c136373b1de"
+   "bytes": 6640,
+   "sha256": "bedeb57ec3a7fd401ba98b47c5e73eb2c19bb503f4300762acbbbbd274b97e44"
   },
   {
    "path": "src/store/wordStatus.test.ts",
@@ -189350,8 +189360,8 @@
   },
   {
    "path": "versionDeatil.md",
-   "bytes": 2408,
-   "sha256": "d1506301328867272256d2919dd7a811ff33aad4b6748d0ab1107c3246845ae0"
+   "bytes": 2802,
+   "sha256": "c5d7ad47c8a28007361275698494acd1512be4f31257c1d24469552eb6a136c0"
   },
   {
    "path": "vite.config.ts",
