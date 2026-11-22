@@ -1,6 +1,8 @@
+import { CourseVocabulary } from "../CourseVocabulary";
+import { rememberVocabulary } from "../vocabulary";
 import { loadReadingPreferences, loadSpellingResults, READING_FONT, readStudyValue, saveStudyValue, studyKeys } from "./studyStorage";
 import { sentenceIndex } from "../courses/identity";
-import { wordStatuses } from "../../store/session";
+import { wordStatuses, setWordStatus } from "../../store/session";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, Volume2 } from "lucide-react";
 import { playingSentence, sentenceBookmarked, toggleSentenceBookmark } from "../courses/reading";
@@ -31,6 +33,7 @@ export function EthanLesson() {
   const { tracks, selectionKey, series, wordmap, coverage } = catalog;
   const [preferred, setPreferred] = useState(() => Number(readStudyValue(selectionKey)) || 1);
   useEffect(() => { setPreferred(Number(readStudyValue(selectionKey)) || 1); }, [selectionKey]);
+  const [courseVocabulary, setCourseVocabulary] = useState(false);
   const episode = tracks.find((track) => track.studyId === preferred) ?? tracks[0];
   return (
     <div className="page ngsl-page">
@@ -41,6 +44,7 @@ export function EthanLesson() {
         <select value={episode?.studyId ?? ""} onChange={(event) => {
           const id = Number(event.target.value);
           setPreferred(id);
+          setCourseVocabulary(false);
           saveStudyValue(selectionKey, id);
         }}>
           {tracks.map(({ studyId, title, number }) => <option key={studyId} value={studyId}>
@@ -48,12 +52,17 @@ export function EthanLesson() {
           </option>)}
         </select>
       </label>
+      <div className="chips scene-picker">
+        <button className="chip-btn" type="button" disabled={!episode || tracks.indexOf(episode) <= 0} onClick={() => { const target = tracks[tracks.indexOf(episode!) - 1]; setPreferred(target.studyId); setCourseVocabulary(false); saveStudyValue(selectionKey, target.studyId); }}>上一章</button>
+        <button className="chip-btn" type="button" disabled={!episode || tracks.indexOf(episode) >= tracks.length - 1} onClick={() => { const target = tracks[tracks.indexOf(episode!) + 1]; setPreferred(target.studyId); setCourseVocabulary(false); saveStudyValue(selectionKey, target.studyId); }}>下一章</button>
+        <button className={"chip-btn" + (courseVocabulary ? " is-on" : "")} type="button" aria-pressed={courseVocabulary} onClick={() => setCourseVocabulary(!courseVocabulary)}>{courseVocabulary ? "返回章节学习" : "课程生词本"}</button>
+      </div>
       {coverage && <p className="ngsl-count">
         已导入 {tracks.length} 集 · 原站统计 {coverage.uniqueWords.toLocaleString()} 个不同拼写 ·
         与 NGSL 同拼写 {coverage.exact.toLocaleString()} 词，词形还原后覆盖 {coverage.ngslCovered.toLocaleString()} / {coverage.ngslTotal.toLocaleString()} 个词元
         {" · "}<a className="scene-word" href={catalog.coverageUrl} download>下载对照表</a>
       </p>}
-      {episode ? <EthanEpisode key={episode.studyId} reference={episode} wordmap={wordmap} />
+      {courseVocabulary ? <><p className="ngsl-count">汇总本课程已记录的各章生词，同一个词合并展示，学习状态共享；未打开章节的旧记录需进入对应章节后补入。</p><CourseVocabulary course="all" wordmap={wordmap} segments={[]} courses={tracks.map((t) => ({ id: String(t.studyId), title: t.title, lessonUrl: t.lessonUrl }))} play={async () => {}} onOpenCourse={(id) => { setPreferred(Number(id)); saveStudyValue(selectionKey, Number(id)); setCourseVocabulary(false); }} /></> : episode ? <EthanEpisode key={episode.studyId} reference={episode} wordmap={wordmap} />
         : <p role="status">正在读取导入课程；若尚未导入，请点击「导入音频」。</p>}
     </div>
   );
@@ -86,7 +95,7 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
   const [audioError, setAudioError] = useState("");
   const [deviceSpeech, setDeviceSpeech] = useState(false);
   const [audioDuration, setAudioDuration] = useState<number>();
-  const [mode, setMode] = useState<"passage" | "sentence">("sentence");
+  const [mode, setMode] = useState<"passage" | "sentence" | "vocabulary">("sentence");
   const [reviewing, setReviewing] = useState(false);
   // Refresh on entering/leaving study modes, not on every audio timeupdate render.
   const spellingResults = useMemo(() => loadSpellingResults(String(id)), [id, mode, reviewing, progress.studyRecords]);
@@ -105,6 +114,25 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
       const card = cards.get(key);
       const word = card && resolveWord((card.headword ?? card.text).toLowerCase(), words, wordmap);
       return word ? [word.id] : [];
+    });
+    for (const key of Object.keys(saved)) {
+      if (sentenceReviewKey(key)) continue;
+      const item = cards.get(key); if (!item) continue;
+      const at = sentences.findIndex((s) => s.en === item.sentence), source = sentences[at];
+      if (!source) continue;
+      const matched = resolveWord((item.headword ?? item.text).toLowerCase(), words, wordmap);
+      rememberVocabulary({ word: matched?.word ?? item.headword ?? item.text, wordId: matched?.id, course: String(id), index: sentenceIndex(source, at), sentence: source.en, start: source.start, end: source.end, reason: "manual" }, true);
+    }
+    const currentProgress = store.get().progress;
+    const statuses = wordStatuses(currentProgress);
+    const seen = new Set<string>();
+    sentences.forEach((source, at) => {
+      for (const token of source.en.toLowerCase().match(/[a-z]+(?:['’][a-z]+)*/g) ?? []) {
+        const word = resolveWord(token, words, wordmap);
+        if (!word || statuses.get(word.id) !== "学习中" || seen.has(word.id)) continue;
+        seen.add(word.id);
+        rememberVocabulary({ word: word.word, wordId: word.id, course: String(id), index: sentenceIndex(source, at), sentence: source.en, start: source.start, end: source.end, reason: "history" }, true);
+      }
     });
     const current = store.get().progress;
     const next = backfillCourseWords(current, ids);
@@ -244,6 +272,7 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
     const word = item && resolveWord((item.headword ?? item.text).toLowerCase(), words, wordmap);
     const result = toggleCourseReview(store.get().progress, id, word?.id);
     store.progress(() => result.progress);
+    if (result.added && item && !sentenceReviewKey(id)) { const at = sentences.findIndex((s) => s.en === item.sentence); const source = sentences[at]; if (source) rememberVocabulary({ word: word?.word ?? item.headword ?? item.text, wordId: word?.id, course: String(reference.studyId), index: sentenceIndex(source, at), sentence: source.en, start: source.start, end: source.end, reason: "manual" }); }
     toast(!result.added ? "已移出课程复习" : word ? `${word.word} 已加入课程复习，并进入学习中`
       : sentenceReviewKey(id) ? "已加入整句复习" : "已加入课程复习；暂无对应词光词条，不进入每日单词学习");
   };
@@ -331,13 +360,15 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
               <a href={lesson.source} target="_blank" rel="noreferrer">去 {lesson.author} 原站拼写、跟读 ↗</a>
             </p>}
           </section>
-          {cards.size > 0 && <EthanReview study={study} series={series} onRoundChange={setReviewing} />}
+          {cards.size > 0 && <EthanReview study={study} series={series} onRoundChange={setReviewing} showMixedReview={mode !== "vocabulary"} />}
           {!reviewing && <div className="chips scene-picker" role="group" aria-label={series + " 学习模式"}>
             <button className={"chip-btn" + (mode === "sentence" ? " is-on" : "")} type="button"
               aria-pressed={mode === "sentence"} onClick={() => { pauseAudio(); setMode("sentence"); }}>逐句学词</button>
             <button className={"chip-btn" + (mode === "passage" ? " is-on" : "")} type="button"
               aria-pressed={mode === "passage"} onClick={() => { pauseAudio(); setMode("passage"); }}>分段阅读</button>
+            <button className={"chip-btn" + (mode === "vocabulary" ? " is-on" : "")} type="button" aria-pressed={mode === "vocabulary"} onClick={() => { pauseAudio(); setMode("vocabulary"); }}>生词本</button>
           </div>}
+          {mode === "vocabulary" && !reviewing && <CourseVocabulary course={String(id)} wordmap={wordmap} textUnits={sentences.map((s) => ({ course: String(id), text: s.en, start: s.start }))} play={play} segments={groups.map((g) => ({ label: g.title, indexes: sentences.flatMap((s, i) => s.group === g.title ? [sentenceIndex(s, i)] : []) }))} />}
           <div hidden={mode !== "sentence" || reviewing}>
             <EthanSentenceStudy {...study} active={mode === "sentence" && !reviewing} />
           </div>
@@ -426,7 +457,13 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
                     {readingLookup?.paragraph === index && <div className="ethan-definition" aria-label="查词结果">
                       <div>
                         <strong lang="en">{readingLookup.word}</strong>
-                        <LocalDictionary key={readingLookup.word} word={readingLookup.word}
+                        <LocalDictionary key={readingLookup.word} word={readingLookup.word} onSaveWord={() => {
+                          const source = sentences[readingLookup.paragraph]; if (!source) return;
+                          const matched = resolveWord(readingLookup.word.toLowerCase(), words, wordmap);
+                          rememberVocabulary({ word: matched?.word ?? readingLookup.word, wordId: matched?.id, course: String(id), index: sentenceIndex(source, readingLookup.paragraph), sentence: source.en, start: source.start, end: source.end, reason: "manual" });
+                          if (matched) store.progress((p) => setWordStatus(p, matched.id, "学习中"));
+                          toast("已加入生词本");
+                        }}
                           auto onClose={() => setReadingLookup(undefined)} />
                       </div>
                     </div>}

@@ -36,7 +36,7 @@ export function useCourseCatalog(library?: string) {
       .catch(() => {});
     return () => controller.abort();
   }, [id]);
-  const series = collection?.title ?? (id === "ethan" ? "Ethan" : "导入课程");
+  const series = collection?.title ?? "导入课程";
   return {
     series,
     coverage,

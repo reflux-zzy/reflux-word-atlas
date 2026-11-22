@@ -16,3 +16,6 @@ output/
 word-atlas-backup-*.json
 /progress/
 /ethan-resources/
+
+__pycache__/
+*.pyc

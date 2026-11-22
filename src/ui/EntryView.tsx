@@ -58,7 +58,7 @@ export function Pronounce({ entry, refw }: { entry: Entry; refw: WordRef | Entry
   );
 }
 
-export function EntryView({ entry, mode = "detail", eager = true, preferredPos, onLookupWord }: { entry: Entry; mode?: "detail" | "intro" | "reveal"; eager?: boolean; preferredPos?: string; onLookupWord?: (id: string) => void }) {
+export function EntryView({ entry, mode = "detail", eager = true, preferredPos, onLookupWord = openWord }: { entry: Entry; mode?: "detail" | "intro" | "reveal"; eager?: boolean; preferredPos?: string; onLookupWord?: (id: string) => void }) {
   const atlas = useAtlas();
   const [shownFor, setShownFor] = useState<string | null>(null);
   const [lookupWord, setLookupWord] = useState<string | null>(null);
@@ -163,7 +163,7 @@ export function EntryView({ entry, mode = "detail", eager = true, preferredPos, 
           </section>
         )}
 
-        {mode === "detail" && <AudioOccurrences word={entry.w} />}
+        <AudioOccurrences word={entry.w} />
         {entry.col.length > 0 && (
           <section className="block">
             <h3 className="eyebrow">常用搭配</h3>

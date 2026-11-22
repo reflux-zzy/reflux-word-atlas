@@ -78,8 +78,8 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
         onChange={(event) => { setError(""); try { setPairs(pairAudioFiles(Array.from(event.target.files ?? []))); } catch (error) { setPairs([]); setError((error as Error).message); } }} /></label>
       {pairs.length > 0 && <ol>{pairs.map((pair) => <li key={pair.name}>{pair.name} · {pair.subtitle.name}</li>)}</ol>}
       <div><label><input type="checkbox" checked={mergeSubtitles} disabled={busy} onChange={(event) => setMergeSubtitles(event.target.checked)} /> 合并相邻字幕（可选）</label>
-        <p className="ngsl-count">默认关闭：每条原始字幕一道题。仅在字幕被拆得很碎时开启：相邻间隔不超过 {MERGE_LIMITS.maxGap} 秒，最多合并 {MERGE_LIMITS.maxCues} 条、{MERGE_LIMITS.maxWords} 个词、{MERGE_LIMITS.maxSeconds} 秒，遇句末标点停止。Ethan 始终保留原字幕边界。</p></div>
-      <p className="ngsl-count">文件会复制到本机音频库，原文件不变。导入后，在 Ethan 后面的新标签里开始听写；句中词语也会出现在词卡的「真实语境」检索中。</p>
+        <p className="ngsl-count">默认关闭：每条原始字幕一道题。仅在字幕被拆得很碎时开启：相邻间隔不超过 {MERGE_LIMITS.maxGap} 秒，最多合并 {MERGE_LIMITS.maxCues} 条、{MERGE_LIMITS.maxWords} 个词、{MERGE_LIMITS.maxSeconds} 秒，遇句末标点停止。</p></div>
+      <p className="ngsl-count">文件会复制到本机音频库，原文件不变。导入后会新增以课程名称命名的标签，可在那里开始听写；句中词语也会出现在词卡的「真实语境」检索中。</p>
       <p className="ngsl-count">SRT 每条字幕先写英文、下一行可写中文。JSON 使用 {"{ lines: [{ start, end, en, zh }] }"}，时间单位为秒。</p>
       {error && <p role="alert">{error}</p>}
       {busy && <p role="status">{progress}</p>}

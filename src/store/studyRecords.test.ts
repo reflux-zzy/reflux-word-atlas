@@ -32,3 +32,19 @@ test("legacy capture is idempotent, does not invent timestamps or read unrelated
   const other = writeStudyRecords(emptyProgress("test"), "word-atlas:reading-size", 22, 22, true);
   assert.throws(() => mergeStudyRecords(captured.studyRecords, other.studyRecords), /旧值不同/);
 });
+
+test("vocabulary source records survive sanitization, merge independently and preserve removals", () => {
+  const base = emptyProgress("test");
+  const akey = "word-atlas:vocabulary:clutter:1:2", bkey = "word-atlas:vocabulary:clutter:2:3";
+  const item = { word: "clutter", course: "1", index: 2, sentence: "Remove the clutter.", start: 2, end: 4, reason: "peek" };
+  const a = writeStudyRecords(base, akey, item, null);
+  const b = writeStudyRecords(base, bkey, { ...item, course: "2", index: 3 }, null);
+  const combined = sanitizeProgress({ ...base, studyRecords: mergeStudyRecords(a.studyRecords, b.studyRecords) }, "test");
+  assert.equal(Object.keys(combined.studyRecords!).length, 2);
+  const removed = writeStudyRecords(combined, akey, { ...item, removed: true }, item);
+  const merged = { ...base, studyRecords: mergeStudyRecords(combined.studyRecords, removed.studyRecords) };
+  assert.equal((readSharedStudyValue(merged, akey, null) as { removed: boolean }).removed, true);
+  const stamp = Object.values(a.studyRecords!)[0];
+  assert.ok(!validStudyRecord(JSON.stringify([akey, null]), { ...stamp, value: { ...item, secret: "not allowed" } }));
+  assert.ok(!validStudyRecord(JSON.stringify([akey, null]), { ...stamp, value: { ...item, end: -1 } }));
+});

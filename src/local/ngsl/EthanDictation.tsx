@@ -1,3 +1,4 @@
+import { rememberVocabulary } from "../vocabulary";
 import { useEffect, useId, useRef, useState } from "react";
 import { openWord, useLocation } from "../../lib/router";
 import { createFeedbackSequence, playFile, preloadFiles } from "../../lib/sound";
@@ -93,6 +94,8 @@ export function EthanDictation({ sentence, index, episodeId, words, wordmap, sta
     const flags = issues.current[slot] ??= [];
     if (!flags.includes(issue)) {
       flags.push(issue);
+      const item = slots[slot];
+      if (item) { const word = spellingWord(item.key, words, wordmap); rememberVocabulary({ word: word?.word ?? wordmap[item.key] ?? item.key, wordId: word?.id, course: episodeId, index: sentenceIndex(sentence, index), sentence: sentence.en, start: sentence.start, end: sentence.end, reason: issue }); }
       onIssue?.(slot, issue);
     }
   };

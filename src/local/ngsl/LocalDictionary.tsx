@@ -1,4 +1,4 @@
-import { localDictionary, type DictionaryEntry, type DictionaryProvider } from "../dictionary";
+import { localDictionary, websterDictionary, type DictionaryEntry, type DictionaryProvider } from "../dictionary";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { play, stopAudio } from "../../lib/audio";
 import { useStore } from "../../store/store";
@@ -15,13 +15,15 @@ function DictionaryIllustrations({ images, word }: { images?: string[]; word: st
   </div>;
 }
 
-export function LocalDictionary({ word, auto = false, onOpen, onClose, provider = localDictionary }: {
+export function LocalDictionary({ word, auto = false, onOpen, onClose, onSaveWord, provider: initialProvider = localDictionary }: {
   word: string;
   auto?: boolean;
   onOpen?: () => void;
   onClose?: () => void;
+  onSaveWord?: () => void;
   provider?: DictionaryProvider;
 }) {
+  const [provider, setProvider] = useState(initialProvider);
   const { accent, autoplay } = useStore((state) => state.settings);
   const [requested, setRequested] = useState(auto);
   const [entry, setEntry] = useState<DictionaryEntry | null>();
@@ -56,15 +58,17 @@ export function LocalDictionary({ word, auto = false, onOpen, onClose, provider 
       onOpen?.();
       setEntry(undefined);
       setRequested(true);
-    }}>查{provider.label}</button>}
+    }}>本地词典</button>}
     {requested && createPortal(
       <Sheet open onClose={close} label={word + " · " + provider.label} className="ethan-dictionary-sheet">
         <div ref={scope} className="ethan-dictionary-content">
-          <div className="eyebrow">{provider.label}</div>
+          <div className="chips" role="group" aria-label="选择本地词典">{[localDictionary, websterDictionary].map((item) => <button key={item.id} type="button" className={"chip-btn" + (provider.id === item.id ? " is-on" : "")} aria-pressed={provider.id === item.id} onClick={() => setProvider(item)}>{item.label}</button>)}</div>
           <h2 className="display" lang="en">{word}</h2>
+          {provider.id === "webster" && <p className="ngsl-count">英英词典 · 本词典不含中文释义，需要中文可切换朗文。</p>}
+          {onSaveWord && <button type="button" className="chip-btn" onClick={onSaveWord}>加入生词本</button>}
           <Speak url={null} text={word} accent={accent} size="sm" />
           {entry === undefined && <p role="status">正在查{provider.label}…</p>}
-          {entry === null && <p><a className="scene-word"
+          {entry === null && <p>该词典未配置、未找到词条或读取失败。你可以切换另一本，或<a className="scene-word"
             href={"https://dictionary.cambridge.org/search/direct/?datasetsearch=english&q=" + encodeURIComponent(word)}
             target="_blank" rel="noreferrer">在剑桥词典查找</a></p>}
           {entry && <>
@@ -81,12 +85,14 @@ export function LocalDictionary({ word, auto = false, onOpen, onClose, provider 
               {entry.senses.map((sense, index) => <li key={index}>
                 {sense.definitions.map((definition) => <p key={definition} lang="en">{definition}</p>)}
                 {showChinese && sense.translations.map((translation) => <p className="ngsl-count" key={translation} lang="zh-CN">{translation}</p>)}
+                {!!sense.notes?.length && <details><summary>同义词与相关词</summary>{sense.notes.map((note, i) => <p key={i} style={{ whiteSpace: "pre-line" }}>{note}</p>)}</details>}
                 <DictionaryIllustrations images={sense.illustrations} word={word} />
                 {sense.examples.length > 0 && <ul lang="en">
                   {sense.examples.map((example) => <li key={example}>{example}</li>)}
                 </ul>}
               </li>)}
             </ol>
+            {entry.sections?.map((section, index) => <details key={index}><summary>{section.label}</summary><p style={{ whiteSpace: "pre-line" }}>{section.text}</p></details>)}
             {entry.examples.length > 0 && <details>
               <summary>更多例句（{entry.examples.length}）</summary>
               <ul lang="en">{entry.examples.map((example) => <li key={example}>{example}</li>)}</ul>

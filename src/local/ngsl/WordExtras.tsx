@@ -1,3 +1,4 @@
+import { LocalDictionary } from "./LocalDictionary";
 import { useEffect, useState } from "react";
 import type { Entry } from "../../atlas/types";
 import index from "./ngsl-index.json";
@@ -114,6 +115,7 @@ export function WordLinks({ word }: { word: string }) {
       <a href={`https://youglish.com/pronounce/${query}/english`} target="_blank" rel="noreferrer">在视频里听</a>
       <a href={`https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(word.replaceAll(" ", "-"))}`} target="_blank" rel="noreferrer">剑桥词典</a>
       <a href={`https://forvo.com/word/${encodeURIComponent(word.replaceAll(" ", "_"))}/#en`} target="_blank" rel="noreferrer">真人发音</a>
+      <LocalDictionary word={word} />
     </nav>
   );
 }

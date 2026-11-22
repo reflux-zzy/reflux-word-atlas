@@ -7,15 +7,14 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 interface DictionaryConfig { provider: string; path: string }
 type Lookup = (file: string, word: string) => Promise<string>;
 
-const providers: Readonly<Record<string, Lookup>> = {
-  longman: (file, word) => new Promise((resolve, reject) => {
+const lookupScript = (script: string): Lookup => (file, word) => new Promise((resolve, reject) => {
     const bundled = path.join(homedir(), ".cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe");
     const python = process.env.ATLAS_PYTHON || (fs.existsSync(bundled) ? bundled : "python");
-    execFile(python, ["-B", path.resolve("scripts/longman_lookup.py"), word, file],
+    execFile(python, ["-B", path.resolve(script), word, file],
       { timeout: 3000, maxBuffer: 4 * 1024 * 1024, windowsHide: true },
       (error, output) => error ? reject(error) : resolve(output));
-  }),
-};
+  });
+const providers: Readonly<Record<string, Lookup>> = { longman: lookupScript("scripts/longman_lookup.py"), webster: lookupScript("scripts/webster_lookup.py") };
 
 /** Paths stay server-side in ignored local configuration, never in frontend bundles. */
 export function dictionaryConfig(root = path.resolve(".local")): DictionaryConfig {
@@ -34,10 +33,19 @@ export function dictionaryConfig(root = path.resolve(".local")): DictionaryConfi
 export async function serveDictionary(req: IncomingMessage, res: ServerResponse) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  const word = new URL(req.url ?? "", "http://localhost").searchParams.get("word")?.trim() ?? "";
+  const params = new URL(req.url ?? "", "http://localhost").searchParams;
+  const word = params.get("word")?.trim() ?? "";
   if (!/^[a-z][a-z '\-’]{0,79}$/i.test(word)) { res.statusCode = 400; res.end("null"); return; }
   try {
-    const config = dictionaryConfig();
+    let config: DictionaryConfig;
+    try { config = dictionaryConfig(); } catch { config = { provider: "longman", path: "" }; }
+    const selected = params.get("provider");
+    if (selected && selected !== config.provider) {
+      const file = path.resolve(".local/dictionaries.json");
+      const extra = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")) : {};
+      if (!Object.hasOwn(providers, selected) || typeof extra[selected] !== "string") { res.statusCode = 404; res.end("null"); return; }
+      config = { provider: selected, path: path.resolve(".local", extra[selected]) };
+    }
     const lookup = providers[config.provider];
     if (!lookup || !fs.existsSync(config.path)) { res.statusCode = 404; res.end("null"); return; }
     const output = await lookup(config.path, word);

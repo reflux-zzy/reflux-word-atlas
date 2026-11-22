@@ -11,9 +11,10 @@ import { sentenceIndex } from "../courses/identity";
 import { recordIssues, StudySummary, studyTime, useStudyStats } from "./studyStats";
 import { toast } from "../../ui/Toast";
 
-export function EthanReview({ study, onRoundChange, series = "Ethan" }: {
+export function EthanReview({ study, onRoundChange, showMixedReview = true, series = "Ethan" }: {
   study: EthanStudyProps;
   series?: string;
+  showMixedReview?: boolean;
   onRoundChange: (active: boolean) => void;
 }) {
   const cards = study.reviewCards;
@@ -261,8 +262,8 @@ export function EthanReview({ study, onRoundChange, series = "Ethan" }: {
             {spellingDue.length > 0 && <button className="btn btn-ghost" type="button" onClick={() => startRound(spellingDue)}>
               只练听写句（{spellingDue.length}）
             </button>}
-            {mixed.length > 0 && <button className="btn btn-ghost" type="button" onClick={startMixed}>
-              {activeSession && !activeSession.finished ? "继续当前学习" : "词光混合复习（" + mixed.length + "）"}
+            {showMixedReview && mixed.length > 0 && <button className="btn btn-ghost" type="button" onClick={startMixed}>
+              {activeSession && !activeSession.finished ? "继续当前学习" : "课程条目转单词（" + mixed.length + "）"}
             </button>}
             {puzzleWords.length > 0 && <button className="btn btn-ghost" type="button"
               aria-pressed={game === "wordle"} onClick={() => { onStart(); setGame(game === "wordle" ? undefined : "wordle"); }}>猜词</button>}

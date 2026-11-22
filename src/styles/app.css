@@ -4224,3 +4224,5 @@ a:hover .mark-needle,
   .intro .entry-art { top: 84px; }
   .intro .entry-art .illo { max-width: none; }
 }
+.feedback-card-open { border:0; background:none; color:inherit; padding:0; cursor:pointer; border-radius:12px; }
+.feedback-card-open:focus-visible { outline:2px solid var(--sage); outline-offset:3px; }

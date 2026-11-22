@@ -3,9 +3,10 @@ export interface DictionaryEntry {
   ipa: string;
   usIpa: string;
   partsOfSpeech: string[];
-  senses: { definitions: string[]; translations: string[]; examples: string[]; illustrations?: string[] }[];
+  senses: { definitions: string[]; translations: string[]; examples: string[]; notes?: string[]; illustrations?: string[] }[];
   examples: string[];
   illustrations?: string[];
+  sections?: { label: string; text: string }[];
 }
 
 export interface DictionaryProvider {
@@ -23,3 +24,9 @@ export const localDictionary: DictionaryProvider = {
     return response.ok ? response.json() : null;
   },
 };
+
+export const websterDictionary: DictionaryProvider = { id: "webster", label: "韦氏大学／同义词", async lookup(word, signal) {
+ const params = new URLSearchParams({ word, provider: "webster" });
+ const response = await fetch(import.meta.env.BASE_URL + "local/ethan-dictionary?" + params, { signal });
+ return response.ok ? response.json() : null;
+} };

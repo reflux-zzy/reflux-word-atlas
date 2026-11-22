@@ -17,6 +17,7 @@ import { Illustration } from "../ui/Illustration";
 import { Galaxy } from "../galaxy/Galaxy";
 import { AmbiencePicker } from "../ui/Ambience";
 import { Ring } from "../ui/Ring";
+import { useEntryAutoplay } from "../lib/useEntryAutoplay";
 import { Speak } from "../ui/Speak";
 import { shareSession } from "../ui/shareSession";
 
@@ -91,13 +92,9 @@ function useStepTimer() {
 }
 
 function Intro({ step }: { step: Step }) {
-  const atlas = useAtlas();
   const { entry } = useEntry(step.id);
-  const settings = useStore((s) => s.settings);
   const elapsed = useStepTimer();
-  useEffect(() => {
-    if (entry && settings.autoplay) void play(atlas.audio(entry, settings.accent), entry.w, settings.accent);
-  }, [entry, atlas, settings.autoplay, settings.accent]);
+  useEntryAutoplay(entry?.id ?? null, ".intro");
   const next = useCallback(() => {
     stopAudio();
     if (store.get().settings.sfx) void cue("flip");
@@ -113,7 +110,7 @@ function Intro({ step }: { step: Step }) {
       <EntryView entry={entry} mode="intro" />
       <footer className="learn-actions">
         <button className="btn btn-primary btn-xl" onClick={next} autoFocus>
-          认识了 <ArrowRight size={20} />
+          开始练习 <ArrowRight size={20} />
         </button>
         <span className="hint-keys">
           <kbd>Enter</kbd> 继续
@@ -141,6 +138,7 @@ function Quiz({ step, session }: { step: Step & { kind: QuizKind }; session: Act
   const { entry } = useEntry(step.id);
   const settings = useStore((s) => s.settings);
   const pending = session.pending;
+  useEntryAutoplay(pending ? step.id : null, ".learn-stage");
   const elapsed = useStepTimer();
   const [hints, setHints] = useState(0);
   const [localWord, setLocalWord] = useState<string>();
@@ -157,7 +155,7 @@ function Quiz({ step, session }: { step: Step & { kind: QuizKind }; session: Act
       }
       if (settings.sfx) void cue(correct ? "correct" : "wrong");
       answer(atlas, step, correct, gradeFor(step.kind, correct, ms, hints > 0), value);
-      if (entry) void play(atlas.audio(entry, settings.accent), entry.w, settings.accent);
+      if (entry && !settings.autoplay) void play(atlas.audio(entry, settings.accent), entry.w, settings.accent);
     },
     [pending, elapsed, settings, atlas, step, hints, entry],
   );
@@ -358,7 +356,7 @@ function Feedback({ entry, refw, correct, onNext, lookup }: { entry: Entry; refw
   return (
     <div className={`feedback ${correct ? "is-right" : "is-wrong"}`} role="status">
       <div className="feedback-inner">
-        <Illustration src={atlas.img(entry, "thumb")} word={entry.w} topic={refw.topic} className="feedback-art" />
+        <button type="button" className="feedback-card-open" aria-label={"打开词卡：" + entry.w} onClick={() => openWord(entry.id)}><Illustration src={atlas.img(entry, "thumb")} word={entry.w} topic={refw.topic} className="feedback-art" /></button>
         <div className="feedback-text">
           <p className="feedback-verdict">{correct ? "答对了" : "没关系，记住它"}</p>
           <p className="feedback-word">

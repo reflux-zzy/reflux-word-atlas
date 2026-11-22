@@ -1,7 +1,7 @@
 {
  "exporter": "reflux-public-v2",
- "files": 37864,
- "bytes": 715289688,
+ "files": 37871,
+ "bytes": 715326996,
  "items": [
   {
    "path": ".github/ISSUE_TEMPLATE/bug-report.md",
@@ -20,8 +20,8 @@
   },
   {
    "path": ".gitignore",
-   "bytes": 209,
-   "sha256": "86ba970505fbffdce0ec4d768a25dac1514c920dfd96bd0195ee36f03c392258"
+   "bytes": 229,
+   "sha256": "cb539f93ad1fb1419880599e98725666d3f2737df27c94ed066070a1d75b86f4"
   },
   {
    "path": "CONTENT_LICENSE.md",
@@ -32,36 +32,6 @@
    "path": "CONTRIBUTING.md",
    "bytes": 1154,
    "sha256": "f4452f429a58a73d5b0956b3f2246e944c8a70c9ba59a223b49308490db2f41f"
-  },
-  {
-   "path": "LICENSE",
-   "bytes": 1299,
-   "sha256": "83d3aff30ac8f86748449ea43c29eb69e6d6baf021a9ae2df1961f5e5f58b0a5"
-  },
-  {
-   "path": "README.en.md",
-   "bytes": 7779,
-   "sha256": "145ffdac8c9f6348b91a8b2e5881c74f62abcc66d711639656ccac5476019f4a"
-  },
-  {
-   "path": "README.local.md",
-   "bytes": 1204,
-   "sha256": "b0b97e2467bf49d4b8202754a5ca439e23410d3094b490c470589c7a02b6c8ef"
-  },
-  {
-   "path": "README.md",
-   "bytes": 7983,
-   "sha256": "6cb2e3f376fe4b453892254b447ac3cbe3018d029274873ea44c4057267c3db5"
-  },
-  {
-   "path": "README.upstream.md",
-   "bytes": 9110,
-   "sha256": "b8d4a8db541a363a62fc2eb4cc024495fad32692253733f3f625c404bcfd3bbd"
-  },
-  {
-   "path": "SECURITY.md",
-   "bytes": 1959,
-   "sha256": "424adb595a2e8ca36397fc255d83cd0e48e58e003f4041abac51b9c6250497ac"
   },
   {
    "path": "data/README.md",
@@ -165,8 +135,8 @@
   },
   {
    "path": "docs/learning-extensions.md",
-   "bytes": 10027,
-   "sha256": "d3e072e8efc163415e2feb52e39253d22afb668fa32dca72694f535eb512c4d4"
+   "bytes": 13229,
+   "sha256": "29fea33c832a1170baa0a3de4e3a238f67f1d4d353a3c4ff2151ef1546a858fc"
   },
   {
    "path": "docs/learning-model.md",
@@ -197,6 +167,11 @@
    "path": "index.html",
    "bytes": 1860,
    "sha256": "3897729187f2ed6e00fd0cd51edfc4d756bddc6fb3b9069d88874d0e74426b05"
+  },
+  {
+   "path": "LICENSE",
+   "bytes": 1299,
+   "sha256": "83d3aff30ac8f86748449ea43c29eb69e6d6baf021a9ae2df1961f5e5f58b0a5"
   },
   {
    "path": "package-lock.json",
@@ -188549,6 +188524,26 @@
    "sha256": "dcc01e4896b6919e2c41b2ee747f11949bc5ee5faf6a123df564b7dd1b715d0b"
   },
   {
+   "path": "README.en.md",
+   "bytes": 7779,
+   "sha256": "145ffdac8c9f6348b91a8b2e5881c74f62abcc66d711639656ccac5476019f4a"
+  },
+  {
+   "path": "README.local.md",
+   "bytes": 1204,
+   "sha256": "b0b97e2467bf49d4b8202754a5ca439e23410d3094b490c470589c7a02b6c8ef"
+  },
+  {
+   "path": "README.md",
+   "bytes": 7983,
+   "sha256": "6cb2e3f376fe4b453892254b447ac3cbe3018d029274873ea44c4057267c3db5"
+  },
+  {
+   "path": "README.upstream.md",
+   "bytes": 9110,
+   "sha256": "b8d4a8db541a363a62fc2eb4cc024495fad32692253733f3f625c404bcfd3bbd"
+  },
+  {
    "path": "scripts/atlas/build_atlas.py",
    "bytes": 7357,
    "sha256": "fc1113a6afc82f86c599273e3c21183cb52853412c555812c30cac85ac2a81c9"
@@ -188645,8 +188640,8 @@
   },
   {
    "path": "scripts/dictionary.ts",
-   "bytes": 2537,
-   "sha256": "015b442ea9fbbcedce1fb2fe65c47c08505e73379636d8ef1f1bb1eb23c36ef8"
+   "bytes": 3272,
+   "sha256": "b5266e95b8b86af5a221d0f95f9b0a6a501d09c5c054445f8a374269792ab4ce"
   },
   {
    "path": "scripts/ethanPaths.ts",
@@ -188709,6 +188704,11 @@
    "sha256": "e336108aa2dd8b821d44a405a8eb16379748dfaa05e6a03cb9ea7629a88f5171"
   },
   {
+   "path": "scripts/packaging/test_webster.py",
+   "bytes": 1313,
+   "sha256": "6bfd220583197758d0d700ab7e3bdd525e0954040c929934f1164f6bf120fe1b"
+  },
+  {
    "path": "scripts/progressSync.test.ts",
    "bytes": 2531,
    "sha256": "a4ecf9aa3a018ea15a4dbd0c23888b071a12b4c773e22adfd6b34cebb338449f"
@@ -188744,9 +188744,19 @@
    "sha256": "4e63104c1799a44506f0626028b6b2f7f836ac06d638a62fc06a3b2790322dd8"
   },
   {
+   "path": "scripts/webster_lookup.py",
+   "bytes": 3601,
+   "sha256": "5f14e61b42a864866374f7dd4147ff94ae9dc14c46ea797aadc161347ed9f0ca"
+  },
+  {
+   "path": "SECURITY.md",
+   "bytes": 1959,
+   "sha256": "424adb595a2e8ca36397fc255d83cd0e48e58e003f4041abac51b9c6250497ac"
+  },
+  {
    "path": "src/App.tsx",
-   "bytes": 11877,
-   "sha256": "7df3b6344df9633f6eaba71c70b337f8813a95cb5e3e77ef53a75359acac0f49"
+   "bytes": 10680,
+   "sha256": "b22ac6374d4796c4bc1ed77780c252ea3e2ad59862124de1b260b1126077ea5d"
   },
   {
    "path": "src/atlas/context.tsx",
@@ -188769,14 +188779,14 @@
    "sha256": "222f79284f786576a952fb7c1214104108a9a5d69b86c4841482e63b0140bf20"
   },
   {
-   "path": "src/galaxy/Galaxy.tsx",
-   "bytes": 14252,
-   "sha256": "a43503b2f0d5374e8cf0fc1e1166e4cea2c8293a55a4f41b91b998f8698bd8a0"
-  },
-  {
    "path": "src/galaxy/engine.ts",
    "bytes": 17129,
    "sha256": "2493d4fbde5b717c5db568433d1dbb4d417072ce04dee59b9c2461269ab635e4"
+  },
+  {
+   "path": "src/galaxy/Galaxy.tsx",
+   "bytes": 14252,
+   "sha256": "a43503b2f0d5374e8cf0fc1e1166e4cea2c8293a55a4f41b91b998f8698bd8a0"
   },
   {
    "path": "src/galaxy/layout.ts",
@@ -188839,6 +188849,11 @@
    "sha256": "1e180da264551d6757ec20051cb8f2473e083cef7ad2d69e0977504693e37c32"
   },
   {
+   "path": "src/lib/useEntryAutoplay.ts",
+   "bytes": 1584,
+   "sha256": "d74e442ffe12c5f372be0fe15084c6a1c3fb86e9a702b6020c456748e7efc8f1"
+  },
+  {
    "path": "src/lib/wordLookup.test.ts",
    "bytes": 547,
    "sha256": "4b9d20db97c5871f0ba5f7acd670d1e14931151636062cc1aeaa03c41a661b56"
@@ -188895,13 +188910,18 @@
   },
   {
    "path": "src/local/courses/useCourseCatalog.ts",
-   "bytes": 1791,
-   "sha256": "a5330fa5f03ad1930f4367560bfd963c4c1696950e4bec9fd05ec90a4d327149"
+   "bytes": 1762,
+   "sha256": "c65dbd252169d2a9389a9afb7da2ef451b57dedfe8d08726a7d465d85dc018f5"
+  },
+  {
+   "path": "src/local/CourseVocabulary.tsx",
+   "bytes": 12054,
+   "sha256": "048dc7d5aa82538f9d6791f6520dc9bb49e31ba7e7469ad05b5b49fdafabe648"
   },
   {
    "path": "src/local/dictionary.ts",
-   "bytes": 838,
-   "sha256": "e5309f50d88873d9918435f1559050f6ae764bb37c942e7f12be920bc3f00adf"
+   "bytes": 1264,
+   "sha256": "273f3d7b8654f718d909062cc1aa4b3c5acef4ada6c3b83b3ac633773cca2801"
   },
   {
    "path": "src/local/ngsl/CompletedSentenceHistory.tsx",
@@ -188909,69 +188929,19 @@
    "sha256": "ce52ed022acf593f063596183870545f901349fb543f525b97f44898221f98d9"
   },
   {
-   "path": "src/local/ngsl/EthanDictation.tsx",
-   "bytes": 12871,
-   "sha256": "4c9e4d53555aecaf300930455ba9ec9c5004916c2e346d5c690056da8797de42"
-  },
-  {
-   "path": "src/local/ngsl/EthanLesson.tsx",
-   "bytes": 25472,
-   "sha256": "4dbdd6f5c9f3c5485242cd689978ad44d6f89ae32b786a6ce8cbaba36df021b2"
-  },
-  {
-   "path": "src/local/ngsl/EthanReview.tsx",
-   "bytes": 14072,
-   "sha256": "f6c30c0bb7762ffef5905993145461e0ee394516ed0dd91c36664904f56db3cf"
-  },
-  {
-   "path": "src/local/ngsl/EthanSentenceStudy.tsx",
-   "bytes": 23107,
-   "sha256": "f86d8fcc6c94154f15c8075d438c015835bf12860b169bb860e5933b93d40826"
-  },
-  {
-   "path": "src/local/ngsl/EthanWordGame.tsx",
-   "bytes": 8048,
-   "sha256": "367ef38ecf93f176e93c2348dfe9f18343be6b1d0965a67c77c8262bf9f4e1c7"
-  },
-  {
-   "path": "src/local/ngsl/LocalDictionary.tsx",
-   "bytes": 4709,
-   "sha256": "fcce99905dfbf120ee481366070699c2e7a350759c6e9467c1a419fb0ee07cbb"
-  },
-  {
-   "path": "src/local/ngsl/Ngsl.tsx",
-   "bytes": 10397,
-   "sha256": "1750be0cef73a9cc00d1f598b9490e4db685ab8c02c937d5ebd15dbe0cd7668d"
-  },
-  {
-   "path": "src/local/ngsl/SceneListening.tsx",
-   "bytes": 1859,
-   "sha256": "9b796920ed47cdcc9962c314fdb9fbb0d056cfe1c7071ed59427d6765b0b142a"
-  },
-  {
-   "path": "src/local/ngsl/SceneTabs.tsx",
-   "bytes": 1107,
-   "sha256": "1d13d373eea5c5267bd9aaf8de2a4f84e94212b633bc6a7dadb2fd5bc54293a6"
-  },
-  {
-   "path": "src/local/ngsl/StudySummary.tsx",
-   "bytes": 2061,
-   "sha256": "99245ef70d176b75a8e6a674c88c93291842c3bdec6d1c17e5a8e53326dc0f91"
-  },
-  {
-   "path": "src/local/ngsl/StudyWordRow.tsx",
-   "bytes": 3006,
-   "sha256": "b62122506d69f64923d6812a9bb15c4ad1e4010c81b464973e512e22b63b2de6"
-  },
-  {
-   "path": "src/local/ngsl/WordExtras.tsx",
-   "bytes": 5799,
-   "sha256": "e56342bde6af259e1db77296d78d74f8e59e38777f4dc2f48f2b7f855a397897"
-  },
-  {
    "path": "src/local/ngsl/english-inflections.json",
    "bytes": 410322,
    "sha256": "d5d2d2d63d928bdeb7f2e3789d7ff7c2b55f55ba2595a6cb17401bee141a5110"
+  },
+  {
+   "path": "src/local/ngsl/EthanDictation.tsx",
+   "bytes": 12981,
+   "sha256": "cd7bffc8718cb90e548e8fd530f7878d558ae37855af87f4e7f91bd7e2daac1f"
+  },
+  {
+   "path": "src/local/ngsl/EthanLesson.tsx",
+   "bytes": 29643,
+   "sha256": "e1908866e80bbd37e093e3f674465fea4f20c7c53f958a89abd186ce56438dcb"
   },
   {
    "path": "src/local/ngsl/ethanLibrary.ts",
@@ -188984,6 +188954,16 @@
    "sha256": "7d71379625438d7bbbd452139bcbbf9651bac6cbffe7450da2547ebc0981ac0d"
   },
   {
+   "path": "src/local/ngsl/EthanReview.tsx",
+   "bytes": 13854,
+   "sha256": "caa2cfa15f4de3aaa83a7c9078e40ce221f3367a98448f6777aa3d1a3f0e1da9"
+  },
+  {
+   "path": "src/local/ngsl/EthanSentenceStudy.tsx",
+   "bytes": 23729,
+   "sha256": "20896d34af32df5b1838f723450ade3153db93ad2be67ad5241b5a3844d8561d"
+  },
+  {
    "path": "src/local/ngsl/ethanSpelling.ts",
    "bytes": 2389,
    "sha256": "7a68b26f2702d74302dc61cb0269e374fd208a2e33d7e0102db3edb16f5241a2"
@@ -188994,9 +188974,19 @@
    "sha256": "178553b7b3640a9ee2e11be9ba78f44728f2455578ff4157893b8c801f0575f5"
   },
   {
+   "path": "src/local/ngsl/EthanWordGame.tsx",
+   "bytes": 8048,
+   "sha256": "367ef38ecf93f176e93c2348dfe9f18343be6b1d0965a67c77c8262bf9f4e1c7"
+  },
+  {
    "path": "src/local/ngsl/legacyKnown.ts",
    "bytes": 1886,
    "sha256": "6b781dc23364967ace76b9d3d6df18e04c976492d87562ff1dae8a1ec5ab6498"
+  },
+  {
+   "path": "src/local/ngsl/LocalDictionary.tsx",
+   "bytes": 5831,
+   "sha256": "78c64fefc83c1f781d6d3f11612e20befa7e5b2dd301914bb588c0dabf7bf8f7"
   },
   {
    "path": "src/local/ngsl/ngsl-forms.json",
@@ -189010,8 +189000,13 @@
   },
   {
    "path": "src/local/ngsl/ngsl.css",
-   "bytes": 15876,
-   "sha256": "a6ab99f1583901a13ea2129ce812a477c674ef41fa8d708d9092f9c91880a8ee"
+   "bytes": 19017,
+   "sha256": "3b4cbec64887e2344119c483818336142231c0caf2fc55406e3e5c34d86368c0"
+  },
+  {
+   "path": "src/local/ngsl/Ngsl.tsx",
+   "bytes": 10397,
+   "sha256": "1750be0cef73a9cc00d1f598b9490e4db685ab8c02c937d5ebd15dbe0cd7668d"
   },
   {
    "path": "src/local/ngsl/revisionDetection.test.ts",
@@ -189024,9 +189019,19 @@
    "sha256": "a7e8561f165f14c36b38bd67edfab1972b437cae83414e25764bbba06e70d029"
   },
   {
+   "path": "src/local/ngsl/SceneListening.tsx",
+   "bytes": 1859,
+   "sha256": "9b796920ed47cdcc9962c314fdb9fbb0d056cfe1c7071ed59427d6765b0b142a"
+  },
+  {
    "path": "src/local/ngsl/scenes.ts",
    "bytes": 2596,
    "sha256": "4641419359e63c55c62bd6348f06201cb0876a46ff1ea2c09207e18298f697a4"
+  },
+  {
+   "path": "src/local/ngsl/SceneTabs.tsx",
+   "bytes": 1229,
+   "sha256": "a8d2789a02bfdbf84c2daf89db5b98fa0cebad1c03266ee3a516053ca4138379"
   },
   {
    "path": "src/local/ngsl/sentenceStudy.test.ts",
@@ -189064,6 +189069,16 @@
    "sha256": "5c4a2aae14591d0f82efb1122be2782c7ed35c80365564ab4ca5d2fccca35c77"
   },
   {
+   "path": "src/local/ngsl/StudySummary.tsx",
+   "bytes": 2061,
+   "sha256": "99245ef70d176b75a8e6a674c88c93291842c3bdec6d1c17e5a8e53326dc0f91"
+  },
+  {
+   "path": "src/local/ngsl/StudyWordRow.tsx",
+   "bytes": 3006,
+   "sha256": "b62122506d69f64923d6812a9bb15c4ad1e4010c81b464973e512e22b63b2de6"
+  },
+  {
    "path": "src/local/ngsl/subtitleMigration.ts",
    "bytes": 4110,
    "sha256": "2b375365f8a2690203a4a3741d3c063de5ec60aa89bbaaeab901f2dce5f54a76"
@@ -189072,6 +189087,11 @@
    "path": "src/local/ngsl/useStudyStats.ts",
    "bytes": 1381,
    "sha256": "75005e69d5f03bef4223b7d8d9f7f84404267c084c647000e1acc9321eea8cf7"
+  },
+  {
+   "path": "src/local/ngsl/WordExtras.tsx",
+   "bytes": 5890,
+   "sha256": "e7e1fdd96d371da52bb9491fdf1f805a6d4f152d00e03c763528eee1467fe92f"
   },
   {
    "path": "src/local/ngsl/wordSenses.ts",
@@ -189087,6 +189107,21 @@
    "path": "src/local/useAudioCollections.ts",
    "bytes": 893,
    "sha256": "15d8c827e6eb02b4ab2e8f2c7cdb65d8361d946d2d5e1fcf56cf005ab05722c0"
+  },
+  {
+   "path": "src/local/vocabulary.ts",
+   "bytes": 1160,
+   "sha256": "bad4d48e12b5b500272c82d97049c33e7d9f8d919cbb91ee6fd3469e6abcafb1"
+  },
+  {
+   "path": "src/local/vocabularyOrder.test.ts",
+   "bytes": 728,
+   "sha256": "9f1ce59dc0b0d5cc7d9aa775fb1908753ce248d0867174d6c9b29513f56424f0"
+  },
+  {
+   "path": "src/local/vocabularyOrder.ts",
+   "bytes": 1341,
+   "sha256": "01c99b71e1cea9d73dfff19e59b770f62423e186ce546f8f129aeb08b66129d6"
   },
   {
    "path": "src/main.tsx",
@@ -189105,8 +189140,8 @@
   },
   {
    "path": "src/pages/Learn.tsx",
-   "bytes": 19420,
-   "sha256": "ea3b3a8028dcffb2640a9f838220c405e57243eafc84b3cf489a09510362f78a"
+   "bytes": 19490,
+   "sha256": "ab38bc3592e5725d3faa5f55c5f0e6083de4ac14da580d5ffddea2cb1cd21a36"
   },
   {
    "path": "src/pages/Me.tsx",
@@ -189185,13 +189220,13 @@
   },
   {
    "path": "src/store/studyRecords.test.ts",
-   "bytes": 2733,
-   "sha256": "089bef2bfaaf451b5d3cc0f2a6a4be7d6546ea31bbebfad0dc5916783a2a228b"
+   "bytes": 3998,
+   "sha256": "0373bce5cf67e7033781274293a825dd146aa0538ea706ebe2dd67fcd4b6470f"
   },
   {
    "path": "src/store/studyRecords.ts",
-   "bytes": 5015,
-   "sha256": "52d3502b9e780b8ceb03511fe5126afe7cbbea4d97103bbb03b920d00df475c4"
+   "bytes": 6009,
+   "sha256": "d6fa6fdcb272489ab3576289834b4557664fb913f9521b5d40d47c136373b1de"
   },
   {
    "path": "src/store/wordStatus.test.ts",
@@ -189200,8 +189235,8 @@
   },
   {
    "path": "src/styles/app.css",
-   "bytes": 86360,
-   "sha256": "ecc4490b31b189cfd65fe59cdd7fa287e227fef0f05576c6202d1fa368a1520f"
+   "bytes": 86563,
+   "sha256": "b05d55ad2c8a4a13ea36b47e0a318a6dbcf2dbb8cda3cc01519491e2cd2cdf5d"
   },
   {
    "path": "src/ui/Ambience.tsx",
@@ -189215,8 +189250,8 @@
   },
   {
    "path": "src/ui/EntryView.tsx",
-   "bytes": 10096,
-   "sha256": "fb2a4ece75d79a30cd777a36ef2fb1ec7514a2031f5519b7729406a04562e33b"
+   "bytes": 10084,
+   "sha256": "fd2f9e7e8f6ffbbc0cadb1b4820486a9d82e4b8ffb51592733eaba289eb904bf"
   },
   {
    "path": "src/ui/Illustration.tsx",
@@ -189225,8 +189260,8 @@
   },
   {
    "path": "src/ui/ImportAudio.tsx",
-   "bytes": 6946,
-   "sha256": "b8522024ca2562ceba12f31f5017b7380501a12930439984d7e6a7a2be8aa5b6"
+   "bytes": 6930,
+   "sha256": "5dd0c206fa5bdddf1eec4035ae5d7a08312d320f9beabd059ae0dbe2e4630405"
   },
   {
    "path": "src/ui/Logo.tsx",
@@ -189254,6 +189289,16 @@
    "sha256": "03c84f70e2fd5f92ab788aae04561c3a3045a4fb97fc7bd13912789c44aa0f3a"
   },
   {
+   "path": "src/ui/share.ts",
+   "bytes": 4523,
+   "sha256": "f8c4595c5e05b8b041823678a49b38ef7f92b4bc1d615a78e15885d93a155ea2"
+  },
+  {
+   "path": "src/ui/shareSession.ts",
+   "bytes": 3897,
+   "sha256": "6ad94ead0c38681a0153e933b69d6021c711575bd468f109601f26c9b0007c1d"
+  },
+  {
    "path": "src/ui/Sheet.tsx",
    "bytes": 2338,
    "sha256": "e047f24728560ca50113c9f1bb4fadfc278d14232b6b89c9f074398ec48a1873"
@@ -189277,16 +189322,6 @@
    "path": "src/ui/WordStatusActions.tsx",
    "bytes": 1167,
    "sha256": "9a4fcb057a11d4d5305262f25c1ec062e13577730962801470acd934076440d5"
-  },
-  {
-   "path": "src/ui/share.ts",
-   "bytes": 4523,
-   "sha256": "f8c4595c5e05b8b041823678a49b38ef7f92b4bc1d615a78e15885d93a155ea2"
-  },
-  {
-   "path": "src/ui/shareSession.ts",
-   "bytes": 3897,
-   "sha256": "6ad94ead0c38681a0153e933b69d6021c711575bd468f109601f26c9b0007c1d"
   },
   {
    "path": "src/vite-env.d.ts",
@@ -189315,8 +189350,8 @@
   },
   {
    "path": "versionDeatil.md",
-   "bytes": 1703,
-   "sha256": "8d53d1fa2d70836c0e63605c1ba4657f678395c509df40dd54b4b6b5a473b38e"
+   "bytes": 2408,
+   "sha256": "d1506301328867272256d2919dd7a811ff33aad4b6748d0ab1107c3246845ae0"
   },
   {
    "path": "vite.config.ts",

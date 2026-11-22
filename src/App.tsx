@@ -1,3 +1,4 @@
+import { useEntryAutoplay } from "./lib/useEntryAutoplay";
 import { BookOpen, ChevronLeft, ChevronRight, Compass, Github, Keyboard, MapPin, Moon, Search, Sun, TrendingUp, User } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { AtlasContext, useAtlas, useEntry } from "./atlas/context";
@@ -15,7 +16,6 @@ import { Me } from "./pages/Me";
 import { Onboarding } from "./pages/Onboarding";
 import { Practice } from "./pages/Practice";
 import { Today } from "./pages/Today";
-import { play, stopAudio } from "./lib/audio";
 import { cue } from "./lib/sound";
 import { store, useStore } from "./store/store";
 import { EntryView } from "./ui/EntryView";
@@ -218,40 +218,9 @@ function WordSheet({ id }: { id: string | null }) {
     if (opened && store.get().settings.sfx) void cue("page");
   }, [opened]);
   const { entry, error } = useEntry(id);
-  const autoplay = useStore((state) => state.settings.autoplay);
-  const accent = useStore((state) => state.settings.accent);
   const ref = id ? atlas.byId.get(id) : undefined;
 
-  // Stop the queued example as well as the current sound on any card action.
-  useEffect(() => {
-    if (!id) return;
-    let cancelled = false;
-    const interrupt = () => {
-      cancelled = true;
-      stopAudio();
-    };
-    const onClick = (event: MouseEvent) => {
-      if (event.target instanceof Element &&
-        event.target.closest(".sheet button, .sheet a, .sheet summary")) interrupt();
-    };
-    document.addEventListener("click", onClick, true);
-    if (autoplay && ref) {
-      const read = async () => {
-        const result = await play(atlas.audio(ref, accent), ref.word, accent);
-        if (cancelled || result === "stopped") return;
-        const details = await atlas.entry(ref.id);
-        const example = details.ex[0];
-        if (!cancelled && example) {
-          await play(atlas.audio(details, "ex"), example.en, accent);
-        }
-      };
-      void read().catch(() => { /* Manual pronunciation controls remain available. */ });
-    }
-    return () => {
-      document.removeEventListener("click", onClick, true);
-      interrupt();
-    };
-  }, [id, ref, atlas, autoplay, accent]);
+  useEntryAutoplay(id, ".sheet");
   const neighbor = useCallback(
     (d: number) => {
       if (!ref) return;
