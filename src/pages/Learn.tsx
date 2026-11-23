@@ -1,3 +1,4 @@
+import { syncLearningMilestone } from "../local/progressSyncClient";
 import { ArrowRight, Check, Lightbulb, RotateCcw, Share2, Volume2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { prefetch, useAtlas, useEntry } from "../atlas/context";
@@ -386,6 +387,7 @@ function Feedback({ entry, refw, correct, onNext, lookup }: { entry: Entry; refw
 function Summary({ session }: { session: ActiveSession }) {
   const atlas = useAtlas();
   useEffect(() => {
+    syncLearningMilestone();
     if (store.get().settings.sfx) void cue("complete");
   }, []);
   const stats = sessionStats(session);

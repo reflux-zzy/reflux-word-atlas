@@ -1,3 +1,4 @@
+import { syncLearningMilestone } from "../progressSyncClient";
 import { useEffect, useRef } from "react";
 import { studyTime, summarizeStudyStats, type StudyStats } from "./studyStatsModel";
 
@@ -9,6 +10,7 @@ export function StudySummary({ group, stats, total, cumulative, cumulativeTotal,
   const action = useRef(onContinue ?? onClose);
   action.current = onContinue ?? onClose;
   useEffect(() => {
+    syncLearningMilestone();
     primary.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Enter" || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || event.isComposing ||

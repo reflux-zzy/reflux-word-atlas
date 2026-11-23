@@ -1,7 +1,7 @@
 {
  "exporter": "reflux-public-v2",
  "files": 37873,
- "bytes": 715343696,
+ "bytes": 715346105,
  "items": [
   {
    "path": ".github/ISSUE_TEMPLATE/bug-report.md",
@@ -155,8 +155,8 @@
   },
   {
    "path": "docs/progress-sync.md",
-   "bytes": 9074,
-   "sha256": "d031caf006e245c9039232179fd1d438d55e0f442ce4aafdf3c671f1330f85a8"
+   "bytes": 9303,
+   "sha256": "5aa1b48427c289f8357ac18132f71f8e6378c32475d6736f339c2fdeade37e81"
   },
   {
    "path": "docs/publication.md",
@@ -188535,8 +188535,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 8135,
-   "sha256": "e57024cb71bab3d7cd09b0455e3aa1d045953f9da9bca7eedc4633bbab226c0e"
+   "bytes": 8321,
+   "sha256": "77fdb5b804e678b102ef634a80debcae0904f5662cb945ec7cd0148d87367575"
   },
   {
    "path": "README.upstream.md",
@@ -189080,8 +189080,8 @@
   },
   {
    "path": "src/local/ngsl/StudySummary.tsx",
-   "bytes": 3740,
-   "sha256": "a8076ce688c1e7ae9d1fbb390548b0558cd3172fa773db3bbe0f6af3a99b63e6"
+   "bytes": 3882,
+   "sha256": "66b1e738f71ce98e159bbf131c2ec2a3d7aec36183e9e164aea9a30ff8bba533"
   },
   {
    "path": "src/local/ngsl/StudyWordRow.tsx",
@@ -189110,8 +189110,8 @@
   },
   {
    "path": "src/local/progressSyncClient.ts",
-   "bytes": 8476,
-   "sha256": "7ce3e5d6affe72d5f0dc9c1a916b24de5751886c0a71a26ed2b00ef8a34d4314"
+   "bytes": 9601,
+   "sha256": "09b903d0e694489b399018a71c8efe676cdc51646a0cba6469b470864e920f5c"
   },
   {
    "path": "src/local/useAudioCollections.ts",
@@ -189150,8 +189150,8 @@
   },
   {
    "path": "src/pages/Learn.tsx",
-   "bytes": 19490,
-   "sha256": "ab38bc3592e5725d3faa5f55c5f0e6083de4ac14da580d5ffddea2cb1cd21a36"
+   "bytes": 20074,
+   "sha256": "ebe81821c9a1ae0f3492491b373569800e28a228a9e8f9bf63dd733d19804526"
   },
   {
    "path": "src/pages/Me.tsx",
@@ -189290,8 +189290,8 @@
   },
   {
    "path": "src/ui/ProgressSync.tsx",
-   "bytes": 2683,
-   "sha256": "d36cf3df9561ddc9649681e258c16f580e1c8eaa78eea245b695326831d7479e"
+   "bytes": 2826,
+   "sha256": "174c761298af1367af6c84de49f7470f21ad98905e44adb9a2a25d240604e877"
   },
   {
    "path": "src/ui/Ring.tsx",

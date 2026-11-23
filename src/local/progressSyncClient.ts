@@ -11,6 +11,9 @@ const publish = (patch: Partial<SyncState>) => { state = { ...state, ...patch };
 export const useProgressSync = () => useSyncExternalStore((listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; }, () => state);
 let config: Config | undefined;
 let quietTimer: ReturnType<typeof setTimeout> | undefined;
+let scheduledAt = 0;
+let pullRequested = false;
+const AUTO_INTERVAL = 5 * 60 * 1000;
 let applying = false;
 let running: Promise<void> | undefined;
 let cooldownUntil = 0;
@@ -34,15 +37,29 @@ function remember(next: Config | undefined) {
   if (next) localStorage.setItem(CONFIG_KEY, JSON.stringify(next)); else localStorage.removeItem(CONFIG_KEY);
   config = next;
 }
-function queue(delay = 5000) {
+function queue(delay = AUTO_INTERVAL, pull = false) {
   if (!config || stopped || applying || state.conflict) return;
+  pullRequested ||= pull;
+  const due = Math.max(Date.now() + delay, cooldownUntil);
+  // Keep the first deadline even while the user continues learning.
+  if (quietTimer && scheduledAt <= due) return;
   clearTimeout(quietTimer);
-  quietTimer = setTimeout(() => void syncNow(false), Math.max(delay, cooldownUntil - Date.now()));
+  scheduledAt = due;
+  quietTimer = setTimeout(() => {
+    quietTimer = undefined;
+    void syncNow(false);
+  }, Math.max(0, due - Date.now()));
 }
+
+/** Shared by course segment and daily learning summaries. */
+export function syncLearningMilestone() { queue(0); }
 
 async function performSync(manual: boolean) {
   if (!config || stopped || (!manual && state.conflict)) return;
   if (!manual && Date.now() < cooldownUntil) { queue(cooldownUntil - Date.now()); return; }
+  if (!manual && !pullRequested && fingerprint(parseProgressBackup(exportBackup())) === lastUploaded) return;
+  pullRequested = false;
+  clearTimeout(quietTimer); quietTimer = undefined;
   const currentConfig = config;
   if (store.get().progress.datasetId !== "word-atlas-open") { publish({ message: "私人词库不上传；切回开放图鉴后继续同步。" }); return; }
   publish({ busy: true, message: "正在拉取、合并学习进度…", conflict: false });
@@ -65,7 +82,9 @@ async function performSync(manual: boolean) {
     if (fingerprint(parseProgressBackup(exportBackup())) !== lastUploaded) queue();
   } catch (error) {
     const conflict = !!(error as { conflict?: boolean }).conflict || error instanceof MergeConflict;
-    cooldownUntil = Date.now() + 90000;
+    pullRequested = true;
+    cooldownUntil = Date.now() + AUTO_INTERVAL;
+    if (!conflict) queue();
     publish({ message: error instanceof Error ? error.message : "同步失败，当前进度已保留。", conflict });
   } finally { publish({ busy: false }); }
 }
@@ -92,7 +111,7 @@ export async function disableProgressSync() {
   if (running) return false;
   publish({ busy: true });
   try {
-    await api("disable", {}); remember(undefined); clearTimeout(quietTimer);
+    await api("disable", {}); remember(undefined); clearTimeout(quietTimer); quietTimer = undefined; pullRequested = false;
     publish({ enabled: false, busy: false, message: "已关闭当前浏览器的自动同步。", conflict: false });
     return true;
   } catch (error) { publish({ busy: false, message: error instanceof Error ? error.message : "关闭失败。" }); return false; }
@@ -110,7 +129,7 @@ export function startProgressSync() {
     if (stopped || generation !== ownGeneration) return;
     publish({ available: true, enabled: status.enabled, repository: status.repository ?? status.defaultRepository,
       lastSync: status.lastSync, message: status.enabled ? "等待同步…" : "未启用自动同步" });
-    if (status.enabled) queue(0);
+    if (status.enabled) queue(0, true);
   }).catch((error) => {
     if (stopped || generation !== ownGeneration) return;
     const expired = config && [400, 401].includes(error.status);
@@ -118,22 +137,30 @@ export function startProgressSync() {
     publish({ available: !!expired, enabled: false, message: error.message });
   });
   const unsubscribe = store.subscribe(() => { if (!applying) queue(); });
-  const retry = () => queue(0);
-  const interval = setInterval(retry, 90000);
-  const visibility = () => { if (document.visibilityState === "hidden") queue(0); else retry(); };
+  const retry = () => queue(0, true);
+  let hiddenAt: number | undefined = document.hidden ? Date.now() : undefined;
+  const visibility = () => {
+    if (document.hidden) {
+      hiddenAt ??= Date.now();
+      queue(0); // Best effort; page closure cannot guarantee delivery.
+    } else {
+      if (hiddenAt !== undefined && Date.now() - hiddenAt >= AUTO_INTERVAL) retry();
+      hiddenAt = undefined;
+    }
+  };
   const changedConfig = (event: StorageEvent) => {
     if (event.key !== CONFIG_KEY) return;
     try {
       const value = JSON.parse(event.newValue ?? "null");
       config = value && /^[a-f0-9]{64}$/.test(value.token) ? value : undefined;
       publish({ enabled: !!config, repository: config?.repository ?? state.repository, conflict: false });
-      if (config) queue(0); else clearTimeout(quietTimer);
+      if (config) queue(0, true); else { clearTimeout(quietTimer); quietTimer = undefined; }
     } catch { /* Ignore malformed changes from other tabs. */ }
   };
-  window.addEventListener("online", retry); window.addEventListener("focus", retry);
+  window.addEventListener("online", retry);
   window.addEventListener("storage", changedConfig);
   document.addEventListener("visibilitychange", visibility);
-  return () => { stopped = true; clearTimeout(quietTimer); clearInterval(interval); unsubscribe();
-    window.removeEventListener("online", retry); window.removeEventListener("focus", retry); window.removeEventListener("storage", changedConfig);
+  return () => { stopped = true; clearTimeout(quietTimer); quietTimer = undefined; unsubscribe();
+    window.removeEventListener("online", retry); window.removeEventListener("storage", changedConfig);
     document.removeEventListener("visibilitychange", visibility); };
 }

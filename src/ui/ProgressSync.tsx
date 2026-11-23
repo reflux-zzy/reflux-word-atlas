@@ -30,6 +30,6 @@ export function ProgressSyncSettings() {
       {state.busy ? "正在同步，请稍候…" : state.message}
     </p>
     {state.conflict && <p className="ngsl-count">自动同步已暂停。两份副本保留在本机恢复目录，当前学习不会丢失；处理冲突后再点立即同步。</p>}
-    {state.enabled && <p className="ngsl-count">启动时同步，学习后自动排队，约每 75–90 秒合并一次。关页前可点立即同步。两台电脑都需要安装同一新版并分别启用。</p>}
+    {state.enabled && <p className="ngsl-count">启动时同步；有修改时约每 5 分钟同步，完成一段或一轮学习时也会同步。离开超过 5 分钟后返回会检查更新。关页同步仅尽力执行，换电脑前建议点立即同步。两台电脑都需要安装同一新版并分别启用。</p>}
   </section>;
 }
