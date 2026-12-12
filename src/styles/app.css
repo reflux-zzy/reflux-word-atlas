@@ -2262,6 +2262,19 @@ code {
   background: var(--paper-3);
   overflow: hidden;
 }
+.learn-previous {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  white-space: nowrap;
+  color: var(--ink-2);
+  border-radius: 8px;
+}
+.learn-previous:not(:disabled):hover { color: var(--ink); text-decoration: underline; text-underline-offset: .2em; }
+.learn-previous:disabled { opacity: .4; cursor: default; }
+.learn-actions .learn-previous { margin-inline-end: auto; }
+.quiz-navigation { margin-top: 1rem; }
 .learn-progress span {
   display: block;
   height: 100%;
@@ -2713,10 +2726,13 @@ code {
   font: italic 400 15px/1.45 var(--serif);
   color: var(--ink-2);
 }
-.feedback .btn {
+.feedback-actions {
   grid-column: 1 / -1;
-  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
+.feedback-actions .btn { flex: 1; }
 @media (min-width: 760px) {
   .feedback {
     margin-bottom: -40px;
@@ -2734,11 +2750,10 @@ code {
   .feedback-ex {
     display: block;
   }
-  .feedback .btn {
+  .feedback-actions {
     grid-column: auto;
-    width: auto;
-    min-width: 180px;
   }
+  .feedback-actions .btn { min-width: 120px; }
 }
 
 .summary {
@@ -4226,3 +4241,81 @@ a:hover .mark-needle,
 }
 .feedback-card-open { border:0; background:none; color:inherit; padding:0; cursor:pointer; border-radius:12px; }
 .feedback-card-open:focus-visible { outline:2px solid var(--sage); outline-offset:3px; }
+
+.personal-library { margin-block: 18px; padding: 20px; overflow-wrap: anywhere; }
+.personal-library summary { cursor: pointer; font-weight: 600; }
+.personal-library form, .personal-library section, .personal-library details { margin-top: 16px; }
+.personal-library input { flex: 1 1 160px; min-width: 0; }
+
+.collect-row {padding: .8rem 0; border-bottom:1px solid var(--line)}
+.collect-row .vocabulary-search {width:100%;margin:.4rem 0}
+.word-sources {font-size:.94rem; margin:.55rem 0; text-align:left; line-height:1.6}
+.word-sources summary {cursor:pointer;color:var(--ink-2)}
+.word-sources p {margin: .25rem 0 .7rem}
+.reading-review-actions {flex-wrap:wrap}
+
+.section-switch,.reader-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem}
+.section-switch{width:fit-content;max-width:100%;margin:1rem auto 0;background:var(--paper-2);padding:.3rem;border-radius:1.4rem;gap:.2rem}
+.section-switch a{padding:.45rem .9rem;border-radius:1.2rem;font-size:.9rem;text-decoration:none;color:var(--ink-2)}
+.section-switch a[aria-current],.section-switch a:hover{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0001}
+.activity-panel{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.2rem;padding:1.3rem}
+.activity-panel h3,.activity-panel small,.activity-panel details,.reader-controls{font-size:.86rem;font-weight:400;color:var(--ink-2)}
+.activity-panel b{font-size:1.3rem;display:block;margin:.3rem 0}
+.activity-panel details{grid-column:1/-1;line-height:1.65}
+.activity-panel summary,.reader-controls summary{cursor:pointer}
+.reader-controls details[open]{flex-basis:100%}
+.reader-controls details button{display:block;text-align:left;margin-block:.4rem}
+.reader-save{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;color:inherit;opacity:.48;width:1.65rem;height:1.65rem;background:none;border:0;padding:0}
+.reader-save:hover,.reader-save[aria-pressed=true]{opacity:1;color:#ba9146}
+.reading-jump{background:color-mix(in srgb,var(--ink) 6%, transparent);border-radius:10px}
+@media(max-width:640px){
+.activity-panel{grid-template-columns:1fr;gap:.7rem}
+.activity-panel>div{display:grid;grid-template-columns:1fr auto;align-items:center}
+.activity-panel small{grid-column:1/-1}
+.section-switch a{padding:.44rem .66rem;font-size:.83rem}
+}
+
+.personal-library > .muted, .personal-library small[role=status]:not(:empty) {display:block; margin-top:1rem}
+.collect-tools {margin-block:1.25rem .5rem}
+.collect-tools p {margin-right:auto}
+.collect-row.candidate {display:grid; grid-template-columns:minmax(14rem,1fr) minmax(0,2fr) auto; align-items:center; gap:.75rem; padding:.6rem 0}
+.candidate label {display:flex; align-items:center; gap:.6rem}
+.candidate label input {flex:none}
+.candidate .vocabulary-search {height:2.25rem; margin:0; border-radius:.65rem}
+.candidate .word-sources {margin:0; font-size:.85rem}
+.candidate .word-sources[open] {grid-column:1/-1}
+.voice-settings {display:flex; flex-direction:column; align-items:flex-start; gap:.85rem}
+.voice-settings > :is(h3,p) {margin:0}
+.voice-settings label, .voice-settings p:first-of-type {display:flex; align-items:center; gap:.85rem; max-width:100%}
+.voice-settings select {padding:.4rem .65rem; color:var(--ink); background:var(--paper-2); border:1px solid var(--line); border-radius:.6rem; min-width:0}
+.voice-settings input {margin:0; width:clamp(6rem,30vw,12rem)}
+@media(max-width:760px) {
+  .collect-row.candidate {grid-template-columns:minmax(0,1fr) auto}
+  .candidate .vocabulary-search, .candidate > small {grid-column:1/-1; grid-row:2}
+  .candidate label {flex-wrap:wrap}
+}
+
+.library-shortcut {display:flex; align-items:center; flex-wrap:wrap; gap:.85rem; padding:1rem 1.4rem; margin-block:1rem; color:var(--ink); text-decoration:none}
+.library-shortcut span {font-size:.9rem; color:var(--ink-2)}
+.library-shortcut svg {margin-left:auto}
+.library-term {font-weight:700; color:inherit; background:none; border:0; padding:0; font-size:1.08rem}
+.library-term:hover,.library-shortcut:hover strong {text-decoration:underline}
+.personal-library .vocabulary-card { --art-height:6rem; --card-gap:8px; --card-pad:12px; padding:var(--card-pad); position:relative }
+.personal-library .vocabulary-card .vocabulary-art {height:var(--art-height); aspect-ratio:auto}
+.personal-library .vocabulary-card .vocabulary-open {gap:var(--card-gap)}
+.personal-library .vocabulary-card .vocabulary-name {padding-right:40px; min-height:34px; line-height:1.5; overflow-wrap:anywhere}
+.personal-library .vocabulary-card .vocabulary-ipa:empty {display:none}
+.personal-library .vocabulary-card .vocabulary-actions {
+  position:absolute;
+  top:calc(var(--card-pad) + var(--art-height) + var(--card-gap));
+  right:var(--card-pad);
+  padding:0;
+  margin:0;
+  border:0;
+}
+.personal-library .vocabulary-actions .icon-btn {width:32px; height:32px; background:var(--paper-2)}
+.personal-library .vocabulary-actions .icon-btn:hover {background:var(--line)}
+.personal-library .vocabulary-card .chips {margin-top:.75rem}
+.personal-library .vocabulary-card input[type=checkbox] {flex:none}
+.personal-library .vocabulary-card .vocabulary-search {width:100%;margin-top:.6rem}
+.reading-eudic {display:inline-flex; align-items:center; gap:.25rem}
