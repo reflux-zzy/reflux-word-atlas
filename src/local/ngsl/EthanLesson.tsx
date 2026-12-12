@@ -1,18 +1,20 @@
+import { trackPlayback } from "../../lib/activity";
+import { Reader, ReaderRow, ReaderSize, ReaderTools } from "../../ui/Reader";
 import { sentenceState, setSentenceState } from "../courses/sentenceReviewState";
 import { CourseVocabulary } from "../CourseVocabulary";
 import { rememberVocabulary } from "../vocabulary";
-import { loadReadingPreferences, loadSpellingResults, READING_FONT, readStudyValue, saveStudyValue, studyKeys } from "./studyStorage";
+import { loadReadingPreferences, loadSpellingResults, readStudyValue, saveStudyValue } from "./studyStorage";
 import { sentenceIndex } from "../courses/identity";
 import { wordStatuses, setWordStatus } from "../../store/session";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, Volume2 } from "lucide-react";
 import { playingSentence, sentenceBookmarked, toggleSentenceBookmark } from "../courses/reading";
 import { useAtlas } from "../../atlas/context";
-import { REVEAL_KEYS, useRevealShortcut } from "../../lib/revealShortcut";
+import { useRevealShortcut } from "../../lib/revealShortcut";
 import { openWord, useLocation } from "../../lib/router";
 import { useCourseCatalog } from "../courses/useCourseCatalog";
 import { prepareCourse, type CourseReference, type PreparedCourse } from "../courses/sourceAdapter";
-import { play as playSpeech, stopAudio } from "../../lib/audio";
+import { play as playVoice, stopAudio } from "../../lib/audio";
 import { store, useStore } from "../../store/store";
 import { backfillCourseWords, toggleCourseReview } from "../../store/learningEvents";
 import { resolveWord } from "../../lib/wordLookup";
@@ -71,7 +73,6 @@ export function EthanLesson() {
 
 function EthanEpisode({ reference, wordmap }: { reference: CourseReference; wordmap: Readonly<Record<string, string>> }) {
   const atlas = useAtlas();
-  const accent = useStore((state) => state.settings.accent);
   const { studyId: id, lessonUrl, audioUrl, series } = reference;
   const [prepared, setPrepared] = useState<PreparedCourse>();
   const lesson = prepared?.lesson;
@@ -94,7 +95,6 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
   const saveError = useStore((state) => state.saveError);
   const [error, setError] = useState("");
   const [audioError, setAudioError] = useState("");
-  const [deviceSpeech, setDeviceSpeech] = useState(false);
   const [audioDuration, setAudioDuration] = useState<number>();
   const [mode, setMode] = useState<"passage" | "sentence" | "vocabulary">("sentence");
   const [reviewing, setReviewing] = useState(false);
@@ -149,10 +149,8 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
   const player = useRef<HTMLAudioElement>(null);
   const playRequest = useRef(0);
   const segment = useRef<{ end: number; fallback: () => void } | null>(null);
-  const fallbackRequest = useRef<AbortController>(undefined);
   useEffect(() => () => {
     playRequest.current++;
-    fallbackRequest.current?.abort();
   }, []);
 
   const passage = groups[position];
@@ -194,37 +192,29 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
     return () => controller.abort();
   }, [lessonUrl, id]);
 
-  const play = async ({ start, end, en }: AudioRange & { en: string }) => {
+  useEffect(()=>{ if(player.current) return trackPlayback(player.current); },[lesson]);
+  const play = async ({ start, end, en }: AudioRange & { en: string }, manual = false) => {
     const audio = player.current;
     const request = ++playRequest.current;
     stopAudio();
-    fallbackRequest.current?.abort();
-    fallbackRequest.current = undefined;
     setPlayingIndex(-1);
     setAudioError("");
-    setDeviceSpeech(false);
 
-    const fallback = async () => {
-      if (request !== playRequest.current || fallbackRequest.current) return;
+    const unavailable = () => {
+      if (request !== playRequest.current) return;
       segment.current = null;
       audio?.pause();
-      const controller = new AbortController();
-      fallbackRequest.current = controller;
-      const result = await playSpeech(null, en, accent, 1, () => {
-        if (request !== playRequest.current) return;
-        setDeviceSpeech(true);
-        // System speech has no cue clock; only highlight an exact single-sentence request.
-        setPlayingIndex(sentences.findIndex((sentence) => sentence.start === start && sentence.end === end));
-      }, controller.signal);
-      if (request !== playRequest.current) return;
       setPlayingIndex(-1);
-      fallbackRequest.current = undefined;
-      if (result === "unsupported") setAudioError("缺少原声，浏览器没有可用的本机英文语音。");
-      if (result === "failed") setAudioError("系统朗读暂时无法播放。");
+      if (manual) {
+        setAudioError("缺少原声，正在请求本地 AI 朗读…");
+        void playVoice(null, en, "us", 1, undefined, undefined, undefined, false, true).then(result => {
+          if (request === playRequest.current) setAudioError(result === "failed" ? "本地 AI 朗读不可用。" : "");
+        });
+      } else setAudioError("这段原声无法播放，可以继续阅读。");
     };
 
     if (!audio || audio.error || (Number.isFinite(audio.duration) && end > audio.duration + 0.25)) {
-      await fallback();
+      unavailable();
       return;
     }
 
@@ -232,12 +222,12 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
     const previousEnd = lesson?.lines.reduce((end, cue) => cue.end <= start ? Math.max(end, cue.end) : end, 0) ?? 0;
     const playbackStart = Math.max(previousEnd, start - 0.35, 0);
     audio.pause();
-    segment.current = { end, fallback: () => void fallback() };
+    segment.current = { end, fallback: unavailable };
     try {
       audio.currentTime = playbackStart;
       await audio.play();
     } catch {
-      await fallback();
+      unavailable();
     }
   };
 
@@ -247,7 +237,7 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
       start: lesson.lines[passage.breaks[0]].start,
       end: lesson.lines[passage.breaks.at(-1)! - 1].end,
       en: lesson.lines.slice(passage.breaks[0], passage.breaks.at(-1)).map(({ en }) => en).join(" "),
-    });
+    }, true);
   };
 
   const changePassage = (next: number) => {
@@ -262,9 +252,6 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
     playRequest.current++;
     player.current?.pause();
     segment.current = null;
-    fallbackRequest.current?.abort();
-    fallbackRequest.current = undefined;
-    setDeviceSpeech(false);
     setPlayingIndex(-1);
   };
 
@@ -328,14 +315,7 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
                 if (player.current && segment.current &&
                     player.current.currentTime >= segment.current.end) segment.current = null;
               }}
-              onPlay={(event) => {
-                syncPlayingSentence(event.currentTarget);
-                if (event.currentTarget.paused || !fallbackRequest.current) return;
-                fallbackRequest.current.abort();
-                fallbackRequest.current = undefined;
-                playRequest.current++;
-                setDeviceSpeech(false);
-              }}
+              onPlay={(event) => syncPlayingSentence(event.currentTarget)}
               onPlaying={(event) => syncPlayingSentence(event.currentTarget)}
               onPause={() => setPlayingIndex(-1)}
               onEnded={(event) => {
@@ -347,7 +327,7 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
               onError={() => {
                 setPlayingIndex(-1);
                 if (segment.current) segment.current.fallback();
-                else setAudioError("原声音频无法加载，单句和分段可以尝试系统朗读。");
+                else setAudioError("原声音频无法加载，可以继续阅读。");
               }}
               onLoadedMetadata={(event) => setAudioDuration(event.currentTarget.duration)}
               onTimeUpdate={() => {
@@ -358,9 +338,9 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
                 }
                 if (audio) syncPlayingSentence(audio);
               }} />
-            {audioError ? <p role="alert">{audioError}</p> : deviceSpeech && <p role="status">系统朗读 · 本机英文语音</p>}
+            {audioError && <p role="alert">{audioError}</p>}
             {audioDuration !== undefined && lesson.lines.at(-1)!.end > audioDuration + 1 &&
-              <p className="ngsl-count">原站音频短于字幕，超出原声的句子会使用系统朗读。</p>}
+              <p className="ngsl-count">原站音频短于字幕，分段阅读时可点击缺少原声的句子，使用本地 AI 朗读。</p>}
             {lesson.source && <p className="ngsl-count">
               <a href={lesson.source} target="_blank" rel="noreferrer">去 {lesson.author} 原站拼写、跟读 ↗</a>
             </p>}
@@ -388,23 +368,12 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
               <h2 id="ethan-passage">{passage.title}</h2>
               <div className="scene-listening-actions">
                 <button className="btn btn-ghost" type="button" onClick={() => void playPassage()}>听这段</button>
-                <button className="btn btn-ghost" type="button" aria-pressed={showChinese}
-                  onClick={toggleChinese}>{showChinese ? "隐藏中文" : "显示中文"} <kbd>{REVEAL_KEYS}</kbd></button>
-                <label className="reading-size">字号 <input aria-label="阅读字号" type="range" min={READING_FONT.min} max={READING_FONT.max} step={READING_FONT.step}
-                  value={readingSize} onChange={(event) => {
-                    const size = Number(event.target.value);
-                    setReadingPreferences((preferences) => ({ ...preferences, fontSize: size }));
-                    saveStudyValue(studyKeys.readingSize, size);
-                  }} />{readingSize}</label>
-                <label><input type="checkbox" checked={readingMarks} onChange={(event) => {
-                  const showMarks = event.target.checked;
-                  setReadingPreferences((preferences) => ({ ...preferences, showMarks }));
-                  saveStudyValue(studyKeys.readingMarks, showMarks);
-                }} /> 学习标记</label>
+                <ReaderSize size={readingSize} change={fontSize => setReadingPreferences(preferences => ({ ...preferences, fontSize }))} />
+                <ReaderTools marks={readingMarks} onMarks={showMarks=>setReadingPreferences(p=>({...p,showMarks}))} translated={showChinese} toggle={toggleChinese}/>
               </div>
               <details className="reading-legend ngsl-count">
                 <summary>标记说明</summary>
-                <p>喇叭：重听本句 · 书签：收藏句子 · 淡底色：当前播放句 · 金色高亮：学习中单词 · 左侧竖线：最近一次未独立拼对（用过提示、看过原文或纠错）。双击单词可以查词。</p>
+                <p>喇叭：重听本句 · 书签：收藏句子 · 淡底色：当前播放句 · 金色高亮：学习中单词 · 左侧竖线：最近一次未独立拼对（用过提示、看过原文或纠错）。点击单词可以查词。</p>
               </details>
               <details className="reading-bookmarks ngsl-count">
                 <summary>本集收藏（{bookmarkedSentences.length}）</summary>
@@ -416,7 +385,7 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
                   }}>{sentence.en}</button>
                 </li>)}</ul> : <p>点击句旁书签收藏，之后可以从这里回到原句。收藏不影响复习安排。</p>}
               </details>
-              <div ref={readingRoot} className="ethan-reading course-reading" style={{ fontSize: readingSize }}>
+              <Reader key={position} material={"course:"+id+":"+position} root={readingRoot} size={readingSize}>
                 {sentences.map((sentence, index) => {
                   if (sentence.group !== passage.title) return null;
                   const stableIndex = sentenceIndex(sentence, index);
@@ -424,20 +393,20 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
                   const resultText = result === "corrected" ? "删改或拼错后完成" : result === "hint" ? "提示后完成"
                     : result === "original" ? "看原文后完成" : result === "independent" ? "独立拼完" : "";
                   const bookmarked = sentenceBookmarked(progress, String(id), sentence);
-                  return <div key={sentence.id ?? stableIndex} className={"reading-sentence" +
+                  return <ReaderRow key={sentence.id ?? stableIndex} className={
                     (readingMarks && result && result !== "independent" ? " reading-needs-attention" : "") +
                     (playingIndex === index ? " reading-is-playing" : "")}
-                    data-sentence-id={sentence.id} tabIndex={-1}
-                    title={readingMarks && result && result !== "independent" ? resultText : undefined}>
-                    <div className="reading-sentence-actions">
-                    <button className="reading-icon" type="button" onClick={() => void play(sentence)}
+                    data-reading-text={sentence.en} data-reading-id={stableIndex} data-sentence-id={sentence.id} tabIndex={-1}
+                    title={readingMarks && result && result !== "independent" ? resultText : undefined}
+                    actions={<>
+                    <button className="reading-icon" type="button" onClick={() => void play(sentence,true)}
                       title="重听本句" aria-label={`重听第 ${index + 1} 句`}><Volume2 size={17} aria-hidden="true" /></button>
                     <button className={"reading-icon" + (bookmarked ? " is-bookmarked" : "")} type="button"
                       title={bookmarked ? "取消收藏" : "收藏句子"} aria-label={`收藏第 ${index + 1} 句`} aria-pressed={bookmarked}
                       onClick={() => store.progress((progress) => toggleSentenceBookmark(progress, String(id), sentence))}>
                       <Bookmark size={16} fill={bookmarked ? "currentColor" : "none"} aria-hidden="true" />
                     </button>
-                    </div>
+                    </>}>
                     <p lang="en">
                       {sentence.en.split(pattern).map((part, partIndex) => {
                         const lookupText = <LookupText text={part} wordmap={wordmap} learningIds={readingMarks ? learningIds : undefined} onLookup={(wordId) => {
@@ -473,9 +442,9 @@ function EthanEpisode({ reference, wordmap }: { reference: CourseReference; word
                       </div>
                     </div>}
                     {showChinese && sentence.zh && <p className="ethan-translation">{sentence.zh}</p>}
-                  </div>;
+                  </ReaderRow>;
                 })}
-              </div>
+              </Reader>
               {passage.vocabulary.length > 0 && <div className="ethan-vocabulary">
                 <h2>本段单词和词组</h2>
                 <div className="chips" lang="en">
