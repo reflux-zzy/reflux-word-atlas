@@ -3,11 +3,10 @@ import path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { TimedCue } from "../src/local/ngsl/sentenceStudy";
 import { coursePolicy } from "../src/local/courses/sourcePolicy";
-import type { AudioOccurrence, LibrarySentence } from "../src/local/audioLibrary";
+import { audioLibraryTrackPath, isAudioLibraryId, type AudioOccurrence, type LibrarySentence } from "../src/local/audioLibrary";
 import { builtinCollections, type LocalTrack as Track, type LocalCollection as Collection } from "./courseSources";
 
 const read = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
-const safeId = (value: unknown): value is string => typeof value === "string" && /^[a-z0-9][a-z0-9_-]{0,79}$/i.test(value);
 const compare = (a: { order: number; id: string }, b: { order: number; id: string }) => a.order - b.order || a.id.localeCompare(b.id, "en", { numeric: true });
 
 export function resourcePath(root: string, relative: unknown): string | undefined {
@@ -27,11 +26,11 @@ export function libraryCollections(localRoot: string): Collection[] {
   try {
     const catalog = read(path.join(root, "catalog.json"));
     for (const collection of catalog.collections ?? []) {
-      if (!safeId(collection.id) || collections.some((item) => item.id === collection.id) ||
+      if (!isAudioLibraryId(collection.id) || collections.some((item) => item.id === collection.id) ||
           typeof collection.title !== "string" || !Array.isArray(collection.tracks)) continue;
       const tracks: Track[] = [];
       for (const track of collection.tracks) {
-        if (!safeId(track.id) || tracks.some((item) => item.id === track.id) || typeof track.title !== "string") continue;
+        if (!isAudioLibraryId(track.id) || tracks.some((item) => item.id === track.id) || typeof track.title !== "string") continue;
         const lesson = resourcePath(root, track.lesson);
         const audio = resourcePath(root, track.audio);
         if (lesson && audio) tracks.push({ id: track.id, title: track.title,
@@ -74,10 +73,9 @@ export function searchLibrary(localRoot: string, word: string, offset = 0) {
       sentences.forEach((sentence, index) => {
         if (!pattern.test(sentence.en)) return;
         if (total++ < offset || matches.length >= 40) return;
-        const params = new URLSearchParams({ collection: collection.id, track: track.id });
         matches.push({ collection: collection.id, collectionTitle: collection.title, track: track.id, trackTitle: track.title,
           sentenceIndex: index, sentence, context: sentences.slice(Math.max(0, index - 1), index + 2),
-          audio: "local/audio-library/media?" + params });
+          audio: audioLibraryTrackPath("media", collection.id, track.id) });
       });
     } catch { /* One missing or malformed lesson must not break the whole library. */ }
   }

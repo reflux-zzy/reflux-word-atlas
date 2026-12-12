@@ -30,6 +30,21 @@ export function dictionaryConfig(root = path.resolve(".local")): DictionaryConfi
   return { provider: "longman", path: fs.readFileSync(path.join(root, "longman-mdx.txt"), "utf8").replace(/^\uFEFF/, "").trim() };
 }
 
+export async function lookupDictionary(word: string, selected?: string) {
+  let config: DictionaryConfig;
+  try { config = dictionaryConfig(); } catch { config = { provider: "longman", path: "" }; }
+  if (selected && selected !== config.provider) {
+    const file = path.resolve(".local/dictionaries.json");
+    const extra = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")) : {};
+    if (!Object.hasOwn(providers, selected) || typeof extra[selected] !== "string") return null;
+    config = { provider: selected, path: path.resolve(".local", extra[selected]) };
+  }
+  const lookup = providers[config.provider];
+  if (!lookup || !fs.existsSync(config.path)) return null;
+  const output = await lookup(config.path, word);
+  return output.trim() === "null" ? null : { provider: config.provider, output };
+}
+
 export async function serveDictionary(req: IncomingMessage, res: ServerResponse) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -37,21 +52,10 @@ export async function serveDictionary(req: IncomingMessage, res: ServerResponse)
   const word = params.get("word")?.trim() ?? "";
   if (!/^[a-z][a-z '\-’]{0,79}$/i.test(word)) { res.statusCode = 400; res.end("null"); return; }
   try {
-    let config: DictionaryConfig;
-    try { config = dictionaryConfig(); } catch { config = { provider: "longman", path: "" }; }
-    const selected = params.get("provider");
-    if (selected && selected !== config.provider) {
-      const file = path.resolve(".local/dictionaries.json");
-      const extra = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "")) : {};
-      if (!Object.hasOwn(providers, selected) || typeof extra[selected] !== "string") { res.statusCode = 404; res.end("null"); return; }
-      config = { provider: selected, path: path.resolve(".local", extra[selected]) };
-    }
-    const lookup = providers[config.provider];
-    if (!lookup || !fs.existsSync(config.path)) { res.statusCode = 404; res.end("null"); return; }
-    const output = await lookup(config.path, word);
+    const result = await lookupDictionary(word, params.get("provider") ?? undefined);
     if (res.destroyed) return;
-    res.statusCode = output.trim() === "null" ? 404 : 200;
-    res.end(output);
+    res.statusCode = result ? 200 : 404;
+    res.end(result?.output ?? "null");
   } catch {
     if (!res.destroyed) { res.statusCode = 503; res.end("null"); }
   }

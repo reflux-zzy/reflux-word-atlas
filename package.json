@@ -9,6 +9,7 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "node scripts/test.mjs",
     "progress:merge": "node --import tsx scripts/merge-progress.ts",
+    "reading:import": "node --import tsx scripts/import-reading-preview.ts",
     "check:atlas": "node scripts/check-atlas.mjs",
     "build:atlas": "python3 scripts/atlas/build_atlas.py",
     "render:cards": "node scripts/render-cards.mjs",

@@ -9,6 +9,7 @@ import { audioLibrary } from "./scripts/audioLibrary";
 import { ethanFile } from "./scripts/ethanPaths";
 import { importAudio } from "./scripts/importAudio";
 import { progressSyncMiddleware } from "./scripts/progressSync";
+import { readingPreview } from "./scripts/readingPreview";
 
 // Local-only content is never copied into dist or the public archive.
 function localMedia(
@@ -118,6 +119,7 @@ export default defineConfig({
         server.middlewares.use(audioLibrary);
         server.middlewares.use(importAudio);
         server.middlewares.use(progressSyncMiddleware);
+        server.middlewares.use(readingPreview);
         server.middlewares.use(localMedia);
       },
       configurePreviewServer(server) {
@@ -125,6 +127,7 @@ export default defineConfig({
         server.middlewares.use(audioLibrary);
         server.middlewares.use(importAudio);
         server.middlewares.use(progressSyncMiddleware);
+        server.middlewares.use(readingPreview);
         server.middlewares.use(localMedia);
       },
     },

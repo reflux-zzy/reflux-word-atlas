@@ -2,6 +2,7 @@ import { coursePolicy } from "./sourcePolicy";
 import type { CourseLesson, CourseTrack } from "./model";
 import { ensureSubtitleLayout } from "../ngsl/subtitleMigration";
 import { bindSentenceIdentities } from "./progressIdentity";
+import { audioLibraryTrackPath } from "../audioLibrary";
 
 export interface CourseReference {
   collectionId: string;
@@ -18,18 +19,14 @@ export function courseReference(
   track: CourseTrack,
   base: string,
 ): CourseReference {
-  const query = new URLSearchParams({
-    collection: collectionId,
-    track: track.id,
-  });
   return {
     collectionId,
     series,
     trackId: track.id,
     studyId: track.studyId,
     title: track.title,
-    lessonUrl: base + "local/audio-library/lesson?" + query,
-    audioUrl: base + "local/audio-library/media?" + query,
+    lessonUrl: base + audioLibraryTrackPath("lesson", collectionId, track.id),
+    audioUrl: base + audioLibraryTrackPath("media", collectionId, track.id),
   };
 }
 export function prepareCourse(
