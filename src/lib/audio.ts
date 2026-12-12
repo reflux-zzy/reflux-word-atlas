@@ -1,3 +1,5 @@
+import { trackPlayback } from "./activity";
+import { localReader, synthesize } from "./kokoro";
 import { duck } from "./sound";
 
 type Playback = "recorded" | "device" | "unsupported" | "failed" | "stopped";
@@ -12,10 +14,10 @@ export function stopAudio() {
   duck(false);
 }
 
-/** Prefer the recording, then a device-provided English voice. */
+/** Desktop playback prefers recordings, then local Kokoro. Strict recording-only calls remain silent. */
 export async function play(
   url: string | null | undefined, text: string, accent: "uk" | "us" = "uk", rate = 1,
-  onDevice?: () => void, signal?: AbortSignal, range?: { start: number; end: number },
+  onDevice?: () => void, signal?: AbortSignal, range?: { start: number; end: number }, allowDevice = true, manual = false, onPlaying?: () => void,
 ): Promise<Playback> {
   if (signal?.aborted) return "stopped";
   stopAudio();
@@ -26,10 +28,20 @@ export async function play(
   duck(true);
   try {
     if (url) {
-      const result = await playRecording(url, rate, controller.signal, undefined, range);
+      const result = await playRecording(url, rate, controller.signal, onPlaying, range);
       if (result !== "failed") return result;
     }
     if (controller.signal.aborted) return "stopped";
+    if ((manual || allowDevice) && localReader()) {
+      try {
+        const blob = await synthesize(text, controller.signal);
+        if (controller.signal.aborted) return "stopped";
+        const objectUrl = URL.createObjectURL(blob);
+        try { return await playRecording(objectUrl, rate, controller.signal, onPlaying); }
+        finally { URL.revokeObjectURL(objectUrl); }
+      } catch { return controller.signal.aborted ? "stopped" : "failed"; }
+    }
+    if (!allowDevice) return "failed";
     const result = await playLocalVoice(text, accent, rate, controller.signal, onDevice);
     if (result === "unsupported" || result === "failed") {
       return await playWindowsVoice(text, accent, rate, controller.signal, onDevice);
@@ -47,6 +59,7 @@ export async function play(
 function playRecording(url: string, rate: number, signal: AbortSignal, onStart?: () => void, range?: { start: number; end: number }): Promise<Playback> {
   return new Promise((resolve) => {
     const audio = new Audio(url);
+    const endTracking = trackPlayback(audio);
     audio.playbackRate = rate;
     let settled = false;
     let timer: number;
@@ -55,6 +68,7 @@ function playRecording(url: string, rate: number, signal: AbortSignal, onStart?:
     const finish = (result: Playback) => {
       if (settled) return;
       settled = true;
+      endTracking();
       clearTimer();
       window.clearInterval(rangeTimer);
       audio.onended = null;

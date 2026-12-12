@@ -31,6 +31,11 @@ if ($Stop) {
     exit 0
 }
 
+$voiceLauncher = Join-Path $projectRoot '../Kokoro/start.ps1'
+if (Test-Path -LiteralPath $voiceLauncher) {
+    try { & $voiceLauncher } catch { Write-Warning "Kokoro unavailable." }
+}
+
 if (-not $running) {
     if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'dist/index.html'))) {
         throw 'The app has not been built. Build the project before starting it.'
