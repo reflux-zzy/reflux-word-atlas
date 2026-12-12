@@ -3,7 +3,9 @@ import { transition } from "./motion";
 
 export type Route =
   | { page: "today" }
+  | { page: "personal" }
   | { page: "atlas"; topic?: string; level?: string; q?: string; view?: string }
+  | { page: "reading-preview"; unit?: string }
   | { page: "ngsl"; sensePos?: string }
   | { page: "scenes" }
   | { page: "ethan-lesson"; library?: string }
@@ -29,8 +31,10 @@ function parse(hash: string): Location {
     route = { page: "atlas", topic: params.get("topic") || undefined, level: params.get("level") || undefined, q: params.get("q") || undefined, view: params.get("view") || undefined };
   else if (seg[0] === "ethan-lesson") route = { page: "ethan-lesson", library: params.get("library") || undefined };
   else if (seg[0] === "scenes") route = { page: "scenes" };
+  else if (seg[0] === "reading-preview") route = { page: "reading-preview", unit: params.get("unit") || undefined };
   else if (seg[0] === "ngsl") route = { page: "ngsl", sensePos: word ? params.get("pos") || undefined : undefined };
   else if (seg[0] === "learn") route = { page: "learn" };
+  else if (seg[0] === "personal") route = { page: "personal" };
   else if (seg[0] === "practice") route = { page: "practice" };
   else if (seg[0] === "me") route = { page: "me" };
   else if (seg[0] === "about") route = { page: "about" };
@@ -41,6 +45,7 @@ function parse(hash: string): Location {
 export function href(route: Route, word?: string | null, wordTrail: readonly string[] = []) {
   const params = new URLSearchParams();
   if (route.page === "ethan-lesson" && route.library) params.set("library", route.library);
+  if (route.page === "reading-preview" && route.unit) params.set("unit", route.unit);
   if (route.page === "atlas") {
     if (route.topic) params.set("topic", route.topic);
     if (route.level) params.set("level", route.level);
@@ -56,9 +61,9 @@ export function href(route: Route, word?: string | null, wordTrail: readonly str
   return `#/${route.page === "today" ? "" : route.page}${q ? `?${q}` : ""}`;
 }
 
-let loc = parse(location.hash);
+let loc = parse(globalThis.location?.hash ?? "");
 const subs = new Set<() => void>();
-window.addEventListener("hashchange", () => {
+globalThis.window?.addEventListener("hashchange", () => {
   const next = parse(location.hash);
   const pageChange = next.route.page !== loc.route.page;
   const update = () => {

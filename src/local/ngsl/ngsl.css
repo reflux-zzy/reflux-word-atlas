@@ -364,7 +364,27 @@ input.ethan-spell-slot:focus-visible { outline: none; }
 
 .ethan-dictionary-sheet { text-align: left; }
 .ethan-dictionary-content { padding: 12px 26px 24px; }
-.ethan-dictionary-content h2 { margin: 6px 0 10px; overflow-wrap: anywhere; }
+.dictionary-tools { gap: 8px; margin: 6px 0 20px; }
+.dictionary-tools .reading-eudic {
+  margin-inline-start: auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  height: 34px;
+  padding: 0 12px;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.dictionary-tools .reading-eudic:hover { background: var(--paper-2); color: var(--ink); }
+.dictionary-heading { display:flex; align-items:center; gap:14px; margin-bottom:12px; }
+.dictionary-heading h2 { margin:0; min-width:0; overflow-wrap:anywhere; }
+.dictionary-heading .speak { flex:none; }
+@media(max-width:550px) {
+  .ethan-dictionary-content .dictionary-tools { gap:6px; margin:22px 0 16px; }
+  .ethan-dictionary-content .dictionary-tools :is(.chip-btn,.reading-eudic) { padding-inline:8px; font-size:12px; }
+  .dictionary-tools .reading-eudic { margin-inline-start:0; }
+}
 .ethan-dictionary-pronunciation { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--ink-2); }
 .ethan-dictionary-senses { padding-inline-start: 1.5em; }
 .ethan-dictionary-senses > li { padding: 8px 0; border-bottom: 1px solid var(--line); }

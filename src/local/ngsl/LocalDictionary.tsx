@@ -1,3 +1,4 @@
+import { EudicLookup } from "../../ui/EudicLookup";
 import { localDictionary, websterDictionary, type DictionaryEntry, type DictionaryProvider } from "../dictionary";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { play, stopAudio } from "../../lib/audio";
@@ -59,14 +60,17 @@ export function LocalDictionary({ word, auto = false, onOpen, onClose, onSaveWor
       setEntry(undefined);
       setRequested(true);
     }}>本地词典</button>}
+    {!auto && <EudicLookup key={word} term={word} />}
     {requested && createPortal(
       <Sheet open onClose={close} label={word + " · " + provider.label} className="ethan-dictionary-sheet">
         <div ref={scope} className="ethan-dictionary-content">
-          <div className="chips" role="group" aria-label="选择本地词典">{[localDictionary, websterDictionary].map((item) => <button key={item.id} type="button" className={"chip-btn" + (provider.id === item.id ? " is-on" : "")} aria-pressed={provider.id === item.id} onClick={() => setProvider(item)}>{item.label}</button>)}</div>
-          <h2 className="display" lang="en">{word}</h2>
+          <div className="chips dictionary-tools" role="group" aria-label="词典工具">{[localDictionary, websterDictionary].map((item) => <button key={item.id} type="button" className={"chip-btn" + (provider.id === item.id ? " is-on" : "")} aria-pressed={provider.id === item.id} onClick={() => setProvider(item)}>{item.label}</button>)}<EudicLookup key={word} term={word} /></div>
+          <div className="dictionary-heading">
+            <h2 className="display" lang="en">{word}</h2>
+            <Speak url={null} text={word} accent={accent} size="sm" />
+          </div>
           {provider.id === "webster" && <p className="ngsl-count">英英词典 · 本词典不含中文释义，需要中文可切换朗文。</p>}
           {onSaveWord && <button type="button" className="chip-btn" onClick={onSaveWord}>加入生词本</button>}
-          <Speak url={null} text={word} accent={accent} size="sm" />
           {entry === undefined && <p role="status">正在查{provider.label}…</p>}
           {entry === null && <p>该词典未配置、未找到词条或读取失败。你可以切换另一本，或<a className="scene-word"
             href={"https://dictionary.cambridge.org/search/direct/?datasetsearch=english&q=" + encodeURIComponent(word)}

@@ -6,11 +6,14 @@ import { REVEAL_KEYS, useRevealShortcut } from "../lib/revealShortcut";
 import { useStore } from "../store/store";
 import { Sheet } from "./Sheet";
 
-export function AudioOccurrences({ word }: { word: string }) {
+export function AudioOccurrences({ word, extra }: { word: string; extra?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return <section className="block audio-occurrence-entry">
     <h3 className="eyebrow">真实语境</h3>
-    <button type="button" className="btn btn-ghost" onClick={() => { stopAudio(); setOpen(true); }}>在导入音频中听「{word}」</button>
+    <div className="reading-dictionaries">
+      {extra}
+      <button type="button" className="btn btn-ghost" onClick={() => { stopAudio(); setOpen(true); }}>在导入音频中听「{word}」</button>
+    </div>
     <p className="ngsl-count">查找出现这个词的原句，连同前后文一起听。</p>
     {open && createPortal(<OccurrenceDialog word={word} onClose={() => setOpen(false)} />, document.body)}
   </section>;
@@ -57,8 +60,8 @@ function OccurrenceDialog({ word, onClose }: { word: string; onClose: () => void
     setPlaying(key);
     setMessage("");
     const result = await play(import.meta.env.BASE_URL + item.audio, lines.map((line) => line.en).join(" "), accent, 1,
-      () => setMessage("这段原声不可用，正在使用系统朗读"), controller.signal,
-      { start: Math.max(0, lines[0].start - 0.12), end: lines.at(-1)!.end });
+      () => setMessage("这段原声不可用，正在使用本地朗读"), controller.signal,
+      { start: Math.max(0, lines[0].start - 0.12), end: lines.at(-1)!.end }, true, true);
     if (controller.signal.aborted) return;
     setPlaying(undefined);
     if (result === "failed" || result === "unsupported") setMessage("这段音频暂时无法播放，请检查本地资源。");

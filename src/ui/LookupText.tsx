@@ -1,3 +1,4 @@
+import { stopAudio } from "../lib/audio";
 import { Fragment } from "react";
 import { useAtlas } from "../atlas/context";
 import type { Atlas } from "../atlas/types";
@@ -27,7 +28,10 @@ export function LookupText({ text, highlight, wordmap, onLookup, onUnknown, lear
     if (!id && !onUnknown) return token;
     const learning = !!id && learningIds?.has(id);
     return <span key={index} className={"lookup-token" + (learning ? " reading-learning-word" : "")}
-      title={learning ? "学习中 · 双击查词" : undefined} onDoubleClick={(event) => {
+      title={learning ? "学习中 · 点击查词" : undefined} onClick={(event) => {
+      if (!window.getSelection()?.isCollapsed) return;
+      event.stopPropagation();
+      stopAudio();
       event.preventDefault();
       window.getSelection()?.removeAllRanges();
       if (id) onLookup(id);

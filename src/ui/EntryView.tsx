@@ -1,3 +1,4 @@
+import { WordSources } from "./WordSources";
 import { useEffect, useRef, useState } from "react";
 import { REVEAL_KEYS, useRevealShortcut } from "../lib/revealShortcut";
 import { Bookmark, BookmarkCheck, Lightbulb, Share2 } from "lucide-react";
@@ -58,7 +59,7 @@ export function Pronounce({ entry, refw }: { entry: Entry; refw: WordRef | Entry
   );
 }
 
-export function EntryView({ entry, mode = "detail", eager = true, preferredPos, onLookupWord = openWord }: { entry: Entry; mode?: "detail" | "intro" | "reveal"; eager?: boolean; preferredPos?: string; onLookupWord?: (id: string) => void }) {
+export function EntryView({ entry, mode = "detail", eager = true, preferredPos, onLookupWord = openWord, context, extraOccurrences }: { entry: Entry; mode?: "detail" | "intro" | "reveal"; eager?: boolean; preferredPos?: string; onLookupWord?: (id: string) => void; context?: React.ReactNode; extraOccurrences?: React.ReactNode }) {
   const atlas = useAtlas();
   const [shownFor, setShownFor] = useState<string | null>(null);
   const [lookupWord, setLookupWord] = useState<string | null>(null);
@@ -123,10 +124,12 @@ export function EntryView({ entry, mode = "detail", eager = true, preferredPos, 
           <Pronounce entry={entry} refw={ref ?? entry} />
           {mode === "detail" && <WordStatusActions id={entry.id} word={entry.w} />}
         </div>
+        {context}
         <button type="button" className="translation-toggle" onClick={toggleChinese} aria-pressed={showChinese} title="按 · / ` 键切换全部中文">
           {showChinese ? "隐藏全部中文" : "显示全部中文"} <kbd>{REVEAL_KEYS}</kbd>
         </button>
 
+        <WordSources id={entry.id}/>
         <WordLinks word={entry.w} />
         <ol className="senses">
           {senses.map((s, i) => (
@@ -135,6 +138,7 @@ export function EntryView({ entry, mode = "detail", eager = true, preferredPos, 
               {s.en && (
                 <span className="en" lang="en">
                   {onLookupWord ? <LookupText text={s.en} onLookup={onLookupWord} onUnknown={setLookupWord} /> : s.en}
+                  <Speak className="inline-voice" size="sm" url={null} text={s.en} label="英文释义"/>
                 </span>
               )}
               {countability(s.pos, s.en) && <small className="word-countability">{countability(s.pos, s.en)}</small>}
@@ -163,7 +167,7 @@ export function EntryView({ entry, mode = "detail", eager = true, preferredPos, 
           </section>
         )}
 
-        <AudioOccurrences word={entry.w} />
+        <AudioOccurrences word={entry.w} extra={extraOccurrences} />
         {entry.col.length > 0 && (
           <section className="block">
             <h3 className="eyebrow">常用搭配</h3>
