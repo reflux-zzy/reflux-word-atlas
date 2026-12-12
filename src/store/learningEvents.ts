@@ -1,8 +1,17 @@
+import { reconcile } from "./readingSessions";
 import { SENTENCE_REPLAY_LIMIT } from "../local/courses/sentenceReviewState";
 import { setContextKnown, setWordStatus } from "./session";
 import { store, type Progress } from "./store";
 
+// A hint affects its word, whereas revealing the whole sentence affects every slot.
+export function independentWords(ids: (string | undefined)[], issues: Record<number, readonly string[]>, exposed: boolean) {
+  if (exposed) return [];
+  const blocked = new Set(ids.filter((_, index) => issues[index]?.length));
+  return [...new Set(ids.filter((id): id is string => !!id && !blocked.has(id)))];
+}
+
 export type LearningEvent =
+  | { type: "independent-words"; wordIds: string[] }
   | { type: "sentence-completed"; clean: boolean; wordIds: string[] }
   | { type: "word-help"; wordId?: string; sentenceId?: string }
   | { type: "word-missed"; wordId?: string; sentenceId?: string }
@@ -13,11 +22,17 @@ export function applyLearningEvent(progress: Progress, event: LearningEvent) {
   let next = progress;
   let reviewId: string | undefined;
   switch (event.type) {
+    case "independent-words":
     case "sentence-completed":
-      if (event.clean) {
+      if (event.type === "independent-words" || event.clean) {
         // A sentence pass must not prematurely graduate a word already in FSRS.
-        const picked = event.wordIds.filter((id) => !Object.hasOwn(progress.cards, id) && !progress.ngslKnown.includes(id));
-        if (picked.length) next = setContextKnown(progress, picked, true);
+        const picked = event.wordIds.filter((id) => !Object.hasOwn(progress.cards, id) && !progress.ngslKnown.includes(id) && !progress.contextKnown.includes(id));
+        if (picked.length) {
+          next = setContextKnown(progress, picked, true);
+          if (progress.session && !progress.session.finished && !progress.session.readingUnit) {
+            next = { ...next, session: reconcile(progress.session, next) ?? null };
+          }
+        }
       }
       break;
     case "word-help":
@@ -52,6 +67,6 @@ export function toggleCourseReview(progress: Progress, reviewId: string, wordId?
 /** Backfill old word enrollments only; never regrade existing cards or undo manual mastery. */
 export function backfillCourseWords(progress: Progress, wordIds: readonly string[]) {
   return [...new Set(wordIds)].reduce((next, id) =>
-    Object.hasOwn(next.cards, id) || next.ngslKnown.includes(id)
+    Object.hasOwn(next.cards, id) || next.ngslKnown.includes(id) || next.contextKnown.includes(id)
       ? next : setWordStatus(next, id, "学习中"), progress);
 }

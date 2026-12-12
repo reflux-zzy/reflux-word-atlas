@@ -19,7 +19,7 @@ let running: Promise<void> | undefined;
 let cooldownUntil = 0;
 let stopped = false;
 let generation = 0;
-const fingerprint = (backup: ProgressBackup) => JSON.stringify({ progress: { ...backup.progress, session: null }, settings: { ...backup.settings, onboarded: true } });
+const fingerprint = (backup: ProgressBackup) => JSON.stringify({ progress: { ...backup.progress, pausedDaily: undefined, pausedReading: undefined, session: null }, settings: { ...backup.settings, onboarded: true } });
 let lastUploaded = "";
 
 async function api<T>(action: string, body?: unknown, token = config?.token): Promise<T> {

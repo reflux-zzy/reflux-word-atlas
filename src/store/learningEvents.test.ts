@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { emptyProgress } from "./store";
-import { applyLearningEvent, backfillCourseWords, toggleCourseReview } from "./learningEvents";
+import { independentWords, applyLearningEvent, backfillCourseWords, toggleCourseReview } from "./learningEvents";
 import { dueIds, wordStatus } from "./session";
 
 test("legacy enrollment backfill is idempotent and preserves manual mastery and existing schedules", () => {
@@ -10,7 +10,7 @@ test("legacy enrollment backfill is idempotent and preserves manual mastery and 
   const result = backfillCourseWords(initial, ["routine", "known", "foam", "new", "new"]);
   assert.equal(result.cards.routine, initial.cards.routine);
   assert.equal(wordStatus(result, "known"), "已掌握");
-  assert.equal(wordStatus(result, "foam"), "学习中");
+  assert.equal(wordStatus(result, "foam"), "语境已会");
   assert.equal(wordStatus(result, "new"), "学习中");
   assert.equal(backfillCourseWords(result, ["routine", "known", "foam", "new"]), result);
   assert.equal(initial.contextKnown.includes("foam"), true);
@@ -76,4 +76,17 @@ test("passing a sentence does not exclude enrolled words from their daily FSRS r
   assert.equal(result.progress.contextKnown.includes("cat"), false);
   assert.equal(result.progress.contextKnown.includes("dog"), true);
   assert.equal(result.progress.cards.cat, enrolled.cards.cat);
+});
+
+test("independent slots light up once, excluding repeated mistakes, without new cards or daily credits", () => {
+  const slots = ["cat", "dog", "cat", "fish", undefined, "dog"];
+  const ids = independentWords(slots, { 2: ["wrong"], 3: ["peek"] }, false);
+  assert.deepEqual(ids, ["dog"]);
+  assert.deepEqual(independentWords(slots, {}, true), []);
+  const initial = emptyProgress("test");
+  const p = applyLearningEvent(initial, { type: "independent-words", wordIds: ids }).progress;
+  assert.deepEqual(p.contextKnown, ["dog"]);
+  assert.deepEqual(p.days, {});
+  assert.deepEqual(p.cards, {});
+  assert.deepEqual(dueIds(p), []);
 });

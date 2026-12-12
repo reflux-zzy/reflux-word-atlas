@@ -31,7 +31,7 @@ export function parseProgressBackup(text: string): ProgressBackup {
   }
   for (const [day, log] of Object.entries(progress.sync?.days ?? {}))
     if (!same(progress.days[day] ?? zeroDay(), replayDay(log))) throw new Error(`${day} 的统计日志与累计值不一致。`);
-  return { app: "word-atlas", version: 2, exported: raw.exported, progress: { ...progress, session: null }, settings: sanitizeSettings(raw.settings) };
+  return { app: "word-atlas", version: 2, exported: raw.exported, progress: { ...progress, pausedDaily: undefined, pausedReading: undefined, session: null }, settings: sanitizeSettings(raw.settings) };
 }
 
 function uniqueEvents<T extends Stamp>(events: T[]): T[] {
@@ -110,6 +110,18 @@ export function mergeProgressBackups(left: ProgressBackup, right: ProgressBackup
     }
     return pick(path, a, b, base);
   };
+  if (lp.readingSources || rp.readingSources) {
+    output.readingSources = {};
+    for (const key of sorted([...Object.keys(lp.readingSources ?? {}), ...Object.keys(rp.readingSources ?? {})])) {
+      const a = lp.readingSources?.[key], b = rp.readingSources?.[key];
+      output.readingSources[key] = !a ? b! : !b ? a : canonical(a) < canonical(b) ? a : b;
+    }
+  }
+  for (const id of sorted([...Object.keys(lp.personal ?? {}), ...Object.keys(rp.personal ?? {})])) {
+    const a = lp.personal?.[id], b = rp.personal?.[id];
+    const entry = !a ? b! : !b ? a : (a.changed??0)!==(b.changed??0) ? ((a.changed??0)>(b.changed??0)?a:b) : canonical(a)<canonical(b)?a:b;
+    (output.personal ??= {})[id] = { ...entry, card: mergeCard(id, a?.card, b?.card, bp?.personal?.[id]?.card) };
+  }
   for (const id of sorted([...Object.keys(lp.cards), ...Object.keys(rp.cards)])) {
     const card = mergeCard(`cards/${id}`, lp.cards[id], rp.cards[id], bp?.cards[id]);
     if (card) output.cards[id] = card;

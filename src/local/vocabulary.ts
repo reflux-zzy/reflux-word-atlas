@@ -1,3 +1,4 @@
+import { collect } from "./collectWords";
 import { saveStudyValue, readStudyValue } from "./ngsl/studyStorage";
 import { store } from "../store/store";
 export interface VocabularyItem {
@@ -8,7 +9,7 @@ export const vocabularyKey = (item: VocabularyItem) => `word-atlas:vocabulary:${
 export function rememberVocabulary(item: VocabularyItem, onlyIfMissing = false) {
   if (!/^[a-z][a-z '\-’]{0,79}$/i.test(item.word) || !/^\d+$/.test(item.course)) return;
   if (onlyIfMissing && readStudyValue(vocabularyKey(item))) return;
-  saveStudyValue(vocabularyKey(item), item);
+  if(saveStudyValue(vocabularyKey(item), item) && !onlyIfMissing) void collect(item);
 }
 export function vocabularyItems(records = store.get().progress.studyRecords): VocabularyItem[] {
   return Object.entries(records ?? {}).flatMap(([key, record]) => {

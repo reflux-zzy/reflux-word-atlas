@@ -27,10 +27,27 @@ export function wordStatus(p: Progress, id: string) {
   return wordStatuses(p).get(id) ?? null;
 }
 
+// Only trim unanswered steps. Answers and drafts are indexed by position.
+export function filterRemaining(s: ActiveSession, keep: (step: Step) => boolean): ActiveSession | undefined {
+  const boundary = s.furthestIndex ?? s.index;
+  const steps = s.steps.filter((step, i) =>
+    i < boundary || (i === boundary && s.pending) || s.answers?.[i] || s.graded[step.id] || keep(step)
+  );
+  if (steps.length === s.steps.length) return s;
+  if (steps.length <= boundary) return;
+  const retained = new Set(steps.slice(boundary).map(step => step.id));
+  const counted = (id: string) => retained.has(id) || id in s.graded;
+  return { ...s, steps, newIds: s.newIds.filter(counted), reviewIds: s.reviewIds.filter(counted),
+    draft: steps[boundary] === s.steps[boundary] ? s.draft : undefined };
+}
+
 /** Removing a manual confirmation reveals the existing context/FSRS state (undo semantics). */
 export function setManualKnown(p: Progress, ids: readonly string[], known: boolean): Progress {
   const picked = new Set(ids);
-  return { ...p, ngslKnown: known ? [...new Set([...p.ngslKnown, ...ids])] : p.ngslKnown.filter((id) => !picked.has(id)) };
+  const session = known && p.session && !p.session.finished && !p.session.readingUnit
+    ? filterRemaining(p.session, step => !picked.has(step.id)) ?? null
+    : p.session;
+  return { ...p, session, ngslKnown: known ? [...new Set([...p.ngslKnown, ...ids])] : p.ngslKnown.filter((id) => !picked.has(id)) };
 }
 
 export function setContextKnown(p: Progress, ids: readonly string[], known: boolean): Progress {
@@ -85,10 +102,17 @@ export function nextNew(atlas: Atlas, p: Progress, settings: Settings, count: nu
   return out;
 }
 
+const memory = (p: Progress, id: string) => p.personal?.[id]?.card ?? p.cards[id];
+
 export function todayPlan(atlas: Atlas, p: Progress, s: Settings) {
-  const due = dueIds(p).filter((id) => atlas.byId.has(id));
+  const known = knownWordIds(p);
+  const personal = Object.keys(p.personal ?? {}).filter(id=>!known.has(id) && !p.personal?.[id].paused);
+  const now = Date.now();
+  const due = [...dueIds(p,now).filter(id => atlas.byId.has(id)), ...personal.filter(id => (p.personal?.[id].card?.due ?? Infinity) <= now)]
+    .sort((a,b) => memory(p,a)!.due - memory(p,b)!.due);
   const newLeft = Math.max(0, s.dailyNew - newToday(p));
-  const fresh = nextNew(atlas, p, s, newLeft);
+  const priority = personal.filter(id => !p.personal?.[id].card).slice(0,newLeft);
+  const fresh = [...priority,...nextNew(atlas, p, s, newLeft-priority.length)];
   return { due, fresh, minutes: Math.max(1, Math.round(due.length * 0.25 + fresh.length * 0.9)) };
 }
 
@@ -141,10 +165,13 @@ export function distractors(atlas: Atlas, ref: WordRef, kind: QuizKind, seed: nu
 export function buildSession(atlas: Atlas, p: Progress, s: Settings, opts?: { ids?: string[]; reviewOnly?: boolean }): ActiveSession {
   const seed = Date.now();
   const plan = todayPlan(atlas, p, s);
-  const reviewIds = opts?.ids ? opts.ids.filter((id) => p.cards[id]) : plan.due.slice(0, 120);
-  const newIds = opts?.ids ? opts.ids.filter((id) => !p.cards[id]) : opts?.reviewOnly ? [] : plan.fresh;
+  const ids = opts?.ids && [...new Set(opts.ids)];
+  const reviewIds = ids ? ids.filter(id => memory(p,id)) : plan.due.slice(0, 120);
+  const newIds = ids ? ids.filter(id => !memory(p,id)) : opts?.reviewOnly ? [] : plan.fresh;
   const steps: Step[] = [];
   const quiz = (id: string, salt: number): Step => {
+    const entry = p.personal?.[id];
+    if (entry) return {id, kind:"reading-card", assess:true, word:{term:entry.term,meaning:entry.meaning}};
     const ref = atlas.byId.get(id)!;
     const kind = quizKind(ref, p, s, seed + salt);
     return { id, kind, options: kind === "spell" ? undefined : distractors(atlas, ref, kind, seed + salt) };
@@ -152,8 +179,10 @@ export function buildSession(atlas: Atlas, p: Progress, s: Settings, opts?: { id
   // Reviews first while attention is fresh, then new words in small groups:
   // meet five, then recall those five in a different order.
   reviewIds.forEach((id, i) => steps.push(quiz(id, i)));
-  for (let g = 0; g < newIds.length; g += 5) {
-    const group = newIds.slice(g, g + 5);
+  newIds.filter(id=>p.personal?.[id]).forEach(id=>steps.push(quiz(id,0)));
+  const atlasNew = newIds.filter(id=>!p.personal?.[id]);
+  for (let g = 0; g < atlasNew.length; g += 5) {
+    const group = atlasNew.slice(g, g + 5);
     group.forEach((id) => steps.push({ id, kind: "intro" }));
     shuffle(group, seed + g).forEach((id, i) => steps.push(quiz(id, 1000 + g + i)));
   }
@@ -175,8 +204,9 @@ export function answer(atlas: Atlas, step: Step & { kind: QuizKind }, correct: b
   const { settings } = store.get();
   store.progress((p) => {
     const sess = p.session;
-    if (!sess) return p;
-    let next: Progress = { ...p, session: { ...sess, pending: { correct, value } } };
+    if (!sess || sess.pending || sess.index < (sess.furthestIndex ?? sess.index) || sess.steps[sess.index] !== step) return p;
+    const pending = { correct, value };
+    let next: Progress = { ...p, session: { ...sess, draft: undefined, pending, answers: { ...sess.answers, [sess.index]: pending } } };
     const first = !(step.id in sess.graded) && !step.retry;
     if (first) {
       next = {
@@ -208,11 +238,37 @@ export function answer(atlas: Atlas, step: Step & { kind: QuizKind }, correct: b
 export function advance(seconds: number) {
   store.progress((p) => {
     const s = p.session;
-    if (!s) return p;
+    if (!s || s.finished) return p;
     const index = s.index + 1;
+    const furthest = s.furthestIndex ?? s.index;
+    if (index <= furthest) return { ...p, session: { ...s, index, pending: s.answers?.[index] } };
     const finished = index >= s.steps.length ? Date.now() : undefined;
     const next = bumpDay(p, { t: Math.max(0, Math.min(90, Math.round(seconds))) });
-    return { ...next, session: { ...s, index, pending: undefined, finished } };
+    return { ...next, session: {
+      ...s, index, furthestIndex: index, pending: undefined, finished,
+      answers: s.pending ? { ...s.answers, [s.index]: s.pending } : s.answers,
+    } };
+  });
+}
+
+export function gradePersonal(p: Progress, id: string, grade: Grade, retention: number, now=Date.now()): Progress {
+  const item=p.personal?.[id], s=p.session;
+  if(!item || item.paused || !s || s.finished || s.steps[s.index]?.id !== id || s.graded[id] || s.index < (s.furthestIndex ?? s.index)) return p;
+  const fresh=!item.card;
+  if(item.card && item.card.due > now) return p;
+  const card=review(item.card, grade, now, retention);
+  return bumpDay({...p,personal:{...p.personal,[id]:{...item,card}},session:{...s,graded:{...s.graded,[id]:grade}}},
+    {n:fresh?1:0,r:1,c:grade===Rating.Again?0:1});
+}
+
+export function previousStep() {
+  store.progress((p) => {
+    const s = p.session;
+    if (!s || s.index <= 0 || s.finished) return p;
+    const index = s.index - 1;
+    const answers = s.pending ? { ...s.answers, [s.index]: s.pending } : s.answers;
+    const draft = s.draft?.index === s.index ? { ...s.draft, revisited: true } : s.draft;
+    return { ...p, session: { ...s, draft, index, answers, furthestIndex: s.furthestIndex ?? s.index, pending: answers?.[index] } };
   });
 }
 

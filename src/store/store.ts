@@ -2,21 +2,27 @@ import { useSyncExternalStore } from "react";
 import type { Accent } from "../atlas/types";
 import type { CardState, Grade } from "./srs";
 import type { CourseUnitIdentity } from "../local/courses/model";
+import type { PreviewAudioClip, PreviewWord } from "../local/readingPreview";
 import { trackProgressChange, trackSettingsChange, validReviewJournal, validSync, type ProgressSync } from "./progressSync";
 import { captureStudyRecords, sharedStudyKey, validStudyRecord, type StudyRecords } from "./studyRecords";
 
 export type QuizKind = "meaning" | "picture" | "listen" | "spell";
-export type Step = { id: string; kind: "intro" } | { id: string; kind: QuizKind; retry?: boolean; options?: string[] };
+export type Step = { id: string; kind: "intro" } | { id: string; kind: "reading-card"; assess?: boolean; word: PreviewWord; audio?: PreviewAudioClip } | { id: string; kind: QuizKind; retry?: boolean; options?: string[] };
 
 export interface ActiveSession {
   id: string;
   started: number;
   steps: Step[];
   index: number;
+  /** Last step reached before revisiting a previous step. */
+  draft?: { revisited?: boolean; index: number; seconds: number; hints: number; value: string };
+  furthestIndex?: number;
+  answers?: Record<number, { correct: boolean; value: string }>;
   /** First-attempt grade per word; retries never change it. */
   graded: Record<string, Grade>;
   newIds: string[];
   reviewIds: string[];
+  readingUnit?: string;
   /** Answer shown but not yet continued; survives reload without double counting. */
   pending?: { correct: boolean; value: string };
   finished?: number;
@@ -55,6 +61,10 @@ export interface Progress {
   days: Record<string, DayStat>;
   typing: TypingRound[];
   session: ActiveSession | null;
+  pausedDaily?: ActiveSession;
+  pausedReading?: Record<string, ActiveSession>;
+  readingSources?: Record<string, { id: string; unit: string; sentence: string; audio?: PreviewAudioClip }>;
+  personal?: Record<string, { term: string; meaning: string; sentence?: string; paused?: boolean; changed?: number; card?: CardState }>;
   /** Rolling list of recent mistakes, newest first. */
   mistakes: string[];
 }
@@ -215,6 +225,35 @@ export function sanitizeProgress(v: unknown, datasetId: string): Progress {
           num(t.at, 0) && ["word", "sentence", "dictation"].includes(t.mode as string) && num(t.items, 0) && num(t.wpm, 0, 400) && num(t.accuracy, 0, 100),
       )
       .slice(-500);
+  if (isObj(v.readingSources)) {
+    out.readingSources = {};
+    for (const [key, row] of Object.entries(v.readingSources)) {
+      if (!key.startsWith("source:") || !isObj(row) || typeof row.id !== "string" || typeof row.unit !== "string" || typeof row.sentence !== "string") continue;
+      const a = row.audio;
+      const audio = isObj(a) && typeof a.collection === "string" && typeof a.track === "string" &&
+        /^[a-z0-9_-]+$/i.test(a.collection) && /^[a-z0-9_-]+$/i.test(a.track) &&
+        typeof a.start === "number" && typeof a.end === "number" && a.end > a.start ?
+        {collection:a.collection,track:a.track,start:a.start,end:a.end,paragraphText:typeof a.paragraphText==="string"?a.paragraphText:undefined} : undefined;
+      out.readingSources[key] = {id:row.id,unit:row.unit,sentence:row.sentence,audio};
+    }
+  }
+  if (isObj(v.personal)) {
+    out.personal = {};
+    for (const [id, item] of Object.entries(v.personal)) {
+      if (!id.startsWith("personal:") || !isObj(item) || typeof item.term !== "string" || typeof item.meaning !== "string") continue;
+      out.personal[id] = { term: item.term, meaning: item.meaning, paused:item.paused===true || undefined, changed:typeof item.changed==="number"?item.changed:undefined,
+        sentence: typeof item.sentence === "string" ? item.sentence : undefined,
+        card: validCard(item.card) ? item.card : undefined };
+    }
+  }
+  const validSession = (x: unknown): x is ActiveSession => isObj(x) && typeof x.id === "string" &&
+    Array.isArray(x.steps) && num(x.index, 0) && isObj(x.graded);
+  if (validSession(v.pausedDaily)) out.pausedDaily = v.pausedDaily;
+  if (isObj(v.pausedReading)) {
+    out.pausedReading = {};
+    for (const [key, value] of Object.entries(v.pausedReading))
+      if (validSession(value) && key === "unit:" + value.readingUnit) out.pausedReading[key] = value;
+  }
   const s = v.session;
   if (isObj(s) && typeof s.id === "string" && Array.isArray(s.steps) && num(s.index, 0) && isObj(s.graded))
     out.session = s as unknown as ActiveSession;
@@ -327,7 +366,7 @@ export const store = {
   /** Remote materialization is not a fresh learning action; preserve the active local session. */
   applySynced(progress: Progress, settings: Settings) {
     if (progress.datasetId !== state.progress.datasetId) throw new Error("同步期间词库已切换，请重试。");
-    state = { ...state, progress: { ...progress, session: state.progress.session },
+    state = { ...state, progress: { ...progress, session: state.progress.session, pausedDaily: state.progress.pausedDaily, pausedReading: state.progress.pausedReading },
       settings: { ...settings, onboarded: state.settings.onboarded, dataset: state.settings.dataset } };
     dirty = true; emit(); flush();
     if (state.saveError) throw new Error("浏览器无法保存同步结果；本机与云端副本均已保留。");
@@ -366,7 +405,7 @@ export function exportBackup() {
   }
   flush();
   const { progress, settings } = state;
-  return JSON.stringify({ app: "word-atlas", version: 2, exported: new Date().toISOString(), progress: { ...progress, session: null }, settings }, null, 1);
+  return JSON.stringify({ app: "word-atlas", version: 2, exported: new Date().toISOString(), progress: { ...progress, pausedDaily: undefined, pausedReading: undefined, session: null }, settings }, null, 1);
 }
 
 function markDirty() {
@@ -388,7 +427,7 @@ export function importBackup(text: string): { ok: true; cards: number } | { ok: 
       !Object.entries(data.progress.studyRecords).every(([key, value]) => validStudyRecord(key, value))))
     return { ok: false, error: "句子学习记录格式不兼容或已损坏。" };
   if (data.progress.datasetId !== id) return { ok: false, error: "备份来自另一个词库，请先切换到对应词库。" };
-  const progress = sanitizeProgress({ ...data.progress, session: null }, id);
+  const progress = sanitizeProgress({ ...data.progress, pausedDaily: undefined, pausedReading: undefined, session: null }, id);
   state = { ...state, progress, settings: { ...sanitizeSettings(data.settings), onboarded: true } };
   emit();
   markDirty();
