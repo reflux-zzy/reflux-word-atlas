@@ -1,3 +1,4 @@
+import { recordActivity } from "../lib/activity";
 import { Headphones, Keyboard, RotateCcw, Type } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { prefetch, useAtlas } from "../atlas/context";
@@ -154,6 +155,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: 
 
   const finishItem = (final: string) => {
     const ms = started.current ? performance.now() - started.current : 0;
+    recordActivity(a=>a.practice++);
     const accepted = correctCharacterCount(final, target);
     if (settings.sfx) void cue("correct");
     const t = totalsRef.current;

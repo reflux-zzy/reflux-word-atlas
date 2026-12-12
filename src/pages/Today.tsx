@@ -1,3 +1,5 @@
+import { needsPractice } from "../store/wordRegistry";
+import { activity } from "../lib/activity";
 import { ArrowRight, ChevronLeft, ChevronRight, Flame, Keyboard, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { prefetch, useAtlas, useEntry } from "../atlas/context";
@@ -38,9 +40,11 @@ export function Today() {
   const atlas = useAtlas();
   const progress = useStore((s) => s.progress);
   const settings = useStore((s) => s.settings);
-  const plan = useMemo(() => todayPlan(atlas, progress, settings), [atlas, progress, settings]);
+  const [minute,refreshPlan]=useState(0);
+  useEffect(()=>{const timer=window.setInterval(()=>refreshPlan(n=>n+1),30000);return ()=>window.clearInterval(timer)},[]);
+  const plan = useMemo(() => todayPlan(atlas, progress, settings), [atlas, progress, settings,minute]);
   // Warm the first cards of today's journey so the session opens instantly.
-  const firstIds = [...plan.due.slice(0, 4), ...plan.fresh.slice(0, 6)].join(",");
+  const firstIds = [...plan.due.slice(0, 4), ...plan.fresh.slice(0, 6)].filter(id=>atlas.byId.has(id)).join(",");
   useEffect(() => {
     const ids = firstIds.split(",").filter(Boolean);
     const t = window.setTimeout(() => void prefetch(atlas, ids), 800);
@@ -53,6 +57,9 @@ export function Today() {
   const total = plan.due.length + plan.fresh.length;
   const goal = settings.dailyNew + Math.min(plan.due.length, 60);
   const doneToday = today?.r ?? 0;
+  const a=activity();
+  const seconds=Math.floor(a.audio);
+  const read=Object.values(a.pages).reduce((sum,n)=>sum+n,0);
 
   const nextOnly = plan.fresh.length ? plan.fresh : nextNew(atlas, progress, settings, 5);
   const newOnlyLabel = plan.fresh.length ? "只学新词" : `加学 ${nextOnly.length} 个新词`;
@@ -117,7 +124,7 @@ export function Today() {
                   </>
                 )}
               </h2>
-              <p className="journey-lede">约 {plan.minutes} 分钟。先温故，再知新。</p>
+              <p className="journey-lede">约 {plan.minutes} 分钟。先温故，再知新。{[...plan.fresh,...plan.due].some(id=>progress.personal?.[id]) && "含个人词库 "+[...plan.fresh,...plan.due].filter(id=>progress.personal?.[id]).length+" 词。"}</p>
             </>
           ) : (
             <>
@@ -164,7 +171,18 @@ export function Today() {
           </div>
         </div>
       </section>
+      <section className="panel activity-panel" aria-label="今日学习统计">
+        <div><h3>正式学习</h3><b>{doneToday} 词次</b><small>新词 {today?.n??0} · 复习 {Math.max(0,doneToday-(today?.n??0))}</small></div>
+        <div><h3>语言输入</h3><b>浏览 {read} 词</b><small>收听 {Math.floor(seconds/60)} 分 {seconds%60} 秒</small></div>
+        <div><h3>主动输出</h3><b>听写 {a.spelled} 词</b><small>独立完成 {a.clean}/{a.sentences} 句 · 打字 {a.practice} 项</small></div>
+        <details><summary>统计说明</summary>正式学习按首次评分计数。输入与输出从本机启用后记录。正文可见满两秒按段去重估算词数，收听按实际播放时间统计。听写与打字按完成次数统计，不额外改变复习计划。</details>
+      </section>
 
+      <a className="panel library-shortcut" href="#/personal">
+        <strong>个人词库</strong>
+        <span>已收录 {Object.keys(progress.personal ?? {}).length} · 待学习 {Object.keys(progress.personal ?? {}).filter(id=>needsPractice(progress,id)).length}</span>
+        <ArrowRight size={18} />
+      </a>
       <div className="today-grid">
         <WordOfDay />
 
@@ -193,7 +211,7 @@ export function Today() {
             <div>
               <dt>已点亮</dt>
               <dd>{learned.toLocaleString()}</dd>
-              <small>NGSL {ngslLitCount(progress.cards).toLocaleString()} 个</small>
+              <small>语境已会 {new Set(progress.contextKnown.filter(id => !progress.ngslKnown.includes(id) && !progress.cards[id])).size} 个 · NGSL {ngslLitCount(progress.cards).toLocaleString()} 个</small>
             </div>
             <div>
               <dt>已掌握</dt>

@@ -1,5 +1,7 @@
+import { PersonalLibrary } from "./pages/PersonalLibrary";
+import { leaveReading } from "./store/readingSessions";
 import { useEntryAutoplay } from "./lib/useEntryAutoplay";
-import { BookOpen, ChevronLeft, ChevronRight, Compass, Github, Keyboard, MapPin, Moon, Search, Sun, TrendingUp, User } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, Compass, Github, Keyboard, MapPin, Moon, Search, Sun, User } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { AtlasContext, useAtlas, useEntry } from "./atlas/context";
 import { loadOpenAtlas, loadPrivateAtlas } from "./atlas/data";
@@ -15,6 +17,7 @@ import { Learn } from "./pages/Learn";
 import { Me } from "./pages/Me";
 import { Onboarding } from "./pages/Onboarding";
 import { Practice } from "./pages/Practice";
+import { ReadingPreviewPage } from "./pages/ReadingPreview";
 import { Today } from "./pages/Today";
 import { cue } from "./lib/sound";
 import { store, useStore } from "./store/store";
@@ -29,9 +32,8 @@ import { AutoProgressSync } from "./ui/ProgressSync";
 
 const NAV: { page: Route["page"]; label: string; icon: typeof Compass }[] = [
   { page: "today", label: "今日", icon: Compass },
-  { page: "atlas", label: "图鉴", icon: BookOpen },
-  { page: "scenes", label: "场景", icon: MapPin },
-  { page: "ngsl", label: "NGSL", icon: TrendingUp },
+  { page: "atlas", label: "词库", icon: BookOpen },
+  { page: "scenes", label: "材料", icon: MapPin },
   { page: "practice", label: "练习", icon: Keyboard },
   { page: "me", label: "我的", icon: User },
 ];
@@ -106,7 +108,12 @@ function Shell({ privateAvailable }: { privateAvailable: boolean }) {
   const [palette, setPalette] = useState(false);
   const [splash, setSplash] = useState(shouldShowSplash);
   const focus = route.page === "learn";
-  const navPage = route.page === "ethan-lesson" ? "scenes" : route.page;
+  useEffect(() => {
+    if (!focus && store.get().progress.session?.readingUnit) store.progress(leaveReading);
+  }, [focus]);
+  const library = ["atlas","ngsl","personal"].includes(route.page);
+  const materials = ["ethan-lesson","scenes","reading-preview"].includes(route.page);
+  const navPage = library ? "atlas" : materials ? "scenes" : route.page;
 
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -163,11 +170,18 @@ function Shell({ privateAvailable }: { privateAvailable: boolean }) {
       )}
 
       <main className="main" id="main">
+        {(library || materials) && <nav className="section-switch" aria-label={library?"词库分类":"材料分类"}>
+          {(library ? [["atlas","图鉴"],["ngsl","NGSL 高频词"],["personal","个人词库"]] :
+            [["ethan-lesson","课程"],["scenes","词光场景"],["reading-preview","阅读预习"]]).map(([key,title]) =>
+             <a key={key} href={"#/"+key} aria-current={route.page===key?"page":undefined}>{title}</a>)}
+        </nav>}
+        {route.page==="personal" && <div className="page"><PersonalLibrary /></div>}
         {route.page === "today" && <Today />}
         {route.page === "ngsl" && <NgslPage key="ngsl" />}
         {route.page === "ethan-lesson" && <EthanLesson />}
         {route.page === "scenes" && <NgslPage key="scenes" byScene />}
         {route.page === "atlas" && <AtlasPage route={route} />}
+        {route.page === "reading-preview" && <ReadingPreviewPage unit={route.unit} />}
         {route.page === "learn" && <Learn />}
         {route.page === "practice" && <Practice />}
         {route.page === "me" && <Me privateAvailable={privateAvailable} />}
