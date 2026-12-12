@@ -1,19 +1,18 @@
+import { wordIndex, resolveWordId, needsPractice } from "../store/wordRegistry";
 import { vocabularyMetrics, type VocabularyText } from "./vocabularyOrder";
 import { useEffect, useState } from "react";
 import { Grid3x3, List, MoreHorizontal, Volume2 } from "lucide-react";
 import { useAtlas } from "../atlas/context";
 import { useStore, store } from "../store/store";
-import { buildSession, setWordStatus, wordStatus } from "../store/session";
+import { buildSession, setManualKnown, setWordStatus, wordStatus } from "../store/session";
 import { go, openWord } from "../lib/router";
-import { play as speak } from "../lib/audio";
 import { LocalDictionary } from "./ngsl/LocalDictionary";
-import { Illustration } from "../ui/Illustration";
+import { VocabularyWord } from "../ui/VocabularyWord";
 import { rememberVocabulary, vocabularyItems, type VocabularyItem } from "./vocabulary";
 const labels: Record<string,string> = { peek: "偷瞄", lookup: "查词", wrong: "拼错", revised: "多次删改", manual: "主动加入", history: "历史学习记录" };
 export function CourseVocabulary({ course, play, segments, courses, onOpenCourse, textUnits = [], wordmap = {} }: { course: string; courses?: { id: string; title: string; lessonUrl?: string }[]; textUnits?: VocabularyText[]; wordmap?: Readonly<Record<string,string>>; onOpenCourse?: (id: string) => void; segments: { label: string; indexes: number[] }[]; play: (item: { start: number; end: number; en: string }) => Promise<void> }) {
   const atlas = useAtlas();
   const progress = useStore((s) => s.progress);
-  const accent = useStore((s) => s.settings.accent);
   const [sort, setSort] = useState("alphabet");
   const [loaded, setLoaded] = useState<VocabularyText[]>([]);
   const [readCount, setReadCount] = useState(0);
@@ -49,8 +48,9 @@ export function CourseVocabulary({ course, play, segments, courses, onOpenCourse
     if ((courses ? !courses.some((c) => c.id === item.course) : item.course !== course) || scope !== "all" && !segments[Number(scope)]?.indexes.includes(item.index)) continue;
     grouped.set(item.word.toLowerCase(), [...(grouped.get(item.word.toLowerCase()) ?? []), item]);
   }
+  const identity=(source:VocabularyItem)=>source.wordId && atlas.byId.has(source.wordId) ? source.wordId : resolveWordId(wordIndex(atlas.words),source.word);
   const entries = [...grouped].filter(([word, sources]) => {
-    const status = sources[0].wordId ? wordStatus(progress, sources[0].wordId) : null;
+    const status = wordStatus(progress, identity(sources[0]));
     return word.includes(query.toLowerCase()) && (filter === "all" || status !== "已掌握" && status !== "语境已会");
   });
   const metrics = vocabularyMetrics(courses ? loaded : textUnits, entries.map(([word]) => word), wordmap);
@@ -65,13 +65,17 @@ export function CourseVocabulary({ course, play, segments, courses, onOpenCourse
     }
     return a.localeCompare(b, "en");
   });
-  const eligible = entries.filter(([, sources]) => sources[0].wordId && atlas.byId.has(sources[0].wordId));
+  const eligible = entries.filter(([, sources]) => {
+    const id=identity(sources[0]);
+    return (atlas.byId.has(id)||progress.personal?.[id]) && needsPractice(progress,id);
+  });
   const selected = eligible.filter(([word]) => selection.has(word));
   const startReview = (onlySelected: boolean) => {
     const chosen = onlySelected ? selected : eligible;
-    const ids = [...new Set(chosen.map(([, sources]) => sources[0].wordId!))];
+    const ids = [...new Set(chosen.map(([, sources]) => identity(sources[0])))];
     if (!ids.length) { setNotice("当前范围没有可生成单词题的词。词典生词可从来源重听原句。"); return; }
     const current = store.get();
+    if(current.progress.session && !current.progress.session.finished && !window.confirm("开始课程复习会替换未完成的日常练习，继续吗？")) return;
     const session = buildSession(atlas, current.progress, current.settings, { ids });
     store.progress((p) => ({ ...p, session }));
     go({ page: "learn" });
@@ -100,22 +104,19 @@ export function CourseVocabulary({ course, play, segments, courses, onOpenCourse
     {notice && <p role="status">{notice}</p>}
     {!entries.length && <p className="ngsl-count">当前范围没有生词。</p>}
     <ul className={view === "grid" ? "vocabulary-cards" : "vocabulary-rows"}>
-      {entries.map(([word, sources]) => { const first = sources[0]; const ref = first.wordId ? atlas.byId.get(first.wordId) : undefined;
-        const status = ref ? wordStatus(progress, ref.id) : null;
+      {entries.map(([word, sources]) => { const first = sources[0]; const id=identity(first); const ref=atlas.byId.get(id); const personal=progress.personal?.[id]; const available=eligible.some(([key])=>key===word);
+        const status = wordStatus(progress, id) ?? (personal ? personal.paused?"已暂停":personal.card?"学习中":"个人新词":null);
         const open = () => ref ? openWord(ref.id) : setDictionary(word);
         return <li className={view === "grid" ? "vocabulary-card" : "vocabulary-row"} key={word}>
-          <input className="vocabulary-select" type="checkbox" aria-label={"选择 " + word} checked={selection.has(word)} disabled={!ref} title={!ref ? "暂无词光词条，可从来源原句复习" : "选择加入本轮复习"} onChange={(e) => setSelection((old) => { const next = new Set(old); if (e.target.checked) next.add(word); else next.delete(word); return next; })} />
-          <button type="button" className="vocabulary-open" onClick={open}>
-            <Illustration className="vocabulary-art" src={ref ? atlas.img(ref, view === "grid" ? "full" : "thumb") : null} word={word} topic={ref?.topic ?? 0} />
-            <span className="vocabulary-name"><strong lang="en">{word}</strong><small>{status ?? (ref ? "未学" : "词典生词")}{sort === "frequency" && ` · 出现 ${metrics.get(word)?.count ?? 0} 次`}</small></span>
-            <span className="vocabulary-ipa ipa">{ref?.ipa}</span>
-            <span className="vocabulary-meaning">{ref?.zh ?? "本地词典查看释义"}</span>
-          </button>
-          <div className="vocabulary-actions">
-            <button type="button" className="icon-btn" aria-label={`朗读 ${word}`} title="朗读" onClick={() => void speak(ref ? atlas.audio(ref, accent) : null, word, accent)}><Volume2 size={17} /></button>
-            {ref && <button type="button" className="btn btn-ghost" onClick={() => store.progress((p) => setWordStatus(p, ref.id, "已掌握"))}>认识</button>}
+          <input className="vocabulary-select" type="checkbox" aria-label={"选择 " + word} checked={selection.has(word)} disabled={!available} title={!available ? "已掌握、未到期或待确认" : "选择加入本轮复习"} onChange={(e) => setSelection((old) => { const next = new Set(old); if (e.target.checked) next.add(word); else next.delete(word); return next; })} />
+          <VocabularyWord word={word} entry={ref} grid={view === "grid"} onOpen={open}
+            meaning={ref?.zh ?? personal?.meaning ?? "本地词典查看释义"}
+            caption={<>{status ?? (ref ? "未学" : "词典生词")}{sort === "frequency" && ` · 出现 ${metrics.get(word)?.count ?? 0} 次`}</>}>
+            <button type="button" className="btn btn-ghost" onClick={() => store.progress(p => setManualKnown(p, [id], !p.ngslKnown.includes(id)))}>
+              {progress.ngslKnown.includes(id) ? "撤销认识" : "认识"}
+            </button>
             <button type="button" className="icon-btn" aria-label={`查看 ${word} 的来源与操作`} title="来源与操作" aria-expanded={expanded === word} onClick={() => setExpanded(expanded === word ? undefined : word)}><MoreHorizontal size={18} /></button>
-          </div>
+          </VocabularyWord>
           {expanded === word && <div className="vocabulary-detail">
             <div className="vocabulary-detail-actions"><LocalDictionary word={word} />{ref && status !== "学习中" && <button className="scene-word" onClick={() => store.progress((p) => setWordStatus(p, ref.id, "学习中"))}>设为学习中</button>}
               <button className="scene-word" onClick={() => sources.forEach((s) => rememberVocabulary({ ...s, removed: true }))}>移出生词本</button></div>

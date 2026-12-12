@@ -12,8 +12,6 @@ export function SceneTabs({ ethan = false }: { ethan?: boolean }) {
       {collections.filter((item) => item.id !== "ethan").map((item) => <a key={item.id}
         className={`chip-btn ${library === item.id ? "is-on" : ""}`}
         href={"#/ethan-lesson?library=" + encodeURIComponent(item.id)} aria-current={library === item.id ? "page" : undefined}>{item.title}</a>)}
-      <a className={`chip-btn ${ethan ? "" : "is-on"}`} href="#/scenes"
-        aria-current={ethan ? undefined : "page"}>词光场景</a>
       <ImportAudio />
     </nav>
   );

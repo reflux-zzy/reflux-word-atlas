@@ -1,3 +1,4 @@
+import { recordActivity } from "../../lib/activity";
 import { recordSentencePass, sentenceState, SENTENCE_REPLAY_LIMIT } from "../courses/sentenceReviewState";
 import { studyKeys, loadKnownWords, saveStudyValue, type SpellingResult } from "./studyStorage";
 import { sentenceIndex, loadCoursePosition, saveCoursePosition, loadCourseResults, saveCourseResults } from "../courses/progressIdentity";
@@ -8,7 +9,7 @@ import { play as playSpeech } from "../../lib/audio";
 import { openWord } from "../../lib/router";
 import { store, useStore } from "../../store/store";
 import { setManualKnown, setContextKnown, wordStatus } from "../../store/session";
-import { reportLearningEvent } from "../../store/learningEvents";
+import { independentWords, reportLearningEvent } from "../../store/learningEvents";
 import { escapeRegex, type EthanCard, type Vocabulary } from "./ethanVocabulary";
 import type { AudioRange, StudySentence } from "./sentenceStudy";
 import { linkedWords } from "./ethanLibrary";
@@ -152,9 +153,13 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
     setResult(nextResult);
     setIssues(issues);
     const clean = nextResult === "independent" && Object.keys(issues).length === 0 && attemptReplays.current < SENTENCE_REPLAY_LIMIT;
+    recordActivity(a=>{a.sentences++;a.spelled+=slots.length;if(clean)a.clean++;});
     recordSentencePass(reviewId, clean);
-    reportLearningEvent({ type: "sentence-completed", clean,
-      wordIds: [...wordIds.values()].filter((id): id is string => !!id) });
+    const independent = independentWords(
+      slots.map(({ key }) => spellingWord(key, byWord, wordmap)?.id), issues,
+      nextResult === "original" || attemptReplays.current >= SENTENCE_REPLAY_LIMIT,
+    );
+    if (independent.length) reportLearningEvent({ type: "independent-words", wordIds: independent });
     if (review) {
       review.onComplete(clean, { independent: clean, words: slots.length, issues });
       return;
@@ -290,7 +295,7 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
             if (autoplay) {
               pause();
               const recording = word && word.word.toLowerCase() === text.toLowerCase() ? atlas.audio(word, accent) : null;
-              void playSpeech(recording, text, accent);
+              void playSpeech(recording, text, accent, 1, undefined, undefined, undefined, false, true);
             }
           }}>
           {image && <img src={image} alt="" loading={isKnown ? "lazy" : undefined} />}

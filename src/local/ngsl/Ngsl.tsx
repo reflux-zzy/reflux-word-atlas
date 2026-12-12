@@ -7,7 +7,6 @@ import { go } from "../../lib/router";
 import { buildSession, dueIds, knownWordIds, newToday, wordStatus } from "../../store/session";
 import { store, useStore, type Progress } from "../../store/store";
 import { SceneListening } from "./SceneListening";
-import { SceneTabs } from "./SceneTabs";
 import { StudyWordRow } from "./StudyWordRow";
 import { matchesPos } from "./wordSenses";
 import { scenes } from "./scenes";
@@ -133,9 +132,6 @@ export function NgslPage({ byScene = false }: { byScene?: boolean }) {
         </p>}
       </header>
 
-      {byScene && (
-        <SceneTabs />
-      )}
       {byScene && (
         <div className="chips chips-scroll scene-picker" role="group" aria-label="词光场景列表">
           {scenes.map(({ name }, i) => (

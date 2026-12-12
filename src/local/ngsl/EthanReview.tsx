@@ -284,8 +284,8 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
             {spellingDue.length > 0 && <button className="btn btn-ghost" type="button" onClick={() => startRound(spellingDue)}>
               只练听写句（{spellingDue.length}）
             </button>}
-            {showMixedReview && mixed.length > 0 && <button className="btn btn-ghost" type="button" onClick={startMixed}>
-              {activeSession && !activeSession.finished ? "继续当前学习" : "课程条目转单词（" + mixed.length + "）"}
+            {showMixedReview && (!activeSession || activeSession.finished) && mixed.length > 0 && <button className="btn btn-ghost" type="button" onClick={startMixed}>
+              {"课程条目转单词（" + mixed.length + "）"}
             </button>}
             {puzzleWords.length > 0 && <button className="btn btn-ghost" type="button"
               aria-pressed={game === "wordle"} onClick={() => { onStart(); setGame(game === "wordle" ? undefined : "wordle"); }}>猜词</button>}

@@ -97,7 +97,7 @@ export function EthanDictation({ sentence, index, episodeId, words, wordmap, sta
       flags.push(issue);
       recordSentencePass(reviewId, false);
       const item = slots[slot];
-      if (item) { const word = spellingWord(item.key, words, wordmap); rememberVocabulary({ word: word?.word ?? wordmap[item.key] ?? item.key, wordId: word?.id, course: episodeId, index: sentenceIndex(sentence, index), sentence: sentence.en, start: sentence.start, end: sentence.end, reason: issue }); }
+      if (item) { const word = spellingWord(item.key, words, wordmap); rememberVocabulary({ word: word?.word ?? wordmap[item.key] ?? item.text, wordId: word?.id, course: episodeId, index: sentenceIndex(sentence, index), sentence: sentence.en, start: sentence.start, end: sentence.end, reason: issue }); }
       onIssue?.(slot, issue);
     }
   };
