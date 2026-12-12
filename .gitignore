@@ -19,3 +19,4 @@ word-atlas-backup-*.json
 
 __pycache__/
 *.pyc
+/.idea/
