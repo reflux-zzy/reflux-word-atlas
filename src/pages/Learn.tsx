@@ -1,5 +1,9 @@
+import { WordSources } from "../ui/WordSources";
+import { gradePersonal } from "../store/session";
+import type { Grade } from "../store/srs";
+import { leaveReading } from "../store/readingSessions";
 import { syncLearningMilestone } from "../local/progressSyncClient";
-import { ArrowRight, Check, Lightbulb, RotateCcw, Share2, Volume2, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Lightbulb, RotateCcw, Share2, Volume2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { prefetch, useAtlas, useEntry } from "../atlas/context";
 import type { Entry, WordRef } from "../atlas/types";
@@ -8,7 +12,7 @@ import { burst } from "../lib/burst";
 import { cue } from "../lib/sound";
 import { go, openWord } from "../lib/router";
 import { gap, normalize } from "../lib/text";
-import { answer, advance, buildSession, gradeFor, sessionStats } from "../store/session";
+import { answer, advance, buildSession, gradeFor, previousStep, sessionStats } from "../store/session";
 import { Rating } from "../store/srs";
 import { store, useStore, type ActiveSession, type QuizKind, type Step } from "../store/store";
 import { EntryView } from "../ui/EntryView";
@@ -21,6 +25,9 @@ import { Ring } from "../ui/Ring";
 import { useEntryAutoplay } from "../lib/useEntryAutoplay";
 import { Speak } from "../ui/Speak";
 import { shareSession } from "../ui/shareSession";
+import { EudicLookup } from "../ui/EudicLookup";
+import { previewAudioUrl } from "../local/readingPreview";
+import { PreviewOriginalSentence } from "../ui/PreviewOriginalSentence";
 
 export function Learn() {
   const atlas = useAtlas();
@@ -39,9 +46,12 @@ export function Learn() {
     }
   }, [atlas]);
 
-  const ids = useMemo(() => [...new Set(session?.steps.map((s) => s.id) ?? [])], [session?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ids = useMemo(() => [...new Set(session?.steps.filter((s) => s.kind !== "reading-card").map((s) => s.id) ?? [])], [session?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!ids.length) return;
+    if (!ids.length) {
+      setReady(true);
+      return;
+    }
     let live = true;
     // Load the first chunk before rendering, the rest in the background.
     prefetch(atlas, ids.slice(0, 6)).then(() => live && setReady(true));
@@ -61,9 +71,20 @@ export function Learn() {
 function Runner({ session }: { session: ActiveSession }) {
   const step = session.steps[session.index];
   const total = session.steps.length;
-  const exit = () => {
+  const saveDraft = useRef<(() => void) | null>(null);
+  const back = () => {
+    if (!session.index) return;
     stopAudio();
-    go({ page: "today" });
+    saveDraft.current?.();
+    previousStep();
+  };
+  useKeys({ ArrowLeft: back });
+  const previous = <button type="button" className="learn-previous" onClick={back}
+    disabled={!session.index} title="上一步（←）"><ArrowLeft size={16} /> 上一步</button>;
+  const exit = () => {
+    saveDraft.current?.();
+    stopAudio();
+    go(session.readingUnit ? { page: "reading-preview", unit: session.readingUnit } : { page: "today" });
   };
   return (
     <div className="learn">
@@ -81,18 +102,96 @@ function Runner({ session }: { session: ActiveSession }) {
         <AmbiencePicker />
       </header>
       <main className={`learn-stage ${step.kind === "intro" ? "has-intro" : ""}`} key={`${session.id}-${session.index}`}>
-        {step.kind === "intro" ? <Intro step={step} /> : <Quiz step={step as Step & { kind: QuizKind }} session={session} />}
+        {step.kind === "intro" ? <Intro step={step} previous={previous} />
+          : step.kind === "reading-card" && step.assess ? <PersonalReview step={step} session={session} previous={previous}/>
+          : step.kind === "reading-card" ? <ReadingCard step={step} previous={previous} />
+          : <Quiz saveDraft={saveDraft} step={step} session={session} previous={previous} />}
       </main>
     </div>
   );
 }
 
-function useStepTimer() {
-  const t = useRef(performance.now());
-  return () => (performance.now() - t.current) / 1000;
+function useStepTimer(initial = 0) {
+  const t = useRef({ start: performance.now(), total: initial, paused: document.hidden });
+  useEffect(() => {
+    const change = () => {
+      const clock = t.current;
+      if (!clock.paused) clock.total += (performance.now() - clock.start) / 1000;
+      clock.start = performance.now();
+      clock.paused = document.hidden || !document.hasFocus();
+    };
+    document.addEventListener("visibilitychange", change);
+    window.addEventListener("blur", change);
+    window.addEventListener("focus", change);
+    return () => {
+      document.removeEventListener("visibilitychange", change);
+      window.removeEventListener("blur", change);
+      window.removeEventListener("focus", change);
+    };
+  }, []);
+  return () => t.current.total + (t.current.paused ? 0 : (performance.now() - t.current.start) / 1000);
 }
 
-function Intro({ step }: { step: Step }) {
+function PersonalReview({step,session,previous}:{step:Extract<Step,{kind:"reading-card"}>;session:ActiveSession;previous:React.ReactNode}) {
+ const settings=useStore(s=>s.settings);
+ const item=useStore(s=>s.progress.personal?.[step.id]);
+ const [shown,show]=useState(false);
+ const elapsed=useStepTimer();
+ const done=!!session.graded[step.id] || session.index < (session.furthestIndex??session.index) || !item || item.paused || (item.card?.due??0)>Date.now();
+ const next=(grade?:Grade)=>{
+   stopAudio();
+   if(store.get().progress.session!==session)return;
+   if(grade && !done)store.progress(p=>gradePersonal(p,step.id,grade,settings.retention));
+   advance(elapsed());
+ };
+ return <div className="intro reading-review-card"><p className="stage-label">个人词库 · {item?.card?"复习":"新词"}</p>
+ <h2 className="headword" lang="en">{step.word.term}</h2>
+ <Speak text={step.word.term} accent={settings.accent} url={null}/>
+ {(shown || done) && <div className="reading-review-meaning"><p>{step.word.meaning}</p>
+ {item?.sentence && !step.word.occurrence && <PreviewOriginalSentence sentence={item.sentence} accent={settings.accent}/>}
+ {step.word.occurrence && <PreviewOriginalSentence sentence={step.word.occurrence.sentence} clip={step.audio} accent={settings.accent}/>}
+ <WordSources id={step.id}/><EudicLookup term={step.word.term}/></div>}
+ <footer className="reading-review-actions">{previous}
+ {done?<button className="btn btn-primary" onClick={()=>next()}>继续</button>:!shown?<button className="btn btn-primary" onClick={()=>show(true)}>查看释义</button>:
+ ([Rating.Again,Rating.Hard,Rating.Good,Rating.Easy] as const).map((grade,i)=><button key={grade} className="btn btn-ghost" onClick={()=>next(grade)}>{["忘了","模糊","记得","轻松"][i]}</button>)}
+ </footer></div>
+}
+
+function ReadingCard({ step, previous }: { step: Extract<Step, { kind: "reading-card" }>; previous: React.ReactNode }) {
+  const { word, audio } = step;
+  const accent = useStore((s) => s.settings.accent);
+  const url = audio ? previewAudioUrl(audio) : null;
+  useEntryAutoplay(null, ".reading-review-card", word.term, word.occurrence?.sentence, audio && url && !audio.paragraphText ? { ...audio, url } : undefined);
+  const elapsed = useStepTimer();
+  const next = () => {
+    stopAudio();
+    advance(elapsed());
+  };
+  useKeys({ Enter: next, " ": next, ArrowRight: next });
+  return (
+    <div className="intro reading-review-card">
+      <p className="stage-label"><span className="dot dot-new" /> 预习词卡</p>
+      <h2 className="headword" lang="en">{word.term}</h2>
+      <Speak url={null} text={word.term} accent={accent} label={word.ipa && <span className="ipa">{word.ipa}</span>} />
+      <div className="reading-review-meaning">
+        <p className="reading-kicker">本章用法</p>
+        <p className="reading-review-gloss">{word.meaning}</p>
+        {word.hint && <p className="reading-review-hint">{word.hint}</p>}
+        {word.occurrence && <PreviewOriginalSentence sentence={word.occurrence.sentence} clip={audio} accent={accent} />}
+      </div>
+      <div className="reading-dictionaries">
+        <LocalDictionary word={word.term} />
+
+      </div>
+      <footer className="reading-review-actions">
+        {previous}
+        <button type="button" className="btn btn-primary" onClick={next}>继续 <ArrowRight size={17} /></button>
+      </footer>
+    </div>
+  );
+}
+
+function Intro({ step, previous }: { step: Step; previous: React.ReactNode }) {
   const { entry } = useEntry(step.id);
   const elapsed = useStepTimer();
   useEntryAutoplay(entry?.id ?? null, ".intro");
@@ -110,6 +209,7 @@ function Intro({ step }: { step: Step }) {
       </p>
       <EntryView entry={entry} mode="intro" />
       <footer className="learn-actions">
+        {previous}
         <button className="btn btn-primary btn-xl" onClick={next} autoFocus>
           开始练习 <ArrowRight size={20} />
         </button>
@@ -133,21 +233,32 @@ type LookupActions = {
   onUnknown: (word: string) => void;
 };
 
-function Quiz({ step, session }: { step: Step & { kind: QuizKind }; session: ActiveSession }) {
+function Quiz({ step, session, previous, saveDraft }: { saveDraft: React.MutableRefObject<(() => void) | null>; step: Step & { kind: QuizKind }; session: ActiveSession; previous: React.ReactNode }) {
   const atlas = useAtlas();
   const ref = atlas.byId.get(step.id)!;
   const { entry } = useEntry(step.id);
   const settings = useStore((s) => s.settings);
   const pending = session.pending;
+  const legacyReview = !pending && session.index < (session.furthestIndex ?? session.index);
   useEntryAutoplay(pending ? step.id : null, ".learn-stage");
-  const elapsed = useStepTimer();
-  const [hints, setHints] = useState(0);
+  const draft = session.draft?.index === session.index ? session.draft : undefined;
+  const elapsed = useStepTimer(draft?.seconds);
+  const [hints, setHints] = useState(draft?.hints ?? 0);
+  const typed = useRef(draft?.value ?? "");
+  useEffect(() => {
+    saveDraft.current = () => {
+      if (pending || legacyReview) return;
+      const snapshot = { index: session.index, seconds: elapsed(), revisited: draft?.revisited, hints, value: typed.current };
+      store.progress(p => p.session === session ? { ...p, session: { ...session, draft: snapshot } } : p);
+    };
+    return () => { saveDraft.current = null; };
+  }, [draft?.revisited, elapsed, hints, legacyReview, pending, saveDraft, session]);
   const [localWord, setLocalWord] = useState<string>();
   const options = useMemo(() => (step.options ?? []).map((id) => atlas.byId.get(id)!).filter(Boolean), [atlas, step.options]);
 
   const submit = useCallback(
     (value: string, correct: boolean) => {
-      if (pending) return;
+      if (pending || legacyReview) return;
       const ms = elapsed() * 1000;
       if (correct) {
         const el = document.querySelector<HTMLElement>(step.kind === "spell" ? ".slots" : `[data-option="${value}"]`);
@@ -155,10 +266,10 @@ function Quiz({ step, session }: { step: Step & { kind: QuizKind }; session: Act
         if (r) burst(r.left + r.width / 2, r.top + r.height / 2);
       }
       if (settings.sfx) void cue(correct ? "correct" : "wrong");
-      answer(atlas, step, correct, gradeFor(step.kind, correct, ms, hints > 0), value);
+      answer(atlas, step, correct, gradeFor(step.kind, correct, ms, hints > 0 || !!draft?.revisited), value);
       if (entry && !settings.autoplay) void play(atlas.audio(entry, settings.accent), entry.w, settings.accent);
     },
-    [pending, elapsed, settings, atlas, step, hints, entry],
+    [pending, legacyReview, elapsed, settings, atlas, step, hints, entry, draft?.revisited],
   );
 
   const next = useCallback(() => {
@@ -171,7 +282,7 @@ function Quiz({ step, session }: { step: Step & { kind: QuizKind }; session: Act
   }, [step.kind, entry, atlas, settings.accent, pending]);
 
   const keys: Record<string, () => void> = {};
-  if (pending) {
+  if (pending || legacyReview) {
     keys.Enter = next;
     keys[" "] = next;
   } else if (step.kind !== "spell") {
@@ -180,6 +291,14 @@ function Quiz({ step, session }: { step: Step & { kind: QuizKind }; session: Act
   useKeys(keys);
 
   if (!entry) return <span className="spinner" />;
+  if (legacyReview) return <div className="intro">
+    <p className="stage-label">已完成的练习</p>
+    <EntryView entry={entry} mode="reveal" />
+    <footer className="learn-actions">
+      {previous}
+      <button type="button" className="btn btn-primary btn-xl" onClick={next} autoFocus>继续 <ArrowRight size={20} /></button>
+    </footer>
+  </div>;
   const sentence = entry.ex[0] ? gap(entry.ex[0].en, entry.w) : null;
   const lookup: LookupActions = {
     onLookup: (id) => {
@@ -241,7 +360,7 @@ function Quiz({ step, session }: { step: Step & { kind: QuizKind }; session: Act
       </section>
 
       {step.kind === "spell" ? (
-        <SpellInput entry={entry} pending={pending} hints={hints} onHint={() => setHints((h) => Math.min(entry.w.length - 1, h + 1))} onSubmit={(v) => submit(v, normalize(v) === normalize(entry.w))} />
+        <SpellInput typedText={typed} entry={entry} pending={pending} hints={hints} onHint={() => setHints((h) => Math.min(entry.w.length - 1, h + 1))} onSubmit={(v) => submit(v, normalize(v) === normalize(entry.w))} />
       ) : (
         <ul className={`options ${step.kind === "meaning" ? "options-zh" : "options-en"}`}>
           {options.map((o, i) => {
@@ -262,7 +381,8 @@ function Quiz({ step, session }: { step: Step & { kind: QuizKind }; session: Act
         </ul>
       )}
 
-      {pending && <Feedback entry={entry} refw={ref} correct={pending.correct} onNext={next} lookup={lookup} />}
+      {pending ? <Feedback entry={entry} refw={ref} correct={pending.correct} onNext={next} lookup={lookup} previous={previous} />
+        : <footer className="quiz-navigation">{previous}</footer>}
       {localWord && <LocalDictionary key={localWord} word={localWord} auto onClose={() => setLocalWord(undefined)} />}
     </div>
   );
@@ -293,8 +413,8 @@ function SpellPrompt({ entry, refw, hints, lookup }: { entry: Entry; refw: WordR
   );
 }
 
-function SpellInput({ entry, pending, hints, onHint, onSubmit }: { entry: Entry; pending?: { correct: boolean; value: string }; hints: number; onHint: () => void; onSubmit: (v: string) => void }) {
-  const [value, setValue] = useState("");
+function SpellInput({ typedText, entry, pending, hints, onHint, onSubmit }: { typedText: React.MutableRefObject<string>; entry: Entry; pending?: { correct: boolean; value: string }; hints: number; onHint: () => void; onSubmit: (v: string) => void }) {
+  const [value, setValue] = useState(typedText.current);
   const input = useRef<HTMLInputElement>(null);
   const target = entry.w;
   const prefix = target.slice(0, hints);
@@ -326,7 +446,7 @@ function SpellInput({ entry, pending, hints, onHint, onSubmit }: { entry: Entry;
         ref={input}
         className="spell-input"
         value={shown}
-        onChange={(e) => !pending && setValue(e.target.value.slice(0, target.length + 6))}
+        onChange={(e) => !pending && setValue(typedText.current = e.target.value.slice(0, target.length + 6))}
         autoFocus
         autoCapitalize="off"
         autoCorrect="off"
@@ -350,7 +470,7 @@ function SpellInput({ entry, pending, hints, onHint, onSubmit }: { entry: Entry;
   );
 }
 
-function Feedback({ entry, refw, correct, onNext, lookup }: { entry: Entry; refw: WordRef; correct: boolean; onNext: () => void; lookup: LookupActions }) {
+function Feedback({ entry, refw, correct, onNext, lookup, previous }: { entry: Entry; refw: WordRef; correct: boolean; onNext: () => void; lookup: LookupActions; previous: React.ReactNode }) {
   const atlas = useAtlas();
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => btn.current?.focus({ preventScroll: true }), []);
@@ -373,12 +493,16 @@ function Feedback({ entry, refw, correct, onNext, lookup }: { entry: Entry; refw
           {entry.ex[0] && (
             <p className="feedback-ex" lang="en">
               <LookupText text={entry.ex[0].en} highlight={entry.w} {...lookup} />
+              <Speak className="inline-voice" size="sm" url={atlas.audio(entry,"ex")} text={entry.ex[0].en} label="例句" />
             </p>
           )}
         </div>
-        <button ref={btn} className={`btn btn-xl ${correct ? "btn-sage" : "btn-terra"}`} onClick={onNext}>
-          继续 <ArrowRight size={20} />
-        </button>
+        <div className="feedback-actions">
+          {previous}
+          <button ref={btn} className={`btn btn-xl ${correct ? "btn-sage" : "btn-terra"}`} onClick={onNext}>
+            继续 <ArrowRight size={20} />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -391,31 +515,32 @@ function Summary({ session }: { session: ActiveSession }) {
     if (store.get().settings.sfx) void cue("complete");
   }, []);
   const stats = sessionStats(session);
+  const readingCards = session.steps.filter((step) => step.kind === "reading-card" && !step.assess).length;
   const words = [...new Set(session.steps.map((s) => s.id))].map((id) => atlas.byId.get(id)!).filter(Boolean);
   const wrong = words.filter((w) => session.graded[w.id] === Rating.Again);
   const minutes = Math.max(1, Math.round(((session.finished ?? Date.now()) - session.started) / 60000));
   const done = () => {
-    store.progress((p) => ({ ...p, session: null }));
-    go({ page: "today" });
+    store.progress((p) => p.session?.readingUnit ? leaveReading(p) : ({ ...p, session: null }));
+    go(session.readingUnit ? { page: "reading-preview", unit: session.readingUnit } : { page: "today" });
   };
   const again = () => {
     const { progress, settings } = store.get();
-    store.progress((p) => ({ ...p, session: buildSession(atlas, progress, settings, { ids: wrong.map((w) => w.id) }) }));
+    store.progress((p) => ({ ...p, session: { ...buildSession(atlas, progress, settings, { ids: wrong.map((w) => w.id) }), readingUnit: session.readingUnit } }));
   };
   return (
     <div className="learn summary">
       <div className="summary-card">
         <div className="summary-sky">
           <Galaxy mode="mini" highlight={words.map((w) => w.id)} ignite />
-          <p>今天点亮了 {words.length} 颗星</p>
+          <p>{readingCards ? `已看 ${readingCards} 张预习词卡` : `本轮作答 ${stats.total} 个词`}</p>
         </div>
         <p className="eyebrow">这一程结束了</p>
-        <h1 className="display">{stats.accuracy >= 90 ? "漂亮的一程。" : stats.accuracy >= 60 ? "稳稳向前。" : "错过的，会再相遇。"}</h1>
+        <h1 className="display">{!stats.total && readingCards ? "本轮预习完成。" : stats.accuracy >= 90 ? "漂亮的一程。" : stats.accuracy >= 60 ? "稳稳向前。" : "错过的，会再相遇。"}</h1>
         <div className="summary-stats">
-          <Ring value={stats.accuracy / 100} size={128} tone={stats.accuracy >= 60 ? "sage" : "terra"}>
+          {(!readingCards || stats.total > 0) && <Ring value={stats.accuracy / 100} size={128} tone={stats.accuracy >= 60 ? "sage" : "terra"}>
             <b>{stats.accuracy}%</b>
             <small>首次正确</small>
-          </Ring>
+          </Ring>}
           <dl>
             <div>
               <dt>新词</dt>
@@ -443,16 +568,16 @@ function Summary({ session }: { session: ActiveSession }) {
             </li>
           ))}
         </ul>
-        <p className="summary-note">FSRS 已为每个词排好下次相遇的时间。答错的词，会更早回来。</p>
+        {(!readingCards || stats.total > 0) && <p className="summary-note">FSRS 已为作答过的词安排下次复习。答错的词，会更早回来。</p>}
         <div className="summary-actions">
           {wrong.length > 0 && (
             <button className="btn btn-ghost" onClick={again}>
               <RotateCcw size={18} /> 再练 {wrong.length} 个错词
             </button>
           )}
-          <button className="btn btn-ghost" onClick={() => shareSession(atlas, session)}>
+          {(!readingCards || stats.total > 0) && <button className="btn btn-ghost" onClick={() => shareSession(atlas, session)}>
             <Share2 size={18} /> 分享成绩卡
-          </button>
+          </button>}
           <button className="btn btn-primary btn-xl" onClick={done} ref={(b) => b?.focus({ preventScroll: true })}>
             完成 <ArrowRight size={20} />
           </button>
