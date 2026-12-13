@@ -4348,3 +4348,10 @@ a:hover .mark-needle,
 .deep-tools small {color:var(--ink-2)}
 .deep-tools textarea {width:100%;min-height:8rem}
 .deep-tools button:last-child {margin-left:auto}
+
+.preview-known.chip-btn {height:30px;padding-inline:.65rem;font-size:.8rem;flex:none}
+.prep-word:has(.preview-known) {gap:.45rem}
+@media(max-width:480px) {
+  .reading-preview .vocabulary-card .vocabulary-actions {flex-wrap:wrap}
+  .reading-preview .vocabulary-row .vocabulary-name {overflow-wrap:anywhere}
+}

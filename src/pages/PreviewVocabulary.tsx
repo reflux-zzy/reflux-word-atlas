@@ -1,3 +1,4 @@
+import { PreviewKnown } from "../ui/PreviewKnown";
 import { quickReading } from "../local/quickReading";
 import { definition } from "../local/collectWords";
 import { LocalDictionary } from "../local/ngsl/LocalDictionary";
@@ -38,7 +39,11 @@ export function PreviewVocabulary({
   const [notice,setNotice]=useState("");
   const keyOf=(word:PreviewWord)=>resolveWordId(index,word.term);
   const quick=useMemo(()=>deep ? [] : quickReading(chapter.paragraphs ?? [],index,sentences),[chapter,index,deep]);
-  const words=deep ? chapter.words : quick.filter(word=>showAll || !previewStatus(progress,keyOf(word))).map(word=>{
+  const known=(word:PreviewWord)=>{
+    const id=keyOf(word);
+    return progress.ngslKnown.includes(id) || progress.contextKnown.includes(id);
+  };
+  const words=deep ? chapter.words.filter(word=>showAll || !known(word)) : quick.filter(word=>showAll || !previewStatus(progress,keyOf(word))).map(word=>{
     const id=keyOf(word);
     return {...word,meaning:word.meaning || progress.personal?.[id]?.meaning || checked.get(id)?.meaning || ""};
   });
@@ -47,7 +52,7 @@ export function PreviewVocabulary({
   );
   if (sort === "alphabet") filtered.sort((a, b) => a.term.localeCompare(b.term, "en"));
   const visible=deep ? filtered : filtered.slice(0,limit);
-  const selected=[...checked.values()];
+  const selected=[...checked.values()].filter(word=>!known(word));
   async function toggle(word:PreviewWord) {
     const id=keyOf(word);
     setNotice("");
@@ -109,7 +114,7 @@ export function PreviewVocabulary({
         setDeep(value);setQuery("");setLimit(40);setNotice("");setCards(value);
       }}/>}
       <h2>本章词汇 · {filtered.length}</h2>
-      {!deep && <label className="ngsl-count"><input type="checkbox" checked={showAll} onChange={e=>setShowAll(e.target.checked)}/> 显示已学和已收录词</label>}
+      <label className="ngsl-count"><input type="checkbox" checked={showAll} onChange={e=>setShowAll(e.target.checked)}/> {deep?"显示已认识的词":"显示已学和已收录词"}</label>
       {!deep && <p className="ngsl-count">勾选不熟悉的词。图鉴外的词在勾选时查询本地词典，切换视图保留已选词。</p>}
       {pending && <p role="status">正在查本地词典…</p>}
       {notice && <p role="status">{notice}</p>}
@@ -159,7 +164,7 @@ export function PreviewVocabulary({
           type="button"
           className="scene-word"
           disabled={!visible.length}
-          onClick={() => setChecked((old) => new Map([...old, ...visible.map(word=>[keyOf(word),word] as const)]))}
+          onClick={() => setChecked((old) => new Map([...old, ...visible.filter(word=>!known(word)).map(word=>[keyOf(word),word] as const)]))}
         >
           全选当前范围
         </button>}
@@ -189,8 +194,8 @@ export function PreviewVocabulary({
                 className="vocabulary-select"
                 type="checkbox"
                 aria-label={"选择 " + word.term}
-                checked={checked.has(keyOf(word))}
-                disabled={!!pending}
+                checked={!known(word) && checked.has(keyOf(word))}
+                disabled={!!pending || known(word)}
                 onChange={()=>void toggle(word)}
               />
               <VocabularyWord
@@ -201,6 +206,12 @@ export function PreviewVocabulary({
                 meaning={word.meaning || "本地词典"}
                 onOpen={() => word.meaning ? start(visible, position) : setLookup(word.term)}
               >
+                <PreviewKnown progress={progress} id={keyOf(word)} term={word.term} disabled={!!pending}
+                  onMark={()=>setChecked(old=>{
+                    const next=new Map(old);
+                    next.delete(keyOf(word));
+                    return next;
+                  })}/>
                 {cards && (
                   <button
                     type="button"

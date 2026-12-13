@@ -1,3 +1,5 @@
+import {setManualKnown} from "../../store/session";
+import {needsPractice} from "../../store/wordRegistry";
 import {previewStatus} from "../../store/wordRegistry";
 import {sameLesson,deepCandidates,skillRequest} from "./deepPreview";
 import type {ReadingPreview} from "../readingPreview";
@@ -77,4 +79,17 @@ test("quick previews hide known, in-progress and collected words without marking
   assert.equal(previewStatus(state,"cup-id"),"已收录");
   assert.equal(previewStatus(state,"personal:dedication"),"已收录");
   assert.equal(previewStatus(state,"skipped"),null);
+});
+
+test("manual recognition works before enrollment and undo does not create a card or grade",()=>{
+  for(const {id} of choices) {
+    const known=sanitizeProgress(setManualKnown(p,[id],true),"test");
+    assert.equal(previewStatus(known,id),"已掌握");
+    assert.equal(needsPractice(known,id),false);
+    const undone=setManualKnown(known,[id],false);
+    assert.equal(previewStatus(undone,id),null);
+    assert.deepEqual(undone.days,{});
+    assert.deepEqual(undone.cards,{});
+    assert.equal(undone.personal?.[id],undefined);
+  }
 });

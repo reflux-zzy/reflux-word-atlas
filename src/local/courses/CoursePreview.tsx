@@ -1,3 +1,4 @@
+import { PreviewKnown } from "../../ui/PreviewKnown";
 import { previewStatus } from "../../store/wordRegistry";
 import { PreviewModes } from "../../ui/PreviewModes";
 import { DeepPreviewTools, useDeepPreview } from "./DeepPreviewTools";
@@ -58,6 +59,14 @@ export function CoursePreview({reference,data,wordmap,enter}:{
   const fresh=candidates.filter(c=>!previewStatus(progress,c.id));
 
 
+  function select(id:string,checked:boolean) {
+    const next=new Set(selected);
+    if(checked) next.add(id); else next.delete(id);
+    setSelected(next);
+    try { localStorage.setItem(draftKey,JSON.stringify({batch,ids:[...next]})); }
+    catch { setError("暂时无法保存勾选草稿，请在离开前确认。"); }
+  }
+
   async function finish() {
     if(locked) return;
     setSaving(true);
@@ -112,20 +121,15 @@ export function CoursePreview({reference,data,wordmap,enter}:{
     <div className="prep-grid">
       {(showAll?candidates:fresh).map(({item,id,ref,count,detail})=>{
         const status=previewStatus(progress,id);
-        return <div key={id} className={"prep-word"+(selected.has(id)?" picked":"")}>
+        return <div key={id} className={"prep-word"+(!status && selected.has(id)?" picked":"")}>
           <input type="checkbox" aria-label={"选为生词 "+item.word} disabled={saving || !!status}
-            checked={selected.has(id)} onChange={e=>{
-              const next=new Set(selected);
-              if(e.target.checked) next.add(id); else next.delete(id);
-              setSelected(next);
-              try { localStorage.setItem(draftKey,JSON.stringify({batch,ids:[...next]})); }
-              catch { setError("暂时无法保存勾选草稿，请在离开前确认。"); }
-            }}/>
+            checked={!status && selected.has(id)} onChange={e=>select(id,e.target.checked)}/>
           <button type="button" className="prep-detail" onClick={()=>ref?openWord(id):setLookup(item.word)}>
             <strong lang="en">{detail?.term ?? item.word}</strong> {count>1 && <small>×{count}</small>}
             <span>{status ? status+" · " : ""}{detail?.meaning ?? ref?.zh ?? "本地词典"}</span>
             {detail?.hint && <small>{detail.hint}</small>}
           </button>
+          <PreviewKnown progress={progress} id={id} term={detail?.term ?? item.word} disabled={saving} onMark={()=>select(id,false)}/>
           <Speak url={ref?atlas.audio(ref,accent):null} text={item.word} accent={accent} size="sm"/>
         </div>;
       })}
