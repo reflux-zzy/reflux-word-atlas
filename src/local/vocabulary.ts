@@ -6,10 +6,10 @@ export interface VocabularyItem {
   sentence: string; start: number; end: number; reason: string; removed?: boolean;
 }
 export const vocabularyKey = (item: VocabularyItem) => `word-atlas:vocabulary:${encodeURIComponent(item.word.toLowerCase()).replaceAll("'", "%27")}:${item.course}:${item.index}`;
-export function rememberVocabulary(item: VocabularyItem, onlyIfMissing = false) {
+export function rememberVocabulary(item: VocabularyItem, onlyIfMissing = false, fallback = "") {
   if (!/^[a-z][a-z '\-’]{0,79}$/i.test(item.word) || !/^\d+$/.test(item.course)) return;
   if (onlyIfMissing && readStudyValue(vocabularyKey(item))) return;
-  if(saveStudyValue(vocabularyKey(item), item) && !onlyIfMissing) void collect(item);
+  if (saveStudyValue(vocabularyKey(item), item) && !onlyIfMissing) return collect(item, fallback);
 }
 export function vocabularyItems(records = store.get().progress.studyRecords): VocabularyItem[] {
   return Object.entries(records ?? {}).flatMap(([key, record]) => {

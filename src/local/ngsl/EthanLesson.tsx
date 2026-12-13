@@ -1,3 +1,4 @@
+import { personalReviewMessage } from "../collectWords";
 import { CoursePreview } from "../courses/CoursePreview";
 import { trackPlayback } from "../../lib/activity";
 import { Reader, ReaderRow, ReaderSize, ReaderTools } from "../../ui/Reader";
@@ -28,7 +29,7 @@ import type { AudioRange } from "./sentenceStudy";
 import { SceneTabs } from "./SceneTabs";
 import { LookupText } from "../../ui/LookupText";
 import { LocalDictionary } from "./LocalDictionary";
-import { importedReviewCards } from "./ethanLibrary";
+import { importedReviewCards, reviewSource } from "./ethanLibrary";
 
 export function EthanLesson() {
   const { route } = useLocation();
@@ -130,10 +131,10 @@ function EthanEpisode({ reference, wordmap, initialPreview }: { initialPreview:b
     for (const key of Object.keys(saved)) {
       if (sentenceReviewKey(key)) continue;
       const item = cards.get(key); if (!item) continue;
-      const at = sentences.findIndex((s) => s.en === item.sentence), source = sentences[at];
+      const source = reviewSource(item,sentences,String(id));
       if (!source) continue;
       const matched = resolveWord((item.headword ?? item.text).toLowerCase(), words, wordmap);
-      rememberVocabulary({ word: matched?.word ?? item.headword ?? item.text, wordId: matched?.id, course: String(id), index: sentenceIndex(source, at), sentence: source.en, start: source.start, end: source.end, reason: "manual" }, true);
+      rememberVocabulary({ word: matched?.word ?? item.headword ?? item.text, wordId: matched?.id, ...source, reason: "manual" }, true);
     }
     const currentProgress = store.get().progress;
     const statuses = wordStatuses(currentProgress);
@@ -266,16 +267,28 @@ function EthanEpisode({ reference, wordmap, initialPreview }: { initialPreview:b
     setPlayingIndex(-1);
   };
 
-  const toggleReview = (id: string) => {
+  const toggleReview = async (id: string) => {
     const item = cards.get(id);
     const word = item && resolveWord((item.headword ?? item.text).toLowerCase(), words, wordmap);
     const result = toggleCourseReview(store.get().progress, id, word?.id);
     store.progress(() => result.progress);
     const sentenceKey = sentenceReviewKey(id);
     if (sentenceKey) setSentenceState(sentenceKey, result.added ? "active" : "removed");
-    if (result.added && item && !sentenceReviewKey(id)) { const at = sentences.findIndex((s) => s.en === item.sentence); const source = sentences[at]; if (source) rememberVocabulary({ word: word?.word ?? item.headword ?? item.text, wordId: word?.id, course: String(reference.studyId), index: sentenceIndex(source, at), sentence: source.en, start: source.start, end: source.end, reason: "manual" }); }
-    toast(!result.added ? "已移出课程复习" : word ? `${word.word} 已加入课程复习，并进入学习中`
-      : sentenceReviewKey(id) ? "已加入整句复习" : "已加入课程复习；暂无对应词光词条，不进入每日单词学习");
+    if (!result.added) return toast("已移出课程复习");
+    if (sentenceKey) return toast("已加入整句复习");
+    if (!item) return toast("已加入课程复习");
+    const term = word?.word ?? item.headword ?? item.text;
+    const source = reviewSource(item, sentences, String(reference.studyId));
+    const saved = source && rememberVocabulary(
+      { ...source, word: term, wordId: word?.id, reason: "manual" },
+      false, term.toLowerCase() === item.text.toLowerCase() ? item.meaning : "",
+    );
+    if (word) return toast(word.word + " 已加入课程复习，并进入学习中");
+    await saved;
+    const current = store.get().progress;
+    if (current.datasetId === result.progress.datasetId && Object.hasOwn(current.ethanCards,id))
+      toast(personalReviewMessage(current,term,!!saved));
+
   };
 
   const remember = (id: string) => {

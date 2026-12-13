@@ -1,3 +1,5 @@
+import {reviewSource} from "../local/ngsl/ethanLibrary";
+import {personalReviewMessage} from "../local/collectWords";
 import { needsPractice } from "./wordRegistry";
 import { collect } from "../local/collectWords";
 import { localDictionary } from "../local/dictionary";
@@ -84,8 +86,11 @@ test("a new spelling hint saves one dictionary entry; lookup-only and missing de
   assert.equal(store.get().progress.personal, undefined);
   await collect({ ...item, word: "missing" });
   assert.equal(store.get().progress.personal, undefined);
+  assert.match(personalReviewMessage(store.get().progress,"missing",true),/待确认/);
+  await collect({ ...item, reason:"manual", word:"missing" },"课程释义");
+  assert.equal(store.get().progress.personal?.["personal:missing"].meaning,"课程释义");
   await Promise.all([collect(item), collect(item)]);
-  assert.deepEqual(Object.keys(store.get().progress.personal!), [key]);
+  assert.deepEqual(Object.keys(store.get().progress.personal!), ["personal:missing",key]);
   assert.equal(store.get().progress.personal![key].meaning, "连帽衫");
   assert.deepEqual(store.get().progress.days, {});
 });
@@ -98,4 +103,19 @@ test("personal known status blocks enrollment and scheduling until undone", () =
   assert.deepEqual(todayPlan(atlas,known,defaultSettings).fresh,[]);
   assert.deepEqual(todayPlan(atlas,setManualKnown(known,[key],false),defaultSettings).fresh,[key]);
   assert.deepEqual(known.days,{});
+});
+
+test("course review reports actual personal enrollment without changing daily grades",()=>{
+  assert.match(personalReviewMessage(p,"hoodie",true),/个人词库.*每日计划/);
+  assert.match(personalReviewMessage({...p,ngslKnown:[key]},"hoodie",true),/认识/);
+  assert.match(personalReviewMessage({...p,personal:{[key]:{...p.personal![key],paused:true}}},"hoodie",true),/暂停/);
+  assert.match(personalReviewMessage(emptyProgress("test"),"hoodie",false),/未能保存/);
+});
+
+test("course review uses stable cue index for repeats and vocabulary for editorial sentences",()=>{
+  const term={id:"nightstand",text:"nightstand",meaning:"bedside table"};
+  const lines=[1,2].map(i=>({start:i,end:i+1,en:"on the nightstand",zh:"",group:"a",progressIndex:i+40,vocabulary:i===2?[term]:[]}));
+  const card={...term,prompt:"",sentence:"My phone is on the nightstand."};
+  assert.equal(reviewSource(card,lines,"1")?.index,42);
+  assert.equal(reviewSource({...card,id:"episode-1-42-nightstand",sentence:lines[0].en},lines,"1")?.start,2);
 });

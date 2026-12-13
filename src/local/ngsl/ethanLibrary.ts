@@ -66,3 +66,19 @@ export function importedReviewCards(
   });
   return cards;
 }
+
+/** Generated cards carry a stable cue index. Editorial cards can span several subtitle lines. */
+export function reviewSource(card: EthanCard, sentences: StudySentence[], course: string) {
+  const generated = /^episode-(\d+)-(\d+)-/.exec(card.id);
+  let at = generated?.[1] === course
+    ? sentences.findIndex((line, i) => sentenceIndex(line,i) === Number(generated[2]))
+    : sentences.findIndex(line => line.vocabulary.some(term => term.id === card.id));
+  if (at < 0) at = sentences.findIndex(line => line.en === card.sentence);
+  if (at < 0) {
+    const match = new RegExp("\\b" + escapeRegex(card.text) + "\\b","i");
+    at = sentences.findIndex(line => match.test(line.en) && card.sentence.toLowerCase().includes(line.en.trim().toLowerCase()));
+  }
+  if (at < 0) return;
+  const source = sentences[at];
+  return {course, index:sentenceIndex(source,at), sentence:source.en, start:source.start, end:source.end};
+}
