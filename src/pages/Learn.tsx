@@ -252,7 +252,8 @@ function Quiz({ step, session, previous, saveDraft }: { saveDraft: React.Mutable
   const settings = useStore((s) => s.settings);
   const pending = session.pending;
   const legacyReview = !pending && session.index < (session.furthestIndex ?? session.index);
-  useEntryAutoplay(pending ? step.id : null, ".learn-stage");
+  const playback = useEntryAutoplay(pending && entry ? step.id : null, ".learn-stage", undefined, undefined, undefined,
+    !!(pending && settings.finishExample && entry?.ex[0] && atlas.audio(entry,"ex")));
   const draft = session.draft?.index === session.index ? session.draft : undefined;
   const elapsed = useStepTimer(draft?.seconds);
   const [hints, setHints] = useState(draft?.hints ?? 0);
@@ -285,9 +286,10 @@ function Quiz({ step, session, previous, saveDraft }: { saveDraft: React.Mutable
   );
 
   const next = useCallback(() => {
+    if (playback.locked) return;
     stopAudio();
     advance(elapsed());
-  }, [elapsed]);
+  }, [elapsed, playback.locked]);
 
   useEffect(() => {
     if (step.kind === "listen" && entry && !pending) void play(atlas.audio(entry, settings.accent), entry.w, settings.accent);
@@ -393,7 +395,7 @@ function Quiz({ step, session, previous, saveDraft }: { saveDraft: React.Mutable
         </ul>
       )}
 
-      {pending ? <Feedback entry={entry} refw={ref} correct={pending.correct} onNext={next} lookup={lookup} previous={previous} />
+      {pending ? <Feedback playback={playback} entry={entry} refw={ref} correct={pending.correct} onNext={next} lookup={lookup} previous={previous} />
         : <footer className="quiz-navigation">{previous}</footer>}
       {localWord && <LocalDictionary key={localWord} word={localWord} auto onClose={() => setLocalWord(undefined)} />}
     </div>
@@ -482,10 +484,12 @@ function SpellInput({ typedText, entry, pending, hints, onHint, onSubmit }: { ty
   );
 }
 
-function Feedback({ entry, refw, correct, onNext, lookup, previous }: { entry: Entry; refw: WordRef; correct: boolean; onNext: () => void; lookup: LookupActions; previous: React.ReactNode }) {
+function Feedback({ playback, entry, refw, correct, onNext, lookup, previous }: { playback:ReturnType<typeof useEntryAutoplay>; entry: Entry; refw: WordRef; correct: boolean; onNext: () => void; lookup: LookupActions; previous: React.ReactNode }) {
   const atlas = useAtlas();
   const btn = useRef<HTMLButtonElement>(null);
-  useEffect(() => btn.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    if(!playback.locked && !document.querySelector('[role="dialog"]')) btn.current?.focus({ preventScroll:true });
+  }, [playback.locked]);
   return (
     <div className={`feedback ${correct ? "is-right" : "is-wrong"}`} role="status">
       <div className="feedback-inner">
@@ -505,15 +509,19 @@ function Feedback({ entry, refw, correct, onNext, lookup, previous }: { entry: E
           {entry.ex[0] && (
             <p className="feedback-ex" lang="en">
               <LookupText text={entry.ex[0].en} highlight={entry.w} {...lookup} />
-              <Speak className="inline-voice" size="sm" url={atlas.audio(entry,"ex")} text={entry.ex[0].en} label="例句" />
+              {playback.locked ? (
+                <button type="button" className="scene-word" onClick={playback.replay} aria-label="重播例句"><Volume2 size={16}/></button>
+              ) : <Speak className="inline-voice" size="sm" url={atlas.audio(entry,"ex")} text={entry.ex[0].en} label="例句" />}
             </p>
           )}
         </div>
         <div className="feedback-actions">
           {previous}
-          <button ref={btn} className={`btn btn-xl ${correct ? "btn-sage" : "btn-terra"}`} onClick={onNext}>
-            继续 <ArrowRight size={20} />
-          </button>
+          {playback.locked && playback.phase==="interrupted" ?
+            <button className="btn btn-ghost" onClick={playback.replay}>重听例句</button> :
+            <button ref={btn} disabled={playback.locked} className={`btn btn-xl ${correct ? "btn-sage" : "btn-terra"}`} onClick={onNext}>
+              {playback.locked ? "听完例句再继续" : <>继续 <ArrowRight size={20} /></>}
+            </button>}
         </div>
       </div>
     </div>

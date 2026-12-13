@@ -168,7 +168,9 @@ export function Me({ privateAvailable }: { privateAvailable: boolean }) {
               ))}
             </div>
           </Field>
-          <Toggle label="自动播放发音" on={settings.autoplay} set={(v) => set({ autoplay: v })} />
+          <Toggle label="自动播放发音" on={settings.autoplay} set={(v) => set(v ? { autoplay: true } : { autoplay: false, finishExample: false })} />
+          <Toggle label="答题后听完例句再继续" on={settings.finishExample}
+            set={(v) => set(v ? { finishExample: true, autoplay: true } : { finishExample: false })} />
           <Toggle label="界面音效" on={settings.sfx} set={(v) => set({ sfx: v })} />
           <Toggle label="开屏动画（每天一次）" on={settings.splash} set={(v) => set({ splash: v })} />
           <Toggle label="复习时加入拼写题" on={settings.spell} set={(v) => set({ spell: v })} />
