@@ -6,6 +6,8 @@ import type { Atlas } from "../atlas/types";
 import { buildSession, gradePersonal, gradeFor } from "./session";
 
 export type ContextQuestion = {
+  mode?: "spell" | "listen";
+  choices?: string[];
   term: string;
   sentence: string;
   prompt: string;
@@ -79,19 +81,25 @@ export function submitPersonal(p:Progress,s:ActiveSession,value:string,ms:number
 // Choose once per round. Persist the prompts alongside the other steps so
 // resuming a draft never changes the exercise or generates an extra grade.
 export function mixContexts(session:ActiveSession, atlas:Atlas, progress:Progress,
-  sources:ReadonlyMap<string,VocabularyItem[]>) {
+  sources:ReadonlyMap<string,VocabularyItem[]>, spell = true) {
   const eligible = session.reviewIds.filter(id => {
     const card = progress.personal?.[id]?.card ?? progress.cards[id];
     if (!card || card.due > session.started) return false;
     const roll = hashSeed(session.id + ":" + id) % 100;
-    return roll < (progress.personal?.[id] ? 50 : 25);
+    return progress.personal?.[id] ? spell && roll < 35 : roll < 25;
   });
-  if (!eligible.length) return session;
   const questions = questionsFor(atlas,progress,eligible,sources);
+  for (const id of session.reviewIds) {
+    const item = progress.personal?.[id];
+    if (!item?.card || item.paused || item.card.due > session.started || questions.has(id)) continue;
+    const roll = hashSeed(session.id + ":" + id) % 100;
+    if (roll >= 60 || !spell || !item.meaning.trim() || canonical(item.meaning).includes(canonical(item.term))) continue;
+    questions.set(id, { mode: "spell", term: item.term, meaning: item.meaning, prompt: item.meaning, sentence: "" });
+  }
   return questions.size ? {...session,contexts:Object.fromEntries(questions)} : session;
 }
 
 export function buildMixedSession(atlas:Atlas, progress:Progress, settings:Settings,
   sources:ReadonlyMap<string,VocabularyItem[]>, options?:Parameters<typeof buildSession>[3]) {
-  return mixContexts(buildSession(atlas,progress,settings,options),atlas,progress,sources);
+  return mixContexts(buildSession(atlas,progress,settings,options),atlas,progress,sources,settings.spell);
 }

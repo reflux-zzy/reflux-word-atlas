@@ -57,17 +57,22 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
   }
 
   return <form className="context-review" onSubmit={e=>{e.preventDefault();submit()}}>
+    {q.mode === "spell" ? <>
+      <p className="stage-label">个人词库 · 看释义拼写</p>
+      <div className="context-line">{q.meaning}</div>
+    </> : <>
     <p className="stage-label">原文语境复习 · {source}</p>
     <div className="context-line" lang="en">{pending ? <SentenceText text={q.sentence} showAudio={false}/> : q.prompt}</div>
     <Speak text={q.sentence} url={url} range={url ? q.clip ?? q.range : undefined} accent={settings.accent}
       label={url ? q.clip?.paragraphText ? "听原段" : "听原声" : "朗读原句"}/>
+    </>}
       <SpellingSlots target={q.term} shown={pending?.value ?? value} pending={pending} input={input} onChange={setValue}
-        label="填写原句中缺少的词" maxLength={160} />
+        label={q.mode ? "拼写单词或短语" : "填写原句中缺少的词"} maxLength={160} />
     {pending ? <>
       <div role="status" className={pending.correct ? "spell-success" : ""}>{pending.correct ? "拼写正确" : pending.value ? "你的答案 · "+pending.value : "已查看答案"}</div>
       <div className="chips"><strong lang="en">{q.term}</strong>
         <Speak text={q.term} url={ref?atlas.audio(ref,settings.accent):null} size="sm" accent={settings.accent}/>
-        {q.meaning}
+        {!q.mode && q.meaning}
       </div>
       <WordSources id={step.id}/>
     </> : <>

@@ -79,7 +79,7 @@ export function Today() {
         s.contexts = Object.fromEntries(contexts);
         s.steps = s.steps.filter(step => step.kind !== "intro");
       } else {
-        s = mixContexts(s,atlas,progress,sources);
+        s = mixContexts(s,atlas,progress,sources,settings.spell);
       }
       if (!s.steps.length) return;
       store.progress((p) => ({ ...p, session: s }));
