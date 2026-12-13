@@ -61,16 +61,16 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
     <div className="context-line" lang="en">{pending ? <SentenceText text={q.sentence} showAudio={false}/> : q.prompt}</div>
     <Speak text={q.sentence} url={url} range={url ? q.clip ?? q.range : undefined} accent={settings.accent}
       label={url ? q.clip?.paragraphText ? "听原段" : "听原声" : "朗读原句"}/>
+      <SpellingSlots target={q.term} shown={pending?.value ?? value} pending={pending} input={input} onChange={setValue}
+        label="填写原句中缺少的词" maxLength={160} />
     {pending ? <>
-      <div role="status">{pending.correct ? "拼写正确" : pending.value ? "你的答案 · "+pending.value : "已查看答案"}</div>
+      <div role="status" className={pending.correct ? "spell-success" : ""}>{pending.correct ? "拼写正确" : pending.value ? "你的答案 · "+pending.value : "已查看答案"}</div>
       <div className="chips"><strong lang="en">{q.term}</strong>
         <Speak text={q.term} url={ref?atlas.audio(ref,settings.accent):null} size="sm" accent={settings.accent}/>
         {q.meaning}
       </div>
       <WordSources id={step.id}/>
     </> : <>
-      <SpellingSlots target={q.term} shown={value} input={input} onChange={setValue}
-        label="填写原句中缺少的词" maxLength={160} />
       {hint && <p className="muted">首字母 {q.term[0]} · {q.meaning}</p>}
     </>}
     <footer className="chips">{previous}

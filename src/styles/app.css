@@ -2630,9 +2630,15 @@ code {
   border-color: var(--terra);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--terra) 16%, transparent);
 }
+.spell-result { cursor: default; align-items: flex-start; }
+.spell-column { display: grid; justify-items: center; gap: 5px; }
+.spell-result .spell-column strong { color: var(--sage-ink); font: 600 14px/1.5 var(--sans, sans-serif); }
+.spell-success { color: var(--sage-ink); font-weight: 700; }
+.spell-success::before { content: "✓ "; }
 .slot.is-ok {
+  color: var(--sage-ink);
   border-color: var(--sage);
-  background: var(--sage-soft);
+  background: color-mix(in srgb, var(--sage) 26%, var(--card));
 }
 .slot.is-bad {
   border-color: var(--terra);
