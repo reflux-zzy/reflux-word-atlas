@@ -112,7 +112,7 @@ function Shell({ privateAvailable }: { privateAvailable: boolean }) {
     if (!focus && store.get().progress.session?.readingUnit) store.progress(leaveReading);
   }, [focus]);
   const library = ["atlas","ngsl","personal"].includes(route.page);
-  const materials = ["ethan-lesson","scenes","reading-preview"].includes(route.page);
+  const materials = ["course-preview","ethan-lesson","scenes","reading-preview"].includes(route.page);
   const navPage = library ? "atlas" : materials ? "scenes" : route.page;
 
   useEffect(() => {
@@ -147,7 +147,7 @@ function Shell({ privateAvailable }: { privateAvailable: boolean }) {
           </a>
           <nav className="topnav" aria-label="主导航">
             {NAV.map(({ page, label }) => (
-              <a key={page} href={page === "today" ? "#/" : page === "scenes" ? "#/ethan-lesson" : `#/${page}`} className={navPage === page ? "is-on" : ""} aria-current={navPage === page ? "page" : undefined}>
+              <a key={page} href={page === "today" ? "#/" : page === "scenes" ? "#/course-preview" : `#/${page}`} className={navPage === page ? "is-on" : ""} aria-current={navPage === page ? "page" : undefined}>
                 {label}
               </a>
             ))}
@@ -172,13 +172,13 @@ function Shell({ privateAvailable }: { privateAvailable: boolean }) {
       <main className="main" id="main">
         {(library || materials) && <nav className="section-switch" aria-label={library?"词库分类":"材料分类"}>
           {(library ? [["atlas","图鉴"],["ngsl","NGSL 高频词"],["personal","个人词库"]] :
-            [["ethan-lesson","课程"],["scenes","词光场景"],["reading-preview","阅读预习"]]).map(([key,title]) =>
-             <a key={key} href={"#/"+key} aria-current={route.page===key?"page":undefined}>{title}</a>)}
+            [["course-preview","预习"],["ethan-lesson","课程"],["scenes","词光场景"],["reading-preview","阅读预习"]]).map(([key,title]) =>
+             <a key={key} href={"#/"+key+((key==="course-preview" || key==="ethan-lesson") && (route.page==="course-preview" || route.page==="ethan-lesson") && route.library ? "?library="+encodeURIComponent(route.library) : "")} aria-current={route.page===key?"page":undefined}>{title}</a>)}
         </nav>}
         {route.page==="personal" && <div className="page"><PersonalLibrary /></div>}
         {route.page === "today" && <Today />}
         {route.page === "ngsl" && <NgslPage key="ngsl" />}
-        {route.page === "ethan-lesson" && <EthanLesson />}
+        {(route.page === "ethan-lesson" || route.page === "course-preview") && <EthanLesson key={route.page} />}
         {route.page === "scenes" && <NgslPage key="scenes" byScene />}
         {route.page === "atlas" && <AtlasPage route={route} />}
         {route.page === "reading-preview" && <ReadingPreviewPage unit={route.unit} />}
@@ -204,7 +204,7 @@ function Shell({ privateAvailable }: { privateAvailable: boolean }) {
       {!focus && (
         <nav className="tabbar" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }} aria-label="主导航">
           {NAV.map(({ page, label, icon: Icon }) => (
-            <a key={page} href={page === "today" ? "#/" : page === "scenes" ? "#/ethan-lesson" : `#/${page}`} className={navPage === page ? "is-on" : ""} aria-current={navPage === page ? "page" : undefined}>
+            <a key={page} href={page === "today" ? "#/" : page === "scenes" ? "#/course-preview" : `#/${page}`} className={navPage === page ? "is-on" : ""} aria-current={navPage === page ? "page" : undefined}>
               <Icon size={22} strokeWidth={navPage === page ? 2.1 : 1.7} />
               <span>{label}</span>
             </a>

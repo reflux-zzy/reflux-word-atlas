@@ -26,7 +26,7 @@ export function applyLearningEvent(progress: Progress, event: LearningEvent) {
     case "sentence-completed":
       if (event.type === "independent-words" || event.clean) {
         // A sentence pass must not prematurely graduate a word already in FSRS.
-        const picked = event.wordIds.filter((id) => !Object.hasOwn(progress.cards, id) && !progress.ngslKnown.includes(id) && !progress.contextKnown.includes(id));
+        const picked = event.wordIds.filter((id) => !Object.hasOwn(progress.cards, id) && !progress.dailyWordQueue.includes(id) && !progress.personal?.[id] && !progress.ngslKnown.includes(id) && !progress.contextKnown.includes(id));
         if (picked.length) {
           next = setContextKnown(progress, picked, true);
           if (progress.session && !progress.session.finished && !progress.session.readingUnit) {

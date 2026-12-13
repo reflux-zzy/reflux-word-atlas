@@ -132,7 +132,7 @@ export function PersonalLibrary() {
                   onChange={(e) => check(e.target.checked ? [...checked, id] : checked.filter((key) => key !== id))}
                 />{" "}
                 {!grid && <button className="library-term" onClick={()=>openCard(id,item.word)}>{item.word}</button>} <small className="muted">{item.wordId ? "图鉴 · " : ""}
-                {({ peek: "提示", wrong: "拼错", lookup: "查词", revised: "删改", manual: "手动" } as Record<string, string>)[
+                {({ preview: "预习", peek: "提示", wrong: "拼错", lookup: "查词", revised: "删改", manual: "手动" } as Record<string, string>)[
                   item.reason
                 ] ?? "历史"}</small>
               </div>

@@ -8,6 +8,7 @@ export type Route =
   | { page: "reading-preview"; unit?: string }
   | { page: "ngsl"; sensePos?: string }
   | { page: "scenes" }
+  | { page: "course-preview"; library?: string }
   | { page: "ethan-lesson"; library?: string }
   | { page: "learn" }
   | { page: "practice" }
@@ -29,7 +30,7 @@ function parse(hash: string): Location {
   let route: Route = { page: "today" };
   if (seg[0] === "atlas")
     route = { page: "atlas", topic: params.get("topic") || undefined, level: params.get("level") || undefined, q: params.get("q") || undefined, view: params.get("view") || undefined };
-  else if (seg[0] === "ethan-lesson") route = { page: "ethan-lesson", library: params.get("library") || undefined };
+  else if (seg[0] === "ethan-lesson" || seg[0] === "course-preview") route = { page: seg[0], library: params.get("library") || undefined };
   else if (seg[0] === "scenes") route = { page: "scenes" };
   else if (seg[0] === "reading-preview") route = { page: "reading-preview", unit: params.get("unit") || undefined };
   else if (seg[0] === "ngsl") route = { page: "ngsl", sensePos: word ? params.get("pos") || undefined : undefined };
@@ -44,7 +45,7 @@ function parse(hash: string): Location {
 
 export function href(route: Route, word?: string | null, wordTrail: readonly string[] = []) {
   const params = new URLSearchParams();
-  if (route.page === "ethan-lesson" && route.library) params.set("library", route.library);
+  if ((route.page === "ethan-lesson" || route.page === "course-preview") && route.library) params.set("library", route.library);
   if (route.page === "reading-preview" && route.unit) params.set("unit", route.unit);
   if (route.page === "atlas") {
     if (route.topic) params.set("topic", route.topic);

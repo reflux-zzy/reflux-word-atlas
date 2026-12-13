@@ -1,0 +1,132 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useAtlas } from "../../atlas/context";
+import { go, openWord } from "../../lib/router";
+import { flush, store, useStore } from "../../store/store";
+import { Speak } from "../../ui/Speak";
+import { toast } from "../../ui/Toast";
+import { definition } from "../collectWords";
+import { LocalDictionary } from "../ngsl/LocalDictionary";
+import { prepareCourse, type CourseReference, type PreparedCourse } from "./sourceAdapter";
+import { loadCoursePosition, loadCourseResults, saveCoursePosition } from "./progressIdentity";
+import { candidatesFor, confirmPreview, previewStatus, previewWindow } from "./preview";
+
+export function CoursePreview({reference,wordmap}:{reference:CourseReference;wordmap:Readonly<Record<string,string>>}) {
+  const [data,setData]=useState<PreparedCourse>();
+  const [error,setError]=useState("");
+  const [retry,setRetry]=useState(0);
+  const {lessonUrl,studyId}=reference;
+  useEffect(()=>{
+    const controller=new AbortController();
+    setError("");
+    fetch(lessonUrl,{signal:controller.signal}).then(async response=>{
+      if(!response.ok) throw new Error("课程读取失败");
+      const lesson=await response.json();
+      if(!controller.signal.aborted) setData(prepareCourse(reference,lesson));
+    }).catch(e=>{if(!controller.signal.aborted) setError(e.message)});
+    return ()=>controller.abort();
+  },[lessonUrl,studyId,retry]);
+  if(error) return <p role="alert">{error} <button className="chip-btn" onClick={()=>setRetry(n=>n+1)}>重试</button></p>;
+  if(!data) return <p role="status">正在读取课程进度…</p>;
+  return <PreviewList reference={reference} data={data} wordmap={wordmap}/>;
+}
+
+function PreviewList({reference,data,wordmap}:{reference:CourseReference;data:PreparedCourse;wordmap:Readonly<Record<string,string>>}) {
+  const atlas=useAtlas();
+  const progress=useStore(s=>s.progress);
+  const accent=useStore(s=>s.settings.accent);
+  const course=String(reference.studyId);
+  const {sentences}=data;
+  const [rows]=useState(()=>previewWindow(progress,course,sentences,loadCoursePosition(course,sentences),loadCourseResults(course,sentences)));
+  const draftKey="word-atlas:preview-draft:"+progress.datasetId+":"+course;
+  const batch=JSON.stringify(rows.map(row=>row.identity));
+  const [selected,setSelected]=useState<Set<string>>(()=>{
+    try {
+      const draft=JSON.parse(localStorage.getItem(draftKey) ?? "null");
+      if(draft?.batch===batch && Array.isArray(draft.ids)) return new Set<string>(draft.ids);
+    } catch { /* Storage unavailable or malformed draft. */ }
+    return new Set<string>();
+  });
+  const [showAll,setShowAll]=useState(false);
+  const [lookup,setLookup]=useState("");
+  const [saving,setSaving]=useState(false);
+  const [error,setError]=useState("");
+  const mounted=useRef(true);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false}},[]);
+  const words=useMemo(()=>new Map(atlas.words.map(w=>[w.word.toLowerCase(),w])),[atlas]);
+  const candidates=useMemo(()=>candidatesFor(course,rows,words,wordmap),[course,rows,words,wordmap]);
+  const chosen=candidates.filter(c=>selected.has(c.id) && !previewStatus(progress,c.id));
+  const fresh=candidates.filter(c=>!previewStatus(progress,c.id));
+  const first=rows[0];
+  const enter=()=>go({page:"ethan-lesson",library:reference.collectionId==="ethan"?undefined:reference.collectionId});
+  if(!first) return <section className="panel course-prep">
+    <h2>当前位置之后没有待听写的句子</h2>
+    <p>可以切换到下一章预习，或回课程复习已学内容。</p>
+    <button className="btn btn-primary" onClick={enter}>返回课程</button>
+  </section>;
+  async function finish() {
+    if(saving) return;
+    setSaving(true);
+    setError("");
+    try {
+      const meanings=new Map<string,string>();
+      for(const {id,item,ref} of chosen) {
+        if(!mounted.current) return;
+        if(!ref) meanings.set(id,await definition(item.word));
+      }
+      if(!mounted.current) return;
+      if(store.get().progress.datasetId!==progress.datasetId) throw new Error("词库已经切换，请重新打开预习。");
+      store.progress(p=>confirmPreview(p,rows,chosen,meanings));
+      saveCoursePosition(course,sentences,first.at);
+      flush();
+      if(store.get().saveError) throw new Error("未能保存预习进度，请检查存储空间后重试。");
+      try { localStorage.removeItem(draftKey); } catch { /* Already saved to progress. */ }
+      const pending=[...meanings.values()].filter(v=>!v).length;
+      if(pending) toast(pending+" 个词暂缺释义，已保留在课程生词本和个人词库待确认列表。");
+      enter();
+    } catch(e) {
+      setError(e instanceof Error?e.message:"保存失败，请重试");
+      setSaving(false);
+    }
+  }
+  return <section className="panel course-prep">
+    <div className="prep-head">
+      <div>
+        <p className="eyebrow">{reference.series} · {reference.title} · 共 {sentences.length} 句</p>
+        <h2>第 {first.at+1}–{rows[rows.length-1].at+1} 句{first.seen?" · 已预习":""}</h2>
+        <p className="muted">{first.seen?"已保存这段的选词，可直接继续听写。":"勾选不熟悉的词，点词查看词卡。未选的词不改变学习状态。"}</p>
+      </div>
+      <button className="btn btn-primary" disabled={saving} onClick={finish}>
+        {saving?"正在保存…":chosen.length?"收录 "+chosen.length+" 词并听写":first.seen?"继续听写":"完成预习，去听写"}
+      </button>
+    </div>
+    {error && <p role="alert">{error}</p>}
+    <div className="prep-filter">
+      <span>{fresh.length} 个可选词 · 已选 {chosen.length}</span>
+      <label><input type="checkbox" checked={showAll} onChange={e=>setShowAll(e.target.checked)}/> 显示已学和已收录词</label>
+    </div>
+    <div className="prep-grid">
+      {(showAll?candidates:fresh).map(({item,id,ref,count})=>{
+        const status=previewStatus(progress,id);
+        return <div key={id} className={"prep-word"+(selected.has(id)?" picked":"")}>
+          <input type="checkbox" aria-label={"选为生词 "+item.word} disabled={saving || !!status}
+            checked={selected.has(id)} onChange={e=>{
+              const next=new Set(selected);
+              if(e.target.checked) next.add(id); else next.delete(id);
+              setSelected(next);
+              try { localStorage.setItem(draftKey,JSON.stringify({batch,ids:[...next]})); }
+              catch { setError("暂时无法保存勾选草稿，请在离开前确认。"); }
+            }}/>
+          <button type="button" className="prep-detail" onClick={()=>ref?openWord(id):setLookup(item.word)}>
+            <strong lang="en">{item.word}</strong> {count>1 && <small>×{count}</small>}
+            <span>{status ? status+" · " : ""}{ref?.zh ?? "本地词典"}</span>
+          </button>
+          <Speak url={ref?atlas.audio(ref,accent):null} text={item.word} accent={accent} size="sm"/>
+        </div>;
+      })}
+    </div>
+    {!fresh.length && !showAll && <p className="muted">这段没有需要新收录的词，可以直接听写。</p>}
+    {candidates.length > 12 && <div className="prep-footer"><button className="btn btn-primary" disabled={saving} onClick={finish}>{saving?"正在保存…":"确认并进入课程"}</button></div>}
+    <p className="muted">确认后同步到本集生词本和今日计划，拼对一次仍保留复习资格。查不到释义的词留在个人词库待确认。</p>
+    {lookup && <LocalDictionary auto word={lookup} key={lookup} onClose={()=>setLookup("")}/>}
+  </section>;
+}

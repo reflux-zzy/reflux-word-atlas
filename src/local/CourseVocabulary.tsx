@@ -11,7 +11,7 @@ import { go, openWord } from "../lib/router";
 import { LocalDictionary } from "./ngsl/LocalDictionary";
 import { VocabularyWord } from "../ui/VocabularyWord";
 import { rememberVocabulary, vocabularyItems, type VocabularyItem } from "./vocabulary";
-const labels: Record<string,string> = { peek: "偷瞄", lookup: "查词", wrong: "拼错", revised: "多次删改", manual: "主动加入", history: "历史学习记录" };
+const labels: Record<string,string> = { peek: "偷瞄", lookup: "查词", wrong: "拼错", revised: "多次删改", manual: "主动加入", preview: "预习生词", history: "历史学习记录" };
 export function CourseVocabulary({ course, play, segments, courses, onOpenCourse, textUnits = [], wordmap = {} }: { course: string; courses?: { id: string; title: string; lessonUrl?: string }[]; textUnits?: VocabularyText[]; wordmap?: Readonly<Record<string,string>>; onOpenCourse?: (id: string) => void; segments: { label: string; indexes: number[] }[]; play: (item: { start: number; end: number; en: string }) => Promise<void> }) {
   const atlas = useAtlas();
   const contextSources = useSources();

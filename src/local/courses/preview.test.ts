@@ -1,0 +1,49 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import type {WordRef} from "../../atlas/types";
+import {emptyProgress,sanitizeProgress} from "../../store/store";
+import {applyLearningEvent} from "../../store/learningEvents";
+import {vocabularyItems} from "../vocabulary";
+import {previewWindow,candidatesFor,confirmPreview} from "./preview";
+
+const p=emptyProgress("test");
+const lines=Array.from({length:18},(_,i)=>({id:"unit-"+i,progressIndex:100+i,start:i,end:i+1,
+  group:"A",vocabulary:[],zh:"",en:"Cups cup dedication."}));
+const words=new Map([["cup",{word:"cup",id:"cup-id"} as WordRef]]);
+const rows=previewWindow(p,"2",lines,3,{3:"independent"});
+const choices=candidatesFor("2",rows,words,{cups:"cup"});
+const meanings=new Map([["personal:dedication","奉献"]]);
+
+test("preview follows cursor, skips completed cues and deduplicates spelling variants",()=>{
+  assert.equal(rows.length,10);
+  assert.equal(rows[0].at,4);
+  assert.equal(rows[0].index,104);
+  assert.equal(choices.length,2);
+  assert.equal(choices[0].count,20);
+  assert.equal(choices[0].item.start,4);
+  assert.equal(choices[0].item.index,104);
+});
+
+test("confirmed previews survive reload, share the vocabulary book and cannot be graduated by spelling",()=>{
+  const next=confirmPreview(p,rows,choices,meanings);
+  const saved=sanitizeProgress(next,"test");
+  assert.deepEqual(saved.dailyWordQueue,["cup-id"]);
+  assert.equal(saved.personal?.["personal:dedication"].meaning,"奉献");
+  assert.equal(vocabularyItems(saved.studyRecords).length,2);
+  assert.equal(previewWindow(saved,"2",lines,5,{})[0].seen,true);
+  assert.equal(previewWindow(saved,"2",lines,5,{}).length,9);
+  assert.equal(previewWindow(saved,"2",lines,14,{})[0].seen,false);
+  assert.equal(previewWindow(saved,"3",lines,5,{})[0].seen,false);
+  assert.equal(confirmPreview(saved,rows,choices,meanings),saved);
+  const result=applyLearningEvent(saved,{type:"independent-words",wordIds:["cup-id","other"]}).progress;
+  assert.deepEqual(result.contextKnown,["other"]);
+  assert.deepEqual(result.days,{});
+});
+
+test("unselected words stay untouched and missing definitions remain in the course book",()=>{
+  const saved=confirmPreview(p,rows,[choices[1]],new Map());
+  assert.equal(vocabularyItems(saved.studyRecords).length,1);
+  assert.ok(!saved.personal?.["personal:dedication"]);
+  assert.deepEqual(saved.dailyWordQueue,[]);
+  assert.deepEqual(saved.contextKnown,[]);
+});

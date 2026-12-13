@@ -4325,3 +4325,19 @@ a:hover .mark-needle,
 .context-review .vocabulary-search {width:min(100%,24rem); text-align:center; font-size:1.15rem}
 .context-review .chips {justify-content:center; gap:.9rem}
 .context-review strong {font: bold 1.6rem var(--serif)}
+
+.course-prep {padding:clamp(1rem,3vw,2rem); margin-top:1.25rem}
+.prep-head,.prep-filter {display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.prep-head h2 {margin:.5rem 0}
+.prep-filter {font-size:.88rem; margin:1.4rem 0 .75rem;color:var(--ink-2)}
+.prep-grid {display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:.65rem;margin-bottom:1.2rem}
+.prep-word {display:flex;gap:.65rem;align-items:center;padding:.8rem;border-radius:1rem;border:1px solid var(--line)}
+.prep-word input {width:18px;height:18px;flex:none;accent-color:var(--sage)}
+.prep-word.picked {background:var(--sage-soft);border-color:var(--sage)}
+.prep-detail {flex:1;text-align:left;padding:0;min-width:0;color:inherit;overflow-wrap:anywhere}
+.prep-detail strong {font:700 1.2rem var(--serif)}
+.prep-detail:hover strong {text-decoration:underline}
+.prep-detail span {display:block;font-size:.84rem;margin-top:.25rem;color:var(--ink-2)}
+.prep-detail small {color:var(--ink-3)}
+
+.prep-footer {display:flex;justify-content:center;margin-bottom:1rem}

@@ -1,3 +1,4 @@
+import { CoursePreview } from "../courses/CoursePreview";
 import { trackPlayback } from "../../lib/activity";
 import { Reader, ReaderRow, ReaderSize, ReaderTools } from "../../ui/Reader";
 import { sentenceState, setSentenceState } from "../courses/sentenceReviewState";
@@ -31,7 +32,8 @@ import { importedReviewCards } from "./ethanLibrary";
 
 export function EthanLesson() {
   const { route } = useLocation();
-  const library = route.page === "ethan-lesson" ? route.library : undefined;
+  const preview = route.page === "course-preview";
+  const library = route.page === "ethan-lesson" || route.page === "course-preview" ? route.library : undefined;
   const catalog = useCourseCatalog(library);
   const { tracks, selectionKey, series, wordmap, coverage } = catalog;
   const [preferred, setPreferred] = useState(() => Number(readStudyValue(selectionKey)) || 1);
@@ -40,8 +42,8 @@ export function EthanLesson() {
   const episode = tracks.find((track) => track.studyId === preferred) ?? tracks[0];
   return (
     <div className="page ngsl-page">
-      <header className="page-head"><h1 className="display">按场景学习</h1></header>
-      <SceneTabs ethan />
+      <header className="page-head"><h1 className="display">{preview ? "课前预习" : "按场景学习"}</h1></header>
+      {!preview && <SceneTabs ethan />}
       <label className="ethan-jump scene-picker ethan-episode-picker">
         {series} 分集
         <select value={episode?.studyId ?? ""} onChange={(event) => {
@@ -58,14 +60,14 @@ export function EthanLesson() {
       <div className="chips scene-picker">
         <button className="chip-btn" type="button" disabled={!episode || tracks.indexOf(episode) <= 0} onClick={() => { const target = tracks[tracks.indexOf(episode!) - 1]; setPreferred(target.studyId); setCourseVocabulary(false); saveStudyValue(selectionKey, target.studyId); }}>上一章</button>
         <button className="chip-btn" type="button" disabled={!episode || tracks.indexOf(episode) >= tracks.length - 1} onClick={() => { const target = tracks[tracks.indexOf(episode!) + 1]; setPreferred(target.studyId); setCourseVocabulary(false); saveStudyValue(selectionKey, target.studyId); }}>下一章</button>
-        <button className={"chip-btn" + (courseVocabulary ? " is-on" : "")} type="button" aria-pressed={courseVocabulary} onClick={() => setCourseVocabulary(!courseVocabulary)}>{courseVocabulary ? "返回章节学习" : "课程生词本"}</button>
+        {!preview && <button className={"chip-btn" + (courseVocabulary ? " is-on" : "")} type="button" aria-pressed={courseVocabulary} onClick={() => setCourseVocabulary(!courseVocabulary)}>{courseVocabulary ? "返回章节学习" : "课程生词本"}</button>}
       </div>
-      {coverage && <p className="ngsl-count">
+      {!preview && coverage && <p className="ngsl-count">
         已导入 {tracks.length} 集 · 原站统计 {coverage.uniqueWords.toLocaleString()} 个不同拼写 ·
         与 NGSL 同拼写 {coverage.exact.toLocaleString()} 词，词形还原后覆盖 {coverage.ngslCovered.toLocaleString()} / {coverage.ngslTotal.toLocaleString()} 个词元
         {" · "}<a className="scene-word" href={catalog.coverageUrl} download>下载对照表</a>
       </p>}
-      {courseVocabulary ? <><p className="ngsl-count">汇总本课程已记录的各章生词，同一个词合并展示，学习状态共享；未打开章节的旧记录需进入对应章节后补入。</p><CourseVocabulary course="all" wordmap={wordmap} segments={[]} courses={tracks.map((t) => ({ id: String(t.studyId), title: t.title, lessonUrl: t.lessonUrl }))} play={async () => {}} onOpenCourse={(id) => { setPreferred(Number(id)); saveStudyValue(selectionKey, Number(id)); setCourseVocabulary(false); }} /></> : episode ? <EthanEpisode key={episode.studyId} reference={episode} wordmap={wordmap} />
+      {courseVocabulary ? <><p className="ngsl-count">汇总本课程已记录的各章生词，同一个词合并展示，学习状态共享；未打开章节的旧记录需进入对应章节后补入。</p><CourseVocabulary course="all" wordmap={wordmap} segments={[]} courses={tracks.map((t) => ({ id: String(t.studyId), title: t.title, lessonUrl: t.lessonUrl }))} play={async () => {}} onOpenCourse={(id) => { setPreferred(Number(id)); saveStudyValue(selectionKey, Number(id)); setCourseVocabulary(false); }} /></> : episode && preview ? <CoursePreview key={episode.studyId} reference={episode} wordmap={wordmap} /> : episode ? <EthanEpisode key={episode.studyId} reference={episode} wordmap={wordmap} />
         : <p role="status">正在读取导入课程；若尚未导入，请点击「导入音频」。</p>}
     </div>
   );

@@ -4,7 +4,7 @@ import { compareStamps, newStamp, validStamp, type Stamp } from "./progressSync"
 export interface StudyRecord extends Stamp { value: unknown }
 export type StudyRecords = Record<string, StudyRecord>;
 const resultKey = (key: string) => /^word-atlas:ethan-spelling:\d+$/.test(key);
-export const sharedStudyKey = (key: string) => /^word-atlas:(?:ethan-known-senses|ethan-episode|reading-size|reading-marks|library-track:[a-zA-Z0-9_-]+|ethan-sentence:\d+|course-position:\d+|ethan-spelling:\d+|subtitle-layout:\d+|sentence-review:dictation-\d+-\d+|vocabulary:[a-z0-9%\-]+:\d+:\d+)$/.test(key);
+export const sharedStudyKey = (key: string) => /^word-atlas:(?:course-preview:\d+:\d+|ethan-known-senses|ethan-episode|reading-size|reading-marks|library-track:[a-zA-Z0-9_-]+|ethan-sentence:\d+|course-position:\d+|ethan-spelling:\d+|subtitle-layout:\d+|sentence-review:dictation-\d+-\d+|vocabulary:[a-z0-9%\-]+:\d+:\d+)$/.test(key);
 const recordKey = (key: string, field: string | null) => JSON.stringify([key, field]);
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 function validValue(key: string, field: unknown, value: unknown) {
@@ -26,7 +26,7 @@ function validValue(key: string, field: unknown, value: unknown) {
   }
   if (key.endsWith("reading-marks")) return typeof value === "boolean";
   if (key.endsWith("ethan-known-senses")) return Array.isArray(value) && value.length <= 20000 && value.every((id) => typeof id === "string" && id.length <= 2000);
-  if (key.includes(":course-position:")) return typeof value === "string" && value.length > 0 && value.length <= 2000;
+  if (key.includes(":course-position:") || key.includes(":course-preview:")) return typeof value === "string" && value.length > 0 && value.length <= 2000;
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 export function validStudyRecord(key: string, value: unknown): value is StudyRecord {
