@@ -1,3 +1,4 @@
+import { SpellingSlots } from "./SpellingSlots";
 import { buildMixedSession } from "../store/contextReview";
 import { useSources } from "../ui/WordSources";
 import { ContextReview } from "./ContextReview";
@@ -445,31 +446,8 @@ function SpellInput({ typedText, entry, pending, hints, onHint, onSubmit }: { ty
         if (!pending && value.trim()) onSubmit(value);
       }}
     >
-      <div className="slots" aria-hidden="true" onClick={() => input.current?.focus()}>
-        {Array.from(target).map((ch, i) => {
-          const typed = shown[i];
-          const ok = typed !== undefined && typed.toLowerCase() === ch.toLowerCase();
-          return (
-            <span key={i} className={`slot ${ch === " " ? "slot-space" : ""} ${typed !== undefined ? (pending ? (ok ? "is-ok" : "is-bad") : "is-filled") : ""} ${!pending && i === shown.length ? "is-caret" : ""}`}>
-              {pending && !pending.correct ? ch : typed ?? ""}
-            </span>
-          );
-        })}
-      </div>
-      <input
-        ref={input}
-        className="spell-input"
-        value={shown}
-        onChange={(e) => !pending && setValue(typedText.current = e.target.value.slice(0, target.length + 6))}
-        autoFocus
-        autoCapitalize="off"
-        autoCorrect="off"
-        autoComplete="off"
-        spellCheck={false}
-        enterKeyHint="done"
-        aria-label={`拼写，${target.length} 个字符`}
-        readOnly={!!pending}
-      />
+      <SpellingSlots target={target} shown={shown} pending={pending} input={input}
+        maxLength={target.length + 6} onChange={v => setValue(typedText.current = v)} />
       {!pending && (
         <div className="spell-actions">
           <button type="button" className="btn btn-ghost" onClick={onHint} disabled={hints >= target.length - 1}>

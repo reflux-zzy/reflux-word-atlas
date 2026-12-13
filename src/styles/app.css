@@ -4322,7 +4322,8 @@ a:hover .mark-needle,
 
 .context-review {display:grid; justify-items:center; gap:1.3rem; width:min(100%, 44rem); margin:auto; padding:1.5rem 1rem; text-align:center}
 .context-review .context-line {font: 500 clamp(1.35rem,3vw,2rem)/1.65 var(--serif); overflow-wrap:anywhere}
-.context-review .vocabulary-search {width:min(100%,24rem); text-align:center; font-size:1.15rem}
+.spelling-field { position: relative; width: 100%; min-width: 0; }
+.spelling-field .spell-input { height: 100%; }
 .context-review .chips {justify-content:center; gap:.9rem}
 .context-review strong {font: bold 1.6rem var(--serif)}
 

@@ -1,3 +1,4 @@
+import { SpellingSlots } from "./SpellingSlots";
 import { useEffect, useRef, useState, type ReactNode, type MutableRefObject } from "react";
 import { useAtlas } from "../atlas/context";
 import { stopAudio } from "../lib/audio";
@@ -68,9 +69,8 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
       </div>
       <WordSources id={step.id}/>
     </> : <>
-      <input ref={input} aria-label="填写原句中缺少的词" className="vocabulary-search" value={value} autoFocus
-        autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={160}
-        placeholder="填写空缺的单词或短语" onChange={e=>setValue(e.target.value)}/>
+      <SpellingSlots target={q.term} shown={value} input={input} onChange={setValue}
+        label="填写原句中缺少的词" maxLength={160} />
       {hint && <p className="muted">首字母 {q.term[0]} · {q.meaning}</p>}
     </>}
     <footer className="chips">{previous}
