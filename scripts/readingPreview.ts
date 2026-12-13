@@ -22,8 +22,8 @@ function chapterIndex(root: string, names: string[]): ReadingPreviewSummary[] {
       continue;
     }
     try {
-      const { id, type, work, unit, words } = readPreview(file);
-      current.set(file, { stamp, value: { id, type, work, unit, wordCount: words.length } });
+      const { id, type, work, unit, words, audio } = readPreview(file);
+      current.set(file, { stamp, value: { id, type, work, unit, wordCount: words.length, audioRef: audio ? {collectionId:audio.collection,trackId:audio.track} : null } });
     } catch {
       // Retry after the file changes and keep serving the remaining chapters.
       current.set(file, { stamp });

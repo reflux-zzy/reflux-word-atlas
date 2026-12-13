@@ -4341,3 +4341,10 @@ a:hover .mark-needle,
 .prep-detail small {color:var(--ink-3)}
 
 .prep-footer {display:flex;justify-content:center;margin-bottom:1rem}
+
+.prep-modes,.deep-tools {display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.prep-modes {margin-bottom:1.3rem}
+.deep-tools {padding:1rem;margin-block:1rem;background:var(--paper-2);border-radius:1rem}
+.deep-tools small {color:var(--ink-2)}
+.deep-tools textarea {width:100%;min-height:8rem}
+.deep-tools button:last-child {margin-left:auto}

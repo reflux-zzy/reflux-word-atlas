@@ -9,7 +9,7 @@ import { spellSlots, spellingWord } from "../ngsl/ethanSpelling";
 import type { StudySentence } from "../ngsl/sentenceStudy";
 import { sentenceIndex } from "./identity";
 
-export type Candidate = { id:string; item:VocabularyItem; ref?:WordRef; count:number };
+export type Candidate = { detail?:import("../readingPreview").PreviewWord; id:string; item:VocabularyItem; ref?:WordRef; count:number };
 const marker = (course:string,index:number) => "word-atlas:course-preview:"+course+":"+index;
 
 export function previewWindow(p:Progress, course:string, sentences:StudySentence[], position:number,

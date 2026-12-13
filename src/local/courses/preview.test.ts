@@ -1,3 +1,5 @@
+import {sameLesson,deepCandidates,skillRequest} from "./deepPreview";
+import type {ReadingPreview} from "../readingPreview";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import type {WordRef} from "../../atlas/types";
@@ -46,4 +48,22 @@ test("unselected words stay untouched and missing definitions remain in the cour
   assert.ok(!saved.personal?.["personal:dedication"]);
   assert.deepEqual(saved.dailyWordQueue,[]);
   assert.deepEqual(saved.contextKnown,[]);
+});
+
+test("deep preview reuses only matching audio, transcript and timing",()=>{
+  const track={collectionId:"ethan",trackId:"2"};
+  const lesson={title:"test",author:"",source:"",lines};
+  const chapter:ReadingPreview={id:"lesson-two",type:"audio",work:"Ethan",unit:"2",source:{label:"",coverage:""},
+    paragraphs:lines.map(l=>l.en), audio:{collection:"ethan",track:"2",ranges:lines.map(({start,end})=>({start,end}))},
+    words:[{term:"dedication",meaning:"奉献",occurrence:{paragraph:4,sentence:lines[4].en}}]};
+  assert.ok(sameLesson(track,lesson,chapter));
+  assert.ok(!sameLesson({...track,trackId:"1"},lesson,chapter));
+  assert.ok(!sameLesson(track,lesson,{...chapter,paragraphs:lines.map(()=>"changed")}));
+  assert.ok(!sameLesson(track,lesson,{...chapter,audio:{...chapter.audio!,ranges:lines.map(()=>null)}}));
+  const items=deepCandidates("2",chapter,lines,words,{});
+  assert.equal(items[0].item.index,104);
+  const next=confirmPreview(p,[],items,meanings);
+  assert.equal(vocabularyItems(next.studyRecords).length,1);
+  assert.equal(previewWindow(next,"2",lines,4,{})[0].seen,false);
+  assert.match(skillRequest(track,chapter.id),/lesson-two/);
 });

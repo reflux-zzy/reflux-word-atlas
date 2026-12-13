@@ -68,7 +68,7 @@ export interface ReadingPreview {
   audio?: PreviewAudioTrack;
 }
 
-export type ReadingPreviewSummary = Pick<ReadingPreview, "id" | "type" | "work" | "unit"> & { wordCount: number };
+export type ReadingPreviewSummary = Pick<ReadingPreview, "id" | "type" | "work" | "unit"> & { wordCount: number; audioRef?: { collectionId:string; trackId:string } | null };
 
 export const isReadingPreviewId = (value: string) =>
   value.length <= 100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
