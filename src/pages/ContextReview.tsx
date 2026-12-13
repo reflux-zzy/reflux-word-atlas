@@ -1,0 +1,84 @@
+import { useEffect, useRef, useState, type ReactNode, type MutableRefObject } from "react";
+import { useAtlas } from "../atlas/context";
+import { stopAudio } from "../lib/audio";
+import { audioLibraryTrackPath } from "../local/audioLibrary";
+import { previewAudioUrl } from "../local/readingPreview";
+import { useAudioCollections } from "../local/useAudioCollections";
+import { canonical, submitPersonal, type ContextQuestion } from "../store/contextReview";
+import { answer, advance, gradeFor } from "../store/session";
+import { store, useStore, type ActiveSession } from "../store/store";
+import { Speak } from "../ui/Speak";
+import { SentenceText } from "../ui/SentenceText";
+import { WordSources } from "../ui/WordSources";
+
+export function ContextReview({q,session,previous,saveDraft,elapsed}:{
+  q:ContextQuestion; session:ActiveSession; previous:ReactNode;
+  saveDraft:MutableRefObject<(()=>void)|null>; elapsed:()=>number;
+}) {
+  const atlas = useAtlas();
+  const settings = useStore(s=>s.settings);
+  const {index,pending} = session;
+  const step = session.steps[index];
+  const draft = session.draft?.index===index ? session.draft : undefined;
+  const [value,setValue] = useState(draft?.value ?? "");
+  const [hint,setHint] = useState(!!draft?.hints);
+  const input = useRef<HTMLInputElement>(null);
+  const collections = useAudioCollections();
+  const collection = collections.find(c=>c.tracks.some(t=>String(t.studyId)===q.course));
+  const track = collection?.tracks.find(t=>String(t.studyId)===q.course);
+  const url = q.clip ? previewAudioUrl(q.clip) : collection && track && q.range
+    ? import.meta.env.BASE_URL + audioLibraryTrackPath("media",collection.id,track.id) : null;
+  const ref = atlas.byId.get(step.id);
+  const source = q.unit ?? (q.course ? [collection?.title,track?.title ?? "课程 "+q.course,"第 "+((q.index??0)+1)+" 句"].filter(Boolean).join(" · ") : "个人词库");
+  useEffect(()=>{
+    saveDraft.current=()=>{
+      if (pending) return;
+      const saved = {index,seconds:elapsed(),hints:Number(hint),value,revisited:draft?.revisited};
+      store.progress(p=>p.session===session ? {...p,session:{...session,draft:saved}} : p);
+    };
+    return ()=>{saveDraft.current=null};
+  },[session,saveDraft,pending,index,elapsed,hint,value,draft?.revisited]);
+
+  function submit(skip=false) {
+    if (store.get().progress.session!==session || step.kind==="intro") return;
+    stopAudio();
+    if (pending) return advance(elapsed());
+    const typed=skip ? "" : value.trim();
+    if (!skip && !typed) return;
+    const ms=elapsed()*1000;
+    const helped=hint || !!draft?.revisited;
+    if (step.kind==="reading-card") {
+      store.progress(p=>submitPersonal(p,session,typed,ms,helped,settings.retention));
+    } else {
+      const correct=canonical(typed)===canonical(q.term);
+      answer(atlas,step,correct,gradeFor("spell",correct,ms,helped),typed);
+    }
+  }
+
+  return <form className="context-review" onSubmit={e=>{e.preventDefault();submit()}}>
+    <p className="stage-label">原文语境复习 · {source}</p>
+    <div className="context-line" lang="en">{pending ? <SentenceText text={q.sentence} showAudio={false}/> : q.prompt}</div>
+    <Speak text={q.sentence} url={url} range={url ? q.clip ?? q.range : undefined} accent={settings.accent}
+      label={url ? q.clip?.paragraphText ? "听原段" : "听原声" : "朗读原句"}/>
+    {pending ? <>
+      <div role="status">{pending.correct ? "拼写正确" : pending.value ? "你的答案 · "+pending.value : "已查看答案"}</div>
+      <div className="chips"><strong lang="en">{q.term}</strong>
+        <Speak text={q.term} url={ref?atlas.audio(ref,settings.accent):null} size="sm" accent={settings.accent}/>
+        {q.meaning}
+      </div>
+      <WordSources id={step.id}/>
+    </> : <>
+      <input ref={input} aria-label="填写原句中缺少的词" className="vocabulary-search" value={value} autoFocus
+        autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={160}
+        placeholder="填写空缺的单词或短语" onChange={e=>setValue(e.target.value)}/>
+      {hint && <p className="muted">首字母 {q.term[0]} · {q.meaning}</p>}
+    </>}
+    <footer className="chips">{previous}
+      {!pending && <>
+        <button type="button" className="btn btn-ghost" disabled={hint} onClick={()=>{setHint(true);input.current?.focus()}}>提示</button>
+        <button type="button" className="scene-word" onClick={()=>submit(true)}>不会</button>
+      </>}
+      <button key={String(!!pending)} type="submit" autoFocus={!!pending} className="btn btn-primary" disabled={!pending&&!value.trim()}>{pending?"继续":"提交"}</button>
+    </footer>
+  </form>;
+}

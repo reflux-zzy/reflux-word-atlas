@@ -24,11 +24,13 @@ export function SentenceText({
   clip,
   number,
   learningIds,
+  showAudio = true,
 }: {
   text: string;
   highlight?: string;
   clip?: PreviewAudioClip;
   number?: number;
+  showAudio?: boolean;
   learningIds?:ReadonlySet<string>;
 }) {
   const atlas = useContext(AtlasContext);
@@ -71,7 +73,7 @@ export function SentenceText({
               ) : (
                 words(part.trimEnd())
               )}
-              {(recording || localReader()) && (
+              {showAudio && (recording || localReader()) && (
                 <Speak
                   className={number ? "reading-paragraph-speak" : "inline-voice"}
                   size="sm"

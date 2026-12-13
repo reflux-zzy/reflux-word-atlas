@@ -1,3 +1,4 @@
+import { ContextReview } from "./ContextReview";
 import { WordSources } from "../ui/WordSources";
 import { gradePersonal } from "../store/session";
 import type { Grade } from "../store/srs";
@@ -102,7 +103,9 @@ function Runner({ session }: { session: ActiveSession }) {
         <AmbiencePicker />
       </header>
       <main className={`learn-stage ${step.kind === "intro" ? "has-intro" : ""}`} key={`${session.id}-${session.index}`}>
-        {step.kind === "intro" ? <Intro step={step} previous={previous} />
+        {session.contexts?.[step.id] && !("retry" in step && step.retry)
+          ? <TimedContext session={session} previous={previous} saveDraft={saveDraft}/>
+          : step.kind === "intro" ? <Intro step={step} previous={previous} />
           : step.kind === "reading-card" && step.assess ? <PersonalReview step={step} session={session} previous={previous}/>
           : step.kind === "reading-card" ? <ReadingCard step={step} previous={previous} />
           : <Quiz saveDraft={saveDraft} step={step} session={session} previous={previous} />}
@@ -130,6 +133,12 @@ function useStepTimer(initial = 0) {
     };
   }, []);
   return () => t.current.total + (t.current.paused ? 0 : (performance.now() - t.current.start) / 1000);
+}
+
+function TimedContext(props:Pick<React.ComponentProps<typeof ContextReview>,"session"|"previous"|"saveDraft">) {
+  const {session}=props;
+  const elapsed=useStepTimer(session.draft?.index===session.index ? session.draft.seconds : 0);
+  return <ContextReview {...props} q={session.contexts![session.steps[session.index].id]} elapsed={elapsed}/>;
 }
 
 function PersonalReview({step,session,previous}:{step:Extract<Step,{kind:"reading-card"}>;session:ActiveSession;previous:React.ReactNode}) {

@@ -23,6 +23,7 @@ export interface ActiveSession {
   newIds: string[];
   reviewIds: string[];
   readingUnit?: string;
+  contexts?: Record<string, import("./contextReview").ContextQuestion>;
   /** Answer shown but not yet continued; survives reload without double counting. */
   pending?: { correct: boolean; value: string };
   finished?: number;

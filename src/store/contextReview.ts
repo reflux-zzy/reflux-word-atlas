@@ -1,0 +1,76 @@
+import type { Progress, ActiveSession } from "./store";
+import type { VocabularyItem } from "../local/vocabulary";
+import type { PreviewAudioClip } from "../local/readingPreview";
+import type { Atlas } from "../atlas/types";
+import { gradePersonal, gradeFor } from "./session";
+
+export type ContextQuestion = {
+  term: string;
+  sentence: string;
+  prompt: string;
+  meaning: string;
+  course?: string;
+  index?: number;
+  unit?: string;
+  range?: {start:number; end:number};
+  clip?: PreviewAudioClip;
+};
+
+export const canonical = (value:string) => value.trim().toLowerCase().replaceAll("’","'").replace(/\s+/g," ");
+
+export function cloze(sentence:string, term:string) {
+  const key = canonical(term);
+  if (!/^[a-z]+(?:[' -][a-z]+)*$/.test(key) || typeof sentence !== "string") return;
+  const pattern = new RegExp("(?<![\\p{L}\\p{N}'’_-])"+key.replaceAll("'", "['’]").replaceAll(" ","\\s+")+"(?![\\p{L}\\p{N}'’_-])","giu");
+  const prompt = sentence.replace(pattern, "______");
+  if (prompt !== sentence && /[a-z]/i.test(prompt)) return prompt;
+}
+
+export function questionsFor(atlas:Atlas,p:Progress,ids:string[],groups:ReadonlyMap<string,VocabularyItem[]>) {
+  const questions = new Map<string,ContextQuestion>();
+  const reading = new Map<string,NonNullable<Progress["readingSources"]>[string][]>();
+  for (const row of Object.values(p.readingSources ?? {})) {
+    const rows = reading.get(row.id) ?? [];
+    rows.push(row);
+    reading.set(row.id,rows);
+  }
+  for (const id of new Set(ids)) {
+    const ref = atlas.byId.get(id);
+    const item = p.personal?.[id];
+    const term = ref?.word ?? item?.term;
+    if (!term) continue;
+    const meaning = ref?.zh ?? item?.meaning ?? "";
+    for (const row of groups.get(id) ?? []) {
+      const prompt = cloze(row.sentence,term);
+      if (!prompt) continue;
+      const {sentence,course,index,start,end} = row;
+      const range = Number.isFinite(start) && Number.isFinite(end) && start>=0 && end>start ? {start,end} : undefined;
+      questions.set(id,{term,meaning,sentence,prompt,course,index,range});
+      break;
+    }
+    if (!questions.has(id)) {
+      for (const row of reading.get(id) ?? []) {
+        const prompt = cloze(row.sentence,term);
+        if (!prompt) continue;
+        questions.set(id,{term,meaning,prompt,sentence:row.sentence,unit:row.unit,clip:row.audio});
+        break;
+      }
+    }
+    if (!questions.has(id) && item?.sentence) {
+      const prompt = cloze(item.sentence,term);
+      if (prompt) questions.set(id,{term,meaning,prompt,sentence:item.sentence});
+    }
+    if (questions.size >= 10) break;
+  }
+  return questions;
+}
+
+export function submitPersonal(p:Progress,s:ActiveSession,value:string,ms:number,hinted:boolean,retention:number) {
+  const id = s.steps[s.index]?.id;
+  const q = s.contexts?.[id];
+  if (!q || p.session !== s || s.pending) return p;
+  const correct = canonical(value) === canonical(q.term);
+  const next = gradePersonal(p,id,gradeFor("spell",correct,ms,hinted),retention);
+  const pending = {correct,value};
+  return {...next,session:{...next.session!,draft:undefined,pending,answers:{...s.answers,[s.index]:pending}}};
+}

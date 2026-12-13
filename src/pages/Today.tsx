@@ -1,3 +1,5 @@
+import { questionsFor } from "../store/contextReview";
+import { useSources } from "../ui/WordSources";
 import { needsPractice } from "../store/wordRegistry";
 import { activity } from "../lib/activity";
 import { ArrowRight, ChevronLeft, ChevronRight, Flame, Keyboard, Sparkles } from "lucide-react";
@@ -64,12 +66,19 @@ export function Today() {
   const nextOnly = plan.fresh.length ? plan.fresh : nextNew(atlas, progress, settings, 5);
   const newOnlyLabel = plan.fresh.length ? "只学新词" : `加学 ${nextOnly.length} 个新词`;
 
-  const start = (opts?: { reviewOnly?: boolean; newOnly?: boolean }) => {
+  const sources = useSources();
+  const contexts = useMemo(() => questionsFor(atlas, progress, [...plan.due,...plan.fresh], sources),
+    [atlas,progress,plan,sources]);
+  const start = (opts?: { context?: boolean; reviewOnly?: boolean; newOnly?: boolean }) => {
     if (!active || opts?.newOnly) {
-      const ids = opts?.newOnly ? nextOnly : undefined;
+      const ids = opts?.context ? [...contexts.keys()] : opts?.newOnly ? nextOnly : undefined;
       if (ids && !ids.length) return;
       if (active && !window.confirm("开始新词练习会结束当前未完成的轮次。已经答过的记录会保留。继续吗？")) return;
       const s = buildSession(atlas, progress, settings, { reviewOnly: opts?.reviewOnly, ids });
+      if (opts?.context) {
+        s.contexts = Object.fromEntries(contexts);
+        s.steps = s.steps.filter(step => step.kind !== "intro");
+      }
       if (!s.steps.length) return;
       store.progress((p) => ({ ...p, session: s }));
     }
@@ -149,6 +158,11 @@ export function Today() {
             ) : (
               <button className="btn btn-primary btn-xl" onClick={() => start({ newOnly: true })} disabled={!nextOnly.length}>
                 {nextOnly.length ? newOnlyLabel : "暂无新词"} <Sparkles size={18} />
+              </button>
+            )}
+            {!active && contexts.size > 0 && (
+              <button className="btn btn-glass" title="用今日计划中的原句填空，计入今日进度" onClick={()=>start({context:true})}>
+                原文语境复习（{contexts.size}）
               </button>
             )}
             {!active && plan.due.length > 0 && plan.fresh.length > 0 && (

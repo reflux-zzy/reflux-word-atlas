@@ -4319,3 +4319,9 @@ a:hover .mark-needle,
 .personal-library .vocabulary-card input[type=checkbox] {flex:none}
 .personal-library .vocabulary-card .vocabulary-search {width:100%;margin-top:.6rem}
 .reading-eudic {display:inline-flex; align-items:center; gap:.25rem}
+
+.context-review {display:grid; justify-items:center; gap:1.3rem; width:min(100%, 44rem); margin:auto; padding:1.5rem 1rem; text-align:center}
+.context-review .context-line {font: 500 clamp(1.35rem,3vw,2rem)/1.65 var(--serif); overflow-wrap:anywhere}
+.context-review .vocabulary-search {width:min(100%,24rem); text-align:center; font-size:1.15rem}
+.context-review .chips {justify-content:center; gap:.9rem}
+.context-review strong {font: bold 1.6rem var(--serif)}
