@@ -1,3 +1,4 @@
+import { PreviewModes } from "../../ui/PreviewModes";
 import { DeepPreviewTools, useDeepPreview } from "./DeepPreviewTools";
 import { deepCandidates } from "./deepPreview";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -98,11 +99,7 @@ function PreviewList({reference,data,wordmap}:{reference:CourseReference;data:Pr
     }
   }
   return <section className="panel course-prep">
-    <div className="prep-modes" role="group" aria-label="预习方式">
-      <button className={"chip-btn"+(!deep?" is-on":"")} aria-pressed={!deep} disabled={saving} onClick={()=>setDeep(false)}>快速预习</button>
-      <button className={"chip-btn"+(deep?" is-on":"")} aria-pressed={deep} disabled={saving} onClick={()=>{request(true);setDeep(true)}}>AI 精读</button>
-      <small className="muted">{deep?"整集 · 语境词义与搭配":"跟随进度 · 本地提词"}</small>
-    </div>
+    <PreviewModes course deep={deep} disabled={saving} change={value=>{if(value) request(true); setDeep(value)}}/>
     <div className="prep-head">
       <div>
         <p className="eyebrow">{reference.series} · {reference.title} · 共 {sentences.length} 句</p>
