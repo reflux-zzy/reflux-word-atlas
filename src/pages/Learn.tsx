@@ -1,3 +1,5 @@
+import { buildMixedSession } from "../store/contextReview";
+import { useSources } from "../ui/WordSources";
 import { ContextReview } from "./ContextReview";
 import { WordSources } from "../ui/WordSources";
 import { gradePersonal } from "../store/session";
@@ -32,20 +34,21 @@ import { PreviewOriginalSentence } from "../ui/PreviewOriginalSentence";
 
 export function Learn() {
   const atlas = useAtlas();
+  const contextSources = useSources();
   const session = useStore((s) => s.progress.session);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const { progress, settings } = store.get();
     if (!progress.session) {
-      const s = buildSession(atlas, progress, settings);
+      const s = buildMixedSession(atlas, progress, settings, contextSources);
       if (!s.steps.length) {
         go({ page: "today" }, null, true);
         return;
       }
       store.progress((p) => ({ ...p, session: s }));
     }
-  }, [atlas]);
+  }, [atlas,contextSources]);
 
   const ids = useMemo(() => [...new Set(session?.steps.filter((s) => s.kind !== "reading-card").map((s) => s.id) ?? [])], [session?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {

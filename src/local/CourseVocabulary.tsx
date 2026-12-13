@@ -1,10 +1,12 @@
+import { buildMixedSession } from "../store/contextReview";
+import { useSources } from "../ui/WordSources";
 import { wordIndex, resolveWordId, needsPractice } from "../store/wordRegistry";
 import { vocabularyMetrics, type VocabularyText } from "./vocabularyOrder";
 import { useEffect, useState } from "react";
 import { Grid3x3, List, MoreHorizontal, Volume2 } from "lucide-react";
 import { useAtlas } from "../atlas/context";
 import { useStore, store } from "../store/store";
-import { buildSession, setManualKnown, setWordStatus, wordStatus } from "../store/session";
+import { setManualKnown, setWordStatus, wordStatus } from "../store/session";
 import { go, openWord } from "../lib/router";
 import { LocalDictionary } from "./ngsl/LocalDictionary";
 import { VocabularyWord } from "../ui/VocabularyWord";
@@ -12,6 +14,7 @@ import { rememberVocabulary, vocabularyItems, type VocabularyItem } from "./voca
 const labels: Record<string,string> = { peek: "偷瞄", lookup: "查词", wrong: "拼错", revised: "多次删改", manual: "主动加入", history: "历史学习记录" };
 export function CourseVocabulary({ course, play, segments, courses, onOpenCourse, textUnits = [], wordmap = {} }: { course: string; courses?: { id: string; title: string; lessonUrl?: string }[]; textUnits?: VocabularyText[]; wordmap?: Readonly<Record<string,string>>; onOpenCourse?: (id: string) => void; segments: { label: string; indexes: number[] }[]; play: (item: { start: number; end: number; en: string }) => Promise<void> }) {
   const atlas = useAtlas();
+  const contextSources = useSources();
   const progress = useStore((s) => s.progress);
   const [sort, setSort] = useState("alphabet");
   const [loaded, setLoaded] = useState<VocabularyText[]>([]);
@@ -76,7 +79,7 @@ export function CourseVocabulary({ course, play, segments, courses, onOpenCourse
     if (!ids.length) { setNotice("当前范围没有可生成单词题的词。词典生词可从来源重听原句。"); return; }
     const current = store.get();
     if(current.progress.session && !current.progress.session.finished && !window.confirm("开始课程复习会替换未完成的日常练习，继续吗？")) return;
-    const session = buildSession(atlas, current.progress, current.settings, { ids });
+    const session = buildMixedSession(atlas, current.progress, current.settings, contextSources, { ids });
     store.progress((p) => ({ ...p, session }));
     go({ page: "learn" });
   };

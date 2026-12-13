@@ -1,9 +1,10 @@
+import { review } from "./srs";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import type {Atlas} from "../atlas/types";
-import {cloze,questionsFor,submitPersonal} from "./contextReview";
+import {mixContexts,cloze,questionsFor,submitPersonal} from "./contextReview";
 import {buildSession} from "./session";
-import {defaultSettings,emptyProgress,dayKey} from "./store";
+import {sanitizeProgress,defaultSettings,emptyProgress,dayKey} from "./store";
 import {Rating} from "./srs";
 
 test("mask all exact words, respect apostrophes, phrases and compounds",()=>{
@@ -41,4 +42,24 @@ test("atlas reading sources keep the unit and skip unmatched forms",()=>{
   const result=questionsFor(atlas,p,["cup"],new Map()).get("cup");
   assert.equal(result?.unit,"b");
   assert.equal(result?.prompt,"A ______ of tea.");
+});
+
+test("mixed reviews vary the format only for due words and survive reload",()=>{
+  const atlas={byId:new Map(),words:[]} as unknown as Atlas;
+  const id="personal:dedication";
+  const entry={term:"dedication",meaning:"奉献",sentence:"This takes dedication."};
+  const card={...review(undefined,Rating.Good,1),due:1};
+  const p={...emptyProgress("test"),personal:{[id]:{...entry,card}}};
+  const base=buildSession(atlas,p,defaultSettings);
+  const rounds=Array.from({length:40},(_,i)=>mixContexts({...base,id:"round"+i},atlas,p,new Map()));
+  assert.ok(rounds.some(s=>!s.contexts));
+  const mixed=rounds.find(s=>s.contexts)!;
+  assert.equal(mixed.contexts?.[id].prompt,"This takes ______.");
+  assert.deepEqual(mixed.steps,base.steps);
+  assert.deepEqual(sanitizeProgress({...p,session:mixed},"test").session?.contexts,mixed.contexts);
+  const plain={...base,id:mixed.id};
+  assert.equal(mixContexts(plain,atlas,{...p,personal:{[id]:{...entry,card:{...card,due:base.started+1}}}},new Map()),plain);
+  assert.equal(mixContexts(plain,atlas,{...p,personal:{[id]:{...entry,card,sentence:"No match."}}},new Map()),plain);
+  const fresh={...p,personal:{[id]:entry}};
+  assert.equal(mixContexts({...buildSession(atlas,fresh,defaultSettings),id:mixed.id},atlas,fresh,new Map()).contexts,undefined);
 });

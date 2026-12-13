@@ -1,8 +1,9 @@
-import type { Progress, ActiveSession } from "./store";
+import { hashSeed } from "../lib/text";
+import type { Progress, ActiveSession, Settings } from "./store";
 import type { VocabularyItem } from "../local/vocabulary";
 import type { PreviewAudioClip } from "../local/readingPreview";
 import type { Atlas } from "../atlas/types";
-import { gradePersonal, gradeFor } from "./session";
+import { buildSession, gradePersonal, gradeFor } from "./session";
 
 export type ContextQuestion = {
   term: string;
@@ -73,4 +74,24 @@ export function submitPersonal(p:Progress,s:ActiveSession,value:string,ms:number
   const next = gradePersonal(p,id,gradeFor("spell",correct,ms,hinted),retention);
   const pending = {correct,value};
   return {...next,session:{...next.session!,draft:undefined,pending,answers:{...s.answers,[s.index]:pending}}};
+}
+
+// Choose once per round. Persist the prompts alongside the other steps so
+// resuming a draft never changes the exercise or generates an extra grade.
+export function mixContexts(session:ActiveSession, atlas:Atlas, progress:Progress,
+  sources:ReadonlyMap<string,VocabularyItem[]>) {
+  const eligible = session.reviewIds.filter(id => {
+    const card = progress.personal?.[id]?.card ?? progress.cards[id];
+    if (!card || card.due > session.started) return false;
+    const roll = hashSeed(session.id + ":" + id) % 100;
+    return roll < (progress.personal?.[id] ? 50 : 25);
+  });
+  if (!eligible.length) return session;
+  const questions = questionsFor(atlas,progress,eligible,sources);
+  return questions.size ? {...session,contexts:Object.fromEntries(questions)} : session;
+}
+
+export function buildMixedSession(atlas:Atlas, progress:Progress, settings:Settings,
+  sources:ReadonlyMap<string,VocabularyItem[]>, options?:Parameters<typeof buildSession>[3]) {
+  return mixContexts(buildSession(atlas,progress,settings,options),atlas,progress,sources);
 }

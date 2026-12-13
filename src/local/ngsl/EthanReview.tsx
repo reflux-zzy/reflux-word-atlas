@@ -1,9 +1,11 @@
+import { buildMixedSession } from "../../store/contextReview";
+import { useSources } from "../../ui/WordSources";
 import { RotateCcw, X } from "lucide-react";
 import { sentenceState, setSentenceState } from "../courses/sentenceReviewState";
 import { useEffect, useState } from "react";
 import { useAtlas } from "../../atlas/context";
 import { go } from "../../lib/router";
-import { buildSession, knownWordIds } from "../../store/session";
+import { knownWordIds } from "../../store/session";
 import { EthanWordGame } from "./EthanWordGame";
 import { EthanSentenceStudy, type EthanStudyProps } from "./EthanSentenceStudy";
 import { formatInterval, Rating, review, type Grade } from "../../store/srs";
@@ -22,6 +24,7 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
   const cards = study.reviewCards;
   const onStart = study.pause;
   const atlas = useAtlas();
+  const contextSources = useSources();
   const saved = useStore((state) => state.progress.ethanCards);
   const progress = useStore((state) => state.progress);
   const activeSession = useStore((state) => state.progress.session);
@@ -177,7 +180,7 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
       const now = Date.now();
       const eligible = mixed.filter((id) => !progress.cards[id] || progress.cards[id].due <= now);
       const ids = (eligible.length ? eligible : mixed).slice(0, 20);
-      const session = buildSession(atlas, progress, settings, { ids });
+      const session = buildMixedSession(atlas, progress, settings, contextSources, { ids });
       store.progress((current) => ({ ...current, session }));
     }
     go({ page: "learn" });

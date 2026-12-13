@@ -1,4 +1,4 @@
-import { questionsFor } from "../store/contextReview";
+import { mixContexts, questionsFor } from "../store/contextReview";
 import { useSources } from "../ui/WordSources";
 import { needsPractice } from "../store/wordRegistry";
 import { activity } from "../lib/activity";
@@ -74,10 +74,12 @@ export function Today() {
       const ids = opts?.context ? [...contexts.keys()] : opts?.newOnly ? nextOnly : undefined;
       if (ids && !ids.length) return;
       if (active && !window.confirm("开始新词练习会结束当前未完成的轮次。已经答过的记录会保留。继续吗？")) return;
-      const s = buildSession(atlas, progress, settings, { reviewOnly: opts?.reviewOnly, ids });
+      let s = buildSession(atlas, progress, settings, { reviewOnly: opts?.reviewOnly, ids });
       if (opts?.context) {
         s.contexts = Object.fromEntries(contexts);
         s.steps = s.steps.filter(step => step.kind !== "intro");
+      } else {
+        s = mixContexts(s,atlas,progress,sources);
       }
       if (!s.steps.length) return;
       store.progress((p) => ({ ...p, session: s }));

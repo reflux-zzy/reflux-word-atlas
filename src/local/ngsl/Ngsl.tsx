@@ -1,10 +1,12 @@
+import { buildMixedSession } from "../../store/contextReview";
+import { useSources } from "../../ui/WordSources";
 import { setManualKnown } from "../../store/session";
 import { Grid3x3, List } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { WordRef } from "../../atlas/types";
 import { useAtlas } from "../../atlas/context";
 import { go } from "../../lib/router";
-import { buildSession, dueIds, knownWordIds, newToday, wordStatus } from "../../store/session";
+import { dueIds, knownWordIds, newToday, wordStatus } from "../../store/session";
 import { store, useStore, type Progress } from "../../store/store";
 import { SceneListening } from "./SceneListening";
 import { StudyWordRow } from "./StudyWordRow";
@@ -33,6 +35,7 @@ function dailyPlan(ids: string[], progress: Progress, dailyNew: number) {
 
 export function NgslPage({ byScene = false }: { byScene?: boolean }) {
   const atlas = useAtlas();
+  const contextSources = useSources();
   const progress = useStore((state) => state.progress);
   const dailyNew = useStore((state) => state.settings.dailyNew);
   const [filter, setFilter] = useState<string>("all");
@@ -118,7 +121,7 @@ export function NgslPage({ byScene = false }: { byScene?: boolean }) {
     const ids = newOnly ? plan.fresh : [...plan.due, ...plan.fresh];
     if (!ids.length) return;
     if (unfinished && !window.confirm("开始新词练习会结束当前未完成的轮次。已经答过的记录会保留。继续吗？")) return;
-    const session = buildSession(atlas, state.progress, state.settings, { ids });
+    const session = buildMixedSession(atlas, state.progress, state.settings, contextSources, { ids });
     store.progress((current) => ({ ...current, session }));
     go({ page: "learn" });
   };
