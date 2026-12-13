@@ -3,7 +3,7 @@ import { definition } from "../local/collectWords";
 import { LocalDictionary } from "../local/ngsl/LocalDictionary";
 import { sentences } from "../ui/SentenceText";
 import { PreviewModes } from "../ui/PreviewModes";
-import { needsPractice, personalId, resolveWordId } from "../store/wordRegistry";
+import { previewStatus, needsPractice, personalId, resolveWordId } from "../store/wordRegistry";
 import { ChevronRight, Grid3x3, List } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useAtlas } from "../atlas/context";
@@ -30,6 +30,7 @@ export function PreviewVocabulary({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("occurrence");
   const [checked,setChecked]=useState(new Map<string,PreviewWord>());
+  const [showAll,setShowAll]=useState(false);
   const [deep,setDeep]=useState(true);
   const [limit,setLimit]=useState(40);
   const [lookup,setLookup]=useState("");
@@ -37,7 +38,7 @@ export function PreviewVocabulary({
   const [notice,setNotice]=useState("");
   const keyOf=(word:PreviewWord)=>resolveWordId(index,word.term);
   const quick=useMemo(()=>deep ? [] : quickReading(chapter.paragraphs ?? [],index,sentences),[chapter,index,deep]);
-  const words=deep ? chapter.words : quick.map(word=>{
+  const words=deep ? chapter.words : quick.filter(word=>showAll || !previewStatus(progress,keyOf(word))).map(word=>{
     const id=keyOf(word);
     return {...word,meaning:word.meaning || progress.personal?.[id]?.meaning || checked.get(id)?.meaning || ""};
   });
@@ -108,6 +109,7 @@ export function PreviewVocabulary({
         setDeep(value);setQuery("");setLimit(40);setNotice("");setCards(value);
       }}/>}
       <h2>本章词汇 · {filtered.length}</h2>
+      {!deep && <label className="ngsl-count"><input type="checkbox" checked={showAll} onChange={e=>setShowAll(e.target.checked)}/> 显示已学和已收录词</label>}
       {!deep && <p className="ngsl-count">勾选不熟悉的词。图鉴外的词在勾选时查询本地词典，切换视图保留已选词。</p>}
       {pending && <p role="status">正在查本地词典…</p>}
       {notice && <p role="status">{notice}</p>}

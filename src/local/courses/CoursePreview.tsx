@@ -1,39 +1,25 @@
+import { previewStatus } from "../../store/wordRegistry";
 import { PreviewModes } from "../../ui/PreviewModes";
 import { DeepPreviewTools, useDeepPreview } from "./DeepPreviewTools";
 import { deepCandidates } from "./deepPreview";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAtlas } from "../../atlas/context";
-import { go, openWord } from "../../lib/router";
+import { openWord } from "../../lib/router";
 import { flush, store, useStore } from "../../store/store";
 import { Speak } from "../../ui/Speak";
 import { toast } from "../../ui/Toast";
 import { definition } from "../collectWords";
 import { LocalDictionary } from "../ngsl/LocalDictionary";
-import { prepareCourse, type CourseReference, type PreparedCourse } from "./sourceAdapter";
+import type { CourseReference, PreparedCourse } from "./sourceAdapter";
 import { loadCoursePosition, loadCourseResults, saveCoursePosition } from "./progressIdentity";
-import { candidatesFor, confirmPreview, previewStatus, previewWindow } from "./preview";
+import { candidatesFor, confirmPreview, previewWindow } from "./preview";
 
-export function CoursePreview({reference,wordmap}:{reference:CourseReference;wordmap:Readonly<Record<string,string>>}) {
-  const [data,setData]=useState<PreparedCourse>();
-  const [error,setError]=useState("");
-  const [retry,setRetry]=useState(0);
-  const {lessonUrl,studyId}=reference;
-  useEffect(()=>{
-    const controller=new AbortController();
-    setError("");
-    fetch(lessonUrl,{signal:controller.signal}).then(async response=>{
-      if(!response.ok) throw new Error("课程读取失败");
-      const lesson=await response.json();
-      if(!controller.signal.aborted) setData(prepareCourse(reference,lesson));
-    }).catch(e=>{if(!controller.signal.aborted) setError(e.message)});
-    return ()=>controller.abort();
-  },[lessonUrl,studyId,retry]);
-  if(error) return <p role="alert">{error} <button className="chip-btn" onClick={()=>setRetry(n=>n+1)}>重试</button></p>;
-  if(!data) return <p role="status">正在读取课程进度…</p>;
-  return <PreviewList reference={reference} data={data} wordmap={wordmap}/>;
-}
-
-function PreviewList({reference,data,wordmap}:{reference:CourseReference;data:PreparedCourse;wordmap:Readonly<Record<string,string>>}) {
+export function CoursePreview({reference,data,wordmap,enter}:{
+  reference:CourseReference;
+  data:PreparedCourse;
+  wordmap:Readonly<Record<string,string>>;
+  enter:(position?:number)=>void;
+}) {
   const atlas=useAtlas();
   const progress=useStore(s=>s.progress);
   const accent=useStore(s=>s.settings.accent);
@@ -71,7 +57,6 @@ function PreviewList({reference,data,wordmap}:{reference:CourseReference;data:Pr
   const locked=saving || missing || (requested && !result);
   const fresh=candidates.filter(c=>!previewStatus(progress,c.id));
 
-  const enter=()=>go({page:"ethan-lesson",library:reference.collectionId==="ethan"?undefined:reference.collectionId});
 
   async function finish() {
     if(locked) return;
@@ -86,13 +71,14 @@ function PreviewList({reference,data,wordmap}:{reference:CourseReference;data:Pr
       if(!mounted.current) return;
       if(store.get().progress.datasetId!==progress.datasetId) throw new Error("词库已经切换，请重新打开预习。");
       store.progress(p=>confirmPreview(p,deep?[]:rows,chosen,meanings));
-      if(first) saveCoursePosition(course,sentences,first.at);
+      const moved=first && loadCoursePosition(course,sentences)!==first.at;
+      if(moved) saveCoursePosition(course,sentences,first.at);
       flush();
       if(store.get().saveError) throw new Error("未能保存预习进度，请检查存储空间后重试。");
       try { localStorage.removeItem(draftKey); } catch { /* Already saved to progress. */ }
       const pending=[...meanings.values()].filter(v=>!v).length;
       if(pending) toast(pending+" 个词暂缺释义，已保留在课程生词本和个人词库待确认列表。");
-      enter();
+      enter(moved ? first.at : undefined);
     } catch(e) {
       setError(e instanceof Error?e.message:"保存失败，请重试");
       setSaving(false);
@@ -104,7 +90,7 @@ function PreviewList({reference,data,wordmap}:{reference:CourseReference;data:Pr
       <div>
         <p className="eyebrow">{reference.series} · {reference.title} · 共 {sentences.length} 句</p>
         {deep ? <h2>{chapter ? "整集精读 · "+precise.length+" 个词与短语":"整集精读"}</h2> : first ? <h2>第 {first.at+1}–{rows[rows.length-1].at+1} 句{first.seen?" · 已预习":""}</h2> : <h2>当前位置之后没有待听写的句子</h2>}
-        <p className="muted">{deep ? (first ? "选词后从第 "+(first.at+1)+" 句继续听写。":"听写已到末尾，可返回课程回顾。") : !first ? "可切换到下一章预习。" : first.seen?"已保存这段的选词，可直接继续听写。":"勾选不熟悉的词，点词查看词卡。未选的词不改变学习状态。"}</p>
+        <p className="muted">{deep ? (first ? "选词后从第 "+(first.at+1)+" 句继续听写。":"听写已到末尾，可返回逐句学词回顾。") : !first ? "可切换到下一章预习。" : first.seen?"已保存这段的选词，可直接继续听写。":"勾选不熟悉的词，点词查看词卡。未选的词不改变学习状态。"}</p>
       </div>
       <button className="btn btn-primary" disabled={locked} onClick={finish}>
         {saving?"正在保存…":chosen.length?"收录 "+chosen.length+(first?" 词并听写":" 词并返回课程"):!first?"返回课程":deep||first.seen?"继续听写":"完成预习，去听写"}
@@ -145,7 +131,7 @@ function PreviewList({reference,data,wordmap}:{reference:CourseReference;data:Pr
       })}
     </div>
     {!fresh.length && !showAll && <p className="muted">这段没有需要新收录的词，可以直接听写。</p>}
-    {candidates.length > 12 && <div className="prep-footer"><button className="btn btn-primary" disabled={locked} onClick={finish}>{saving?"正在保存…":"确认并进入课程"}</button></div>}
+    {candidates.length > 12 && <div className="prep-footer"><button className="btn btn-primary" disabled={locked} onClick={finish}>{saving?"正在保存…":"确认并开始听写"}</button></div>}
     <p className="muted">确认后同步到本集生词本和今日计划，拼对一次仍保留复习资格。查不到释义的词留在个人词库待确认。</p>
     </>}
     {lookup && <LocalDictionary auto word={lookup} key={lookup} onClose={()=>setLookup("")}/>}

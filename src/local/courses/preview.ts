@@ -1,8 +1,7 @@
 import type { WordRef } from "../../atlas/types";
 import type { Progress } from "../../store/store";
 import { readSharedStudyValue, writeStudyRecords } from "../../store/studyRecords";
-import { personalId } from "../../store/wordRegistry";
-import { wordStatus } from "../../store/session";
+import { personalId, previewStatus } from "../../store/wordRegistry";
 import { enroll } from "../collectWords";
 import { vocabularyKey, type VocabularyItem } from "../vocabulary";
 import { spellSlots, spellingWord } from "../ngsl/ethanSpelling";
@@ -44,11 +43,6 @@ export function candidatesFor(course:string,rows:ReturnType<typeof previewWindow
     }
   }
   return [...candidates.values()];
-}
-
-export function previewStatus(p:Progress,id:string) {
-  return wordStatus(p,id) ?? (p.personal?.[id]?.paused ? "已暂停" :
-    p.personal?.[id] || p.dailyWordQueue.includes(id) ? "已收录" : null);
 }
 
 export function confirmPreview(p:Progress,rows:ReturnType<typeof previewWindow>,

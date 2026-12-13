@@ -6,6 +6,11 @@ import { termKey } from "../local/readingPreview";
 
 export const personalId = (term: string) => "personal:" + termKey(term);
 
+export function previewStatus(p:Progress,id:string) {
+  return wordStatus(p,id) ?? (p.personal?.[id]?.paused ? "已暂停" :
+    p.personal?.[id] || p.dailyWordQueue.includes(id) ? "已收录" : null);
+}
+
 export function needsPractice(p: Progress, id: string, now = Date.now()) {
   const status = wordStatus(p, id);
   if (status === "已掌握" || status === "语境已会") return false;

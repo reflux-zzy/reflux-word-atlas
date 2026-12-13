@@ -1,3 +1,4 @@
+import {previewStatus} from "../../store/wordRegistry";
 import {sameLesson,deepCandidates,skillRequest} from "./deepPreview";
 import type {ReadingPreview} from "../readingPreview";
 import {test} from "node:test";
@@ -66,4 +67,14 @@ test("deep preview reuses only matching audio, transcript and timing",()=>{
   assert.equal(vocabularyItems(next.studyRecords).length,1);
   assert.equal(previewWindow(next,"2",lines,4,{})[0].seen,false);
   assert.match(skillRequest(track,chapter.id),/lesson-two/);
+});
+
+test("quick previews hide known, in-progress and collected words without marking skipped tokens",()=>{
+  const saved=confirmPreview(p,rows,choices,meanings);
+  const state={...saved,ngslKnown:["known"],contextKnown:["spelled"]};
+  assert.equal(previewStatus(state,"known"),"已掌握");
+  assert.equal(previewStatus(state,"spelled"),"语境已会");
+  assert.equal(previewStatus(state,"cup-id"),"已收录");
+  assert.equal(previewStatus(state,"personal:dedication"),"已收录");
+  assert.equal(previewStatus(state,"skipped"),null);
 });

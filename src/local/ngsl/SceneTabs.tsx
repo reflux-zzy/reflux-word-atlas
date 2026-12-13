@@ -3,7 +3,7 @@ import { useAudioCollections } from "../useAudioCollections";
 import { ImportAudio } from "../../ui/ImportAudio";
 export function SceneTabs({ ethan = false }: { ethan?: boolean }) {
   const { route } = useLocation();
-  const library = route.page === "ethan-lesson" ? route.library : undefined;
+  const library = route.page === "ethan-lesson" || route.page === "course-preview" ? route.library : undefined;
   const collections = useAudioCollections();
   return (
     <nav className="chips scene-tabs" aria-label="场景系列">
