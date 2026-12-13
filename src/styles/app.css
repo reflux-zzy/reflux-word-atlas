@@ -4330,6 +4330,7 @@ a:hover .mark-needle,
 .context-review .context-line {font: 500 clamp(1.35rem,3vw,2rem)/1.65 var(--serif); overflow-wrap:anywhere}
 .spelling-field { position: relative; width: 100%; min-width: 0; }
 .spelling-field .spell-input { height: 100%; }
+.context-review .options { width: 100%; margin: 0; }
 .context-review .chips {justify-content:center; gap:.9rem}
 .context-review strong {font: bold 1.6rem var(--serif)}
 

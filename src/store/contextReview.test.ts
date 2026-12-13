@@ -68,3 +68,23 @@ test("mixed reviews vary the format only for due words and survive reload",()=>{
   const fresh={...p,personal:{[id]:entry}};
   assert.equal(mixContexts({...buildSession(atlas,fresh,defaultSettings),id:mixed.id},atlas,fresh,new Map()).contexts,undefined);
 });
+
+test("listening choices are stable, unique and grade only the due personal card",()=>{
+  const id="personal:dedication";
+  const atlas={words:["education","decision","decision","community","DEdication"].map(word=>({word})),byId:new Map()} as unknown as Atlas;
+  const card={...review(undefined,Rating.Good,1),due:1};
+  const p={...emptyProgress("test"),personal:{[id]:{term:"dedication",meaning:"奉献",card}}};
+  const base=buildSession(atlas,p,defaultSettings,{ids:[id]});
+  const listen=Array.from({length:100},(_,i)=>mixContexts({...base,id:"r"+i},atlas,p,new Map(),false))
+    .find(round=>round.contexts?.[id]?.mode==="listen")!;
+  const options=listen.contexts![id].choices!;
+  assert.equal(new Set(options).size,4);
+  assert.ok(options.includes("dedication"));
+  assert.deepEqual(sanitizeProgress(JSON.parse(JSON.stringify({...p,session:listen})),"test").session?.contexts,listen.contexts);
+  const first=submitPersonal({...p,session:listen},listen,"dedication",1400,false,0.9);
+  assert.equal(first.session?.graded[id],Rating.Good);
+  assert.equal(first.personal?.[id].card?.reps,card.reps+1);
+  assert.equal(submitPersonal(first,first.session!,"decision",2000,false,0.9),first);
+  const wrong=submitPersonal({...p,session:listen},listen,"decision",1400,false,0.9);
+  assert.equal(wrong.session?.graded[id],Rating.Again);
+});

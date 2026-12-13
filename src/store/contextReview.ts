@@ -1,4 +1,4 @@
-import { hashSeed } from "../lib/text";
+import { hashSeed, shuffle } from "../lib/text";
 import type { Progress, ActiveSession, Settings } from "./store";
 import type { VocabularyItem } from "../local/vocabulary";
 import type { PreviewAudioClip } from "../local/readingPreview";
@@ -73,9 +73,24 @@ export function submitPersonal(p:Progress,s:ActiveSession,value:string,ms:number
   const q = s.contexts?.[id];
   if (!q || p.session !== s || s.pending) return p;
   const correct = canonical(value) === canonical(q.term);
-  const next = gradePersonal(p,id,gradeFor("spell",correct,ms,hinted),retention);
+  const next = gradePersonal(p,id,gradeFor(q.mode === "listen" ? "listen" : "spell",correct,ms,hinted),retention);
   const pending = {correct,value};
   return {...next,session:{...next.session!,draft:undefined,pending,answers:{...s.answers,[s.index]:pending}}};
+}
+
+function listeningChoices(term: string, atlas: Atlas, progress: Progress, seed: number) {
+  const key = canonical(term);
+  const candidates = new Set<string>();
+  const add = (word: string) => {
+    const other = canonical(word);
+    if (other !== key && other.split(" ").length === key.split(" ").length &&
+        Math.abs(other.length - key.length) <= 3 && /^[a-z][a-z '-]*$/.test(other)) candidates.add(other);
+  };
+  for (const item of Object.values(progress.personal ?? {})) add(item.term);
+  for (let i = 0; i < atlas.words.length && candidates.size < 32; i++)
+    add(atlas.words[(seed + i) % atlas.words.length].word);
+  if (candidates.size < 3) return;
+  return shuffle([key, ...shuffle([...candidates], seed).slice(0, 3)], seed + 1);
 }
 
 // Choose once per round. Persist the prompts alongside the other steps so
@@ -93,7 +108,14 @@ export function mixContexts(session:ActiveSession, atlas:Atlas, progress:Progres
     const item = progress.personal?.[id];
     if (!item?.card || item.paused || item.card.due > session.started || questions.has(id)) continue;
     const roll = hashSeed(session.id + ":" + id) % 100;
-    if (roll >= 60 || !spell || !item.meaning.trim() || canonical(item.meaning).includes(canonical(item.term))) continue;
+    if (roll >= 60 && roll < 85) {
+      const choices = listeningChoices(item.term, atlas, progress, hashSeed(id + session.id));
+      if (choices) {
+        questions.set(id, { mode: "listen", term: item.term, meaning: item.meaning, prompt: "", sentence: "", choices });
+        continue;
+      }
+    }
+    if (roll >= 85 || !spell || !item.meaning.trim() || canonical(item.meaning).includes(canonical(item.term))) continue;
     questions.set(id, { mode: "spell", term: item.term, meaning: item.meaning, prompt: item.meaning, sentence: "" });
   }
   return questions.size ? {...session,contexts:Object.fromEntries(questions)} : session;
