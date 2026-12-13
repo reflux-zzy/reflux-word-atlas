@@ -148,3 +148,23 @@ test("course enrollment generations do not drop a review when logical clocks run
   assert.equal(merge(studied, enrolled).progress.ethanCards[id]?.reps, 1);
   parseProgressBackup(JSON.stringify(merge(studied, enrolled)));
 });
+
+test("an old sync service dropping finishExample cannot stamp the fallback default", () => {
+  const base = backup();
+  const settings = { ...base.settings, autoplay: true, finishExample: true };
+  const progress = trackSettingsChange(base.progress, base.settings, settings, newStamp(at));
+  const local = { ...base, settings, progress };
+  const legacy = parseProgressBackup(JSON.stringify({ ...local, settings: { ...settings, finishExample: undefined } }));
+  const key = syncKey("setting", "finishExample");
+  assert.equal(legacy.progress.sync?.clocks[key], undefined);
+  for (const [a,b] of [[local,legacy],[legacy,local]]) {
+    const merged = mergeProgressBackups(a,b,base);
+    assert.equal(merged.settings.finishExample,true);
+    assert.deepEqual(merged.progress.sync?.clocks[key],progress.sync?.clocks[key]);
+    assert.equal(mergeProgressBackups(merged,legacy).settings.finishExample,true);
+  }
+  const explicit = { ...local, settings: { ...settings, finishExample: false } };
+  assert.throws(() => mergeProgressBackups(local,explicit), /相同操作标识/);
+  const newer = trackSettingsChange(progress,settings,explicit.settings,newStamp(at+1));
+  assert.equal(mergeProgressBackups(local,{ ...explicit,progress:newer }).settings.finishExample,false);
+});

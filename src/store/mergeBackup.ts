@@ -23,6 +23,13 @@ export function parseProgressBackup(text: string): ProgressBackup {
   if (raw.progress.studyRecords !== undefined && (!raw.progress.studyRecords || typeof raw.progress.studyRecords !== "object" ||
     Array.isArray(raw.progress.studyRecords) || !Object.entries(raw.progress.studyRecords).every(([key, value]) => validStudyRecord(key, value)))) throw new Error("句子学习记录无效。");
   const progress = sanitizeProgress(raw.progress, raw.progress.datasetId);
+  // Older sync services kept the clock but omitted the new setting. The
+  // default injected by sanitizeSettings is not a write carrying that clock.
+  if (progress.sync && !Object.hasOwn(raw.settings, "finishExample")) {
+    const clocks = { ...progress.sync.clocks };
+    delete clocks[syncKey("setting", "finishExample")];
+    progress.sync = { ...progress.sync, clocks };
+  }
   for (const field of ["cards", "ethanCards"] as const) {
     if (!raw.progress[field] || Array.isArray(raw.progress[field]) || typeof raw.progress[field] !== "object" ||
         Object.keys(raw.progress[field]).length !== Object.keys(progress[field]).length) throw new Error(`${field} 含无效记录，拒绝静默丢弃。`);
