@@ -1,7 +1,7 @@
 import { needsPractice, personalId, resolveWordId } from "./wordRegistry";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { enterReading, leaveReading, reconcile } from "./readingSessions";
+import { courseUnit, reviewReturn, enterReading, leaveReading, reconcile } from "./readingSessions";
 import { defaultSettings, emptyProgress, sanitizeProgress, store, type ActiveSession } from "./store";
 import { setManualKnown, advance, previousStep, gradeFor } from "./session";
 import { mergeProgressBackups, parseProgressBackup } from "./mergeBackup";
@@ -106,4 +106,20 @@ test("manual mastery skips pending daily questions and keeps unrelated drafts", 
   assert.equal(next.session?.draft, undefined);
   assert.equal(setManualKnown(initial, ["b"], true).session?.draft, daily.draft);
   assert.equal(setManualKnown(next, ["b"], true).session, null);
+});
+
+test("course rounds survive reload, pause and completion without replacing daily drafts", () => {
+  const unit = courseUnit("my/books", "8");
+  const round = { ...chapter, readingUnit: unit };
+  const active = enterReading(initial, round);
+  const paused = leaveReading(sanitizeProgress(JSON.parse(JSON.stringify(active)), "test"));
+  assert.deepEqual(paused.session, daily);
+  const saved = paused.pausedReading!["unit:" + unit];
+  assert.deepEqual(saved, round);
+  assert.notEqual(unit, courseUnit("my/books", "all"));
+  assert.notEqual(unit, courseUnit("ethan", "8"));
+  assert.deepEqual(reviewReturn(unit), { page: "ethan-lesson", library: "my/books", vocabulary: "8" });
+  const done = leaveReading(enterReading(paused, { ...saved, finished: 100 }));
+  assert.deepEqual(done.session, daily);
+  assert.equal(done.pausedReading?.["unit:" + unit], undefined);
 });

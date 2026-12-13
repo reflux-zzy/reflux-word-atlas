@@ -29,3 +29,19 @@ export function leaveReading(p: Progress): Progress {
   if (!s.finished) pausedReading["unit:" + s.readingUnit] = s;
   return { ...p, pausedDaily: undefined, pausedReading, session: reconcile(p.pausedDaily, p) ?? null };
 }
+
+/** Separate a whole library's vocabulary round from each episode's round. */
+export function courseUnit(library: string | undefined, course: string) {
+  return "course-vocab/" + encodeURIComponent(library || "ethan") + "/" + course;
+}
+
+export function reviewReturn(unit?: string): import("../lib/router").Route {
+  const match = unit?.match(/^course-vocab\/([^/]+)\/(all|\d+)$/);
+  if (match) {
+    try {
+      const library = decodeURIComponent(match[1]);
+      return { page: "ethan-lesson", library: library === "ethan" ? undefined : library, vocabulary: match[2] };
+    } catch { /* Handle malformed IDs as ordinary reading units. */ }
+  }
+  return unit ? { page: "reading-preview", unit } : { page: "today" };
+}

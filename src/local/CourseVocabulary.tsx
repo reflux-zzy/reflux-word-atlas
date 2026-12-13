@@ -1,3 +1,4 @@
+import { courseUnit, enterReading, reconcile } from "../store/readingSessions";
 import { buildMixedSession } from "../store/contextReview";
 import { useSources } from "../ui/WordSources";
 import { wordIndex, resolveWordId, needsPractice } from "../store/wordRegistry";
@@ -12,7 +13,7 @@ import { LocalDictionary } from "./ngsl/LocalDictionary";
 import { VocabularyWord } from "../ui/VocabularyWord";
 import { rememberVocabulary, vocabularyItems, type VocabularyItem } from "./vocabulary";
 const labels: Record<string,string> = { peek: "偷瞄", lookup: "查词", wrong: "拼错", revised: "多次删改", manual: "主动加入", preview: "预习生词", history: "历史学习记录" };
-export function CourseVocabulary({ course, play, segments, courses, onOpenCourse, textUnits = [], wordmap = {} }: { course: string; courses?: { id: string; title: string; lessonUrl?: string }[]; textUnits?: VocabularyText[]; wordmap?: Readonly<Record<string,string>>; onOpenCourse?: (id: string) => void; segments: { label: string; indexes: number[] }[]; play: (item: { start: number; end: number; en: string }) => Promise<void> }) {
+export function CourseVocabulary({ library, course, play, segments, courses, onOpenCourse, textUnits = [], wordmap = {} }: { library?: string; course: string; courses?: { id: string; title: string; lessonUrl?: string }[]; textUnits?: VocabularyText[]; wordmap?: Readonly<Record<string,string>>; onOpenCourse?: (id: string) => void; segments: { label: string; indexes: number[] }[]; play: (item: { start: number; end: number; en: string }) => Promise<void> }) {
   const atlas = useAtlas();
   const contextSources = useSources();
   const progress = useStore((s) => s.progress);
@@ -73,14 +74,16 @@ export function CourseVocabulary({ course, play, segments, courses, onOpenCourse
     return (atlas.byId.has(id)||progress.personal?.[id]) && needsPractice(progress,id);
   });
   const selected = eligible.filter(([word]) => selection.has(word));
+  const unit = courseUnit(library, course);
+  const paused = reconcile(progress.pausedReading?.["unit:" + unit], progress);
   const startReview = (onlySelected: boolean) => {
     const chosen = onlySelected ? selected : eligible;
     const ids = [...new Set(chosen.map(([, sources]) => identity(sources[0])))];
     if (!ids.length) { setNotice("当前范围没有可生成单词题的词。词典生词可从来源重听原句。"); return; }
     const current = store.get();
-    if(current.progress.session && !current.progress.session.finished && !window.confirm("开始课程复习会替换未完成的日常练习，继续吗？")) return;
+    if (paused && !window.confirm("重新开始将替换这个生词本未完成的复习，日常练习不受影响。继续吗？")) return;
     const session = buildMixedSession(atlas, current.progress, current.settings, contextSources, { ids });
-    store.progress((p) => ({ ...p, session }));
+    store.progress(p => enterReading(p, { ...session, readingUnit: unit }));
     go({ page: "learn" });
   };
   return <section className="course-vocabulary"><h2>{courses ? "课程生词本" : "本集生词本"} · {entries.length}</h2>
@@ -97,13 +100,17 @@ export function CourseVocabulary({ course, play, segments, courses, onOpenCourse
     <p className="ngsl-count">按单词去重 · {grouped.size} 个记录 · 已掌握、语境已会可在「全部记录」查看 <span title="偷瞄、确认拼错、多次删改和主动加入会收录。旧课程单词复习及本集出现的历史学习中单词会补入；无法追溯的旧查词不会凭空补造。">ⓘ</span></p>
     {sort === "frequency" && <p className="ngsl-count">按字幕中的出现次数统计，包含常见词形，不是生词加入次数。{courses && `已读取 ${readCount}/${courses.length} 章；未读取完时统计不完整。`}</p>}
     <div className="vocabulary-review-actions">
+      {paused && <button type="button" className="btn btn-primary" onClick={() => {
+        store.progress(p => enterReading(p, paused));
+        go({ page: "learn" });
+      }}>继续生词本复习（{paused.index + 1}/{paused.steps.length}）</button>}
       <button type="button" className="btn btn-primary" disabled={!eligible.length} onClick={() => startReview(false)}>复习当前范围（{eligible.length}）</button>
       <button type="button" className="btn btn-ghost" disabled={!selected.length} onClick={() => startReview(true)}>复习选中（{selected.length}）</button>
       <button type="button" className="scene-word" onClick={() => setSelection(new Set(eligible.map(([word]) => word)))}>全选可复习词</button>
       <button type="button" className="scene-word" onClick={() => setSelection(new Set())}>清空选择</button>
     </div>
     <p className="ngsl-count">复用每日单词题型与 FSRS 排程；新词先看词卡。仅有词典的词暂不生成单词题，可重听来源原句。生词本不会因本次通过而自动移除。</p>
-    {progress.session && !progress.session.finished && <p className="ngsl-count">开始本轮会替换当前未完成的练习，已完成的作答记录保留。</p>}
+    {progress.session && !progress.session.finished && <p className="ngsl-count">日常练习已保留，退出本轮后可从首页继续。</p>}
     {notice && <p role="status">{notice}</p>}
     {!entries.length && <p className="ngsl-count">当前范围没有生词。</p>}
     <ul className={view === "grid" ? "vocabulary-cards" : "vocabulary-rows"}>

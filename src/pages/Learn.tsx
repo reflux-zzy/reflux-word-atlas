@@ -5,7 +5,7 @@ import { ContextReview } from "./ContextReview";
 import { WordSources } from "../ui/WordSources";
 import { gradePersonal } from "../store/session";
 import type { Grade } from "../store/srs";
-import { leaveReading } from "../store/readingSessions";
+import { leaveReading, reviewReturn } from "../store/readingSessions";
 import { syncLearningMilestone } from "../local/progressSyncClient";
 import { ArrowLeft, ArrowRight, Check, Lightbulb, RotateCcw, Share2, Volume2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -89,7 +89,7 @@ function Runner({ session }: { session: ActiveSession }) {
   const exit = () => {
     saveDraft.current?.();
     stopAudio();
-    go(session.readingUnit ? { page: "reading-preview", unit: session.readingUnit } : { page: "today" });
+    go(reviewReturn(session.readingUnit));
   };
   return (
     <div className="learn">
@@ -519,7 +519,7 @@ function Summary({ session }: { session: ActiveSession }) {
   const minutes = Math.max(1, Math.round(((session.finished ?? Date.now()) - session.started) / 60000));
   const done = () => {
     store.progress((p) => p.session?.readingUnit ? leaveReading(p) : ({ ...p, session: null }));
-    go(session.readingUnit ? { page: "reading-preview", unit: session.readingUnit } : { page: "today" });
+    go(reviewReturn(session.readingUnit));
   };
   const again = () => {
     const { progress, settings } = store.get();

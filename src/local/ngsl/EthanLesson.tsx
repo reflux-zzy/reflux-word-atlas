@@ -39,7 +39,8 @@ export function EthanLesson() {
   const { tracks, selectionKey, series, wordmap, coverage } = catalog;
   const [preferred, setPreferred] = useState(() => Number(readStudyValue(selectionKey)) || 1);
   useEffect(() => { setPreferred(Number(readStudyValue(selectionKey)) || 1); }, [selectionKey]);
-  const [courseVocabulary, setCourseVocabulary] = useState(false);
+  const vocabulary = route.page === "ethan-lesson" ? route.vocabulary : undefined;
+  const [courseVocabulary, setCourseVocabulary] = useState(vocabulary === "all");
   const episode = tracks.find((track) => track.studyId === preferred) ?? tracks[0];
   return (
     <div className="page ngsl-page">
@@ -68,13 +69,13 @@ export function EthanLesson() {
         与 NGSL 同拼写 {coverage.exact.toLocaleString()} 词，词形还原后覆盖 {coverage.ngslCovered.toLocaleString()} / {coverage.ngslTotal.toLocaleString()} 个词元
         {" · "}<a className="scene-word" href={catalog.coverageUrl} download>下载对照表</a>
       </p>}
-      {courseVocabulary ? <><p className="ngsl-count">汇总本课程已记录的各章生词，同一个词合并展示，学习状态共享；未打开章节的旧记录需进入对应章节后补入。</p><CourseVocabulary course="all" wordmap={wordmap} segments={[]} courses={tracks.map((t) => ({ id: String(t.studyId), title: t.title, lessonUrl: t.lessonUrl }))} play={async () => {}} onOpenCourse={(id) => { setPreferred(Number(id)); saveStudyValue(selectionKey, Number(id)); setCourseVocabulary(false); }} /></> : episode ? <EthanEpisode initialPreview={preview} key={episode.studyId} reference={episode} wordmap={wordmap} />
+      {courseVocabulary ? <><p className="ngsl-count">汇总本课程已记录的各章生词，同一个词合并展示，学习状态共享；未打开章节的旧记录需进入对应章节后补入。</p><CourseVocabulary library={library} course="all" wordmap={wordmap} segments={[]} courses={tracks.map((t) => ({ id: String(t.studyId), title: t.title, lessonUrl: t.lessonUrl }))} play={async () => {}} onOpenCourse={(id) => { setPreferred(Number(id)); saveStudyValue(selectionKey, Number(id)); setCourseVocabulary(false); }} /></> : episode ? <EthanEpisode initialVocabulary={vocabulary === String(episode.studyId)} initialPreview={preview} key={episode.studyId} reference={episode} wordmap={wordmap} />
         : <p role="status">正在读取导入课程；若尚未导入，请点击「导入音频」。</p>}
     </div>
   );
 }
 
-function EthanEpisode({ reference, wordmap, initialPreview }: { initialPreview:boolean; reference: CourseReference; wordmap: Readonly<Record<string, string>> }) {
+function EthanEpisode({ reference, wordmap, initialPreview, initialVocabulary }: { initialVocabulary:boolean; initialPreview:boolean; reference: CourseReference; wordmap: Readonly<Record<string, string>> }) {
   const atlas = useAtlas();
   const { studyId: id, lessonUrl, audioUrl, series } = reference;
   const [prepared, setPrepared] = useState<PreparedCourse>();
@@ -100,7 +101,7 @@ function EthanEpisode({ reference, wordmap, initialPreview }: { initialPreview:b
   const [audioError, setAudioError] = useState("");
   const [audioDuration, setAudioDuration] = useState<number>();
   type Mode = "passage" | "sentence" | "vocabulary" | "preview";
-  const [mode, changeMode] = useState<Mode>(initialPreview?"preview":"sentence");
+  const [mode, changeMode] = useState<Mode>(initialPreview?"preview":initialVocabulary?"vocabulary":"sentence");
   useEffect(()=>{changeMode(current=>initialPreview ? "preview" : current==="preview" ? "sentence" : current)},[initialPreview]);
   function setMode(next:Mode) {
     changeMode(next);
@@ -395,7 +396,7 @@ function EthanEpisode({ reference, wordmap, initialPreview }: { initialPreview:b
               if(position!==undefined) setStudyVersion(v=>v+1);
               setMode("sentence");
             }}/>}
-          {mode === "vocabulary" && !reviewing && <CourseVocabulary course={String(id)} wordmap={wordmap} textUnits={sentences.map((s) => ({ course: String(id), text: s.en, start: s.start }))} play={play} segments={groups.map((g) => ({ label: g.title, indexes: sentences.flatMap((s, i) => s.group === g.title ? [sentenceIndex(s, i)] : []) }))} />}
+          {mode === "vocabulary" && !reviewing && <CourseVocabulary library={reference.collectionId} course={String(id)} wordmap={wordmap} textUnits={sentences.map((s) => ({ course: String(id), text: s.en, start: s.start }))} play={play} segments={groups.map((g) => ({ label: g.title, indexes: sentences.flatMap((s, i) => s.group === g.title ? [sentenceIndex(s, i)] : []) }))} />}
           <div hidden={mode !== "sentence" || reviewing}>
             <EthanSentenceStudy key={studyVersion} {...study} active={mode === "sentence" && !reviewing} />
           </div>
