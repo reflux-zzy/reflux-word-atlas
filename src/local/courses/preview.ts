@@ -14,14 +14,14 @@ const marker = (course:string,index:number) => "word-atlas:course-preview:"+cour
 export function previewWindow(p:Progress, course:string, sentences:StudySentence[], position:number,
   completed:Partial<Record<number,string>>) {
   const rows: {sentence:StudySentence;index:number;at:number;key:string;identity:string;seen:boolean}[] = [];
-  for(let i=position;i<sentences.length && rows.length<10;i++) {
+  for(let i=position;i<sentences.length;i++) {
+    if (rows.length && sentences[i].group !== rows[0].sentence.group) break;
     if(completed[i]) continue;
     const sentence=sentences[i];
     const index=sentenceIndex(sentence,i);
     const key=marker(course,index);
     const identity=sentence.id ?? "legacy-"+index;
     const seen=readSharedStudyValue(p,key,null)===identity;
-    if(rows.length && rows[0].seen!==seen) break;
     rows.push({sentence,index,at:i,key,identity,seen});
   }
   return rows;

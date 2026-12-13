@@ -43,7 +43,8 @@ export function CoursePreview({reference,data,wordmap,enter}:{
   const mounted=useRef(true);
   useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false}},[]);
   const words=useMemo(()=>new Map(atlas.words.map(w=>[w.word.toLowerCase(),w])),[atlas]);
-  const quick=useMemo(()=>candidatesFor(course,rows,words,wordmap),[course,rows,words,wordmap]);
+  const seen = rows.every(row => row.seen);
+  const quick=useMemo(()=>candidatesFor(course,seen ? rows : rows.filter(row => !row.seen),words,wordmap),[course,rows,seen,words,wordmap]);
   const first=rows[0];
   const [deep,setDeep]=useState(!first);
   const [requested,request]=useState(!first || selected.size>0);
@@ -98,11 +99,11 @@ export function CoursePreview({reference,data,wordmap,enter}:{
     <div className="prep-head">
       <div>
         <p className="eyebrow">{reference.series} · {reference.title} · 共 {sentences.length} 句</p>
-        {deep ? <h2>{chapter ? "整集精读 · "+precise.length+" 个词与短语":"整集精读"}</h2> : first ? <h2>第 {first.at+1}–{rows[rows.length-1].at+1} 句{first.seen?" · 已预习":""}</h2> : <h2>当前位置之后没有待听写的句子</h2>}
-        <p className="muted">{deep ? (first ? "选词后从第 "+(first.at+1)+" 句继续听写。":"听写已到末尾，可返回逐句学词回顾。") : !first ? "可切换到下一章预习。" : first.seen?"已保存这段的选词，可直接继续听写。":"勾选不熟悉的词，点词查看词卡。未选的词不改变学习状态。"}</p>
+        {deep ? <h2>{chapter ? "整集精读 · "+precise.length+" 个词与短语":"整集精读"}</h2> : first ? <h2>{first.sentence.group} · 第 {first.at+1}–{rows[rows.length-1].at+1} 句{seen?" · 已预习":""}</h2> : <h2>当前位置之后没有待听写的句子</h2>}
+        <p className="muted">{deep ? (first ? "选词后从第 "+(first.at+1)+" 句继续听写。":"听写已到末尾，可返回逐句学词回顾。") : !first ? "可切换到下一章预习。" : seen?"已保存这段的选词，可直接继续听写。":"勾选不熟悉的词，点词查看词卡。未选的词不改变学习状态。"}</p>
       </div>
       <button className="btn btn-primary" disabled={locked} onClick={finish}>
-        {saving?"正在保存…":chosen.length?"收录 "+chosen.length+(first?" 词并听写":" 词并返回课程"):!first?"返回课程":deep||first.seen?"继续听写":"完成预习，去听写"}
+        {saving?"正在保存…":chosen.length?"收录 "+chosen.length+(first?" 词并听写":" 词并返回课程"):!first?"返回课程":deep||seen?"继续听写":"完成预习，去听写"}
       </button>
     </div>
     {deep && <DeepPreviewTools reference={reference} result={result} reload={reload}/>}

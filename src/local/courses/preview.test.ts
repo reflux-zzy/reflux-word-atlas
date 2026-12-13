@@ -20,11 +20,11 @@ const choices=candidatesFor("2",rows,words,{cups:"cup"});
 const meanings=new Map([["personal:dedication","奉献"]]);
 
 test("preview follows cursor, skips completed cues and deduplicates spelling variants",()=>{
-  assert.equal(rows.length,10);
+  assert.equal(rows.length,14);
   assert.equal(rows[0].at,4);
   assert.equal(rows[0].index,104);
   assert.equal(choices.length,2);
-  assert.equal(choices[0].count,20);
+  assert.equal(choices[0].count,28);
   assert.equal(choices[0].item.start,4);
   assert.equal(choices[0].item.index,104);
 });
@@ -36,8 +36,8 @@ test("confirmed previews survive reload, share the vocabulary book and cannot be
   assert.equal(saved.personal?.["personal:dedication"].meaning,"奉献");
   assert.equal(vocabularyItems(saved.studyRecords).length,2);
   assert.equal(previewWindow(saved,"2",lines,5,{})[0].seen,true);
-  assert.equal(previewWindow(saved,"2",lines,5,{}).length,9);
-  assert.equal(previewWindow(saved,"2",lines,14,{})[0].seen,false);
+  assert.equal(previewWindow(saved,"2",lines,5,{}).length,13);
+  assert.equal(previewWindow(saved,"2",lines,14,{})[0].seen,true);
   assert.equal(previewWindow(saved,"3",lines,5,{})[0].seen,false);
   assert.equal(confirmPreview(saved,rows,choices,meanings),saved);
   const result=applyLearningEvent(saved,{type:"independent-words",wordIds:["cup-id","other"]}).progress;
@@ -92,4 +92,13 @@ test("manual recognition works before enrollment and undo does not create a card
     assert.deepEqual(undone.cards,{});
     assert.equal(undone.personal?.[id],undefined);
   }
+});
+
+test("preview stops at the passage boundary and carries over old ten-line markers",()=>{
+  const split=lines.map((line,i)=>i<15?line:{...line,group:"B"});
+  const saved=confirmPreview(p,rows.slice(0,10),choices,meanings);
+  const range=previewWindow(saved,"2",split,4,{});
+  assert.equal(range.length,11);
+  assert.deepEqual(range.filter(row=>!row.seen).map(row=>row.at),[14]);
+  assert.equal(previewWindow(saved,"2",split,14,{14:"independent"})[0].at,15);
 });
