@@ -4,7 +4,7 @@ import { trackPlayback } from "../../lib/activity";
 import { Reader, ReaderRow, ReaderSize, ReaderTools } from "../../ui/Reader";
 import { sentenceState, setSentenceState } from "../courses/sentenceReviewState";
 import { CourseVocabulary } from "../CourseVocabulary";
-import { rememberVocabulary } from "../vocabulary";
+import { rememberVocabulary, vocabularyItems, vocabularyKey } from "../vocabulary";
 import { loadReadingPreferences, loadSpellingResults, readStudyValue, saveStudyValue } from "./studyStorage";
 import { sentenceIndex } from "../courses/identity";
 import { wordStatuses, setWordStatus } from "../../store/session";
@@ -154,6 +154,16 @@ function EthanEpisode({ reference, wordmap, initialPreview }: { initialPreview:b
   const [position, setPosition] = useState(0);
   const [selected, setSelected] = useState<{ index: number; paragraph?: number }>();
   const [readingLookup, setReadingLookup] = useState<{ word: string; paragraph: number }>();
+  const source = readingLookup && sentences[readingLookup.paragraph];
+  const matched = readingLookup && resolveWord(readingLookup.word.toLowerCase(), words, wordmap);
+  const readingItem = readingLookup && source && {
+    word: matched?.word ?? readingLookup.word, wordId: matched?.id, course: String(id),
+    index: sentenceIndex(source, readingLookup.paragraph), sentence: source.en,
+    start: source.start, end: source.end, reason: "manual",
+  };
+  const readingKey = readingItem && vocabularyKey(readingItem);
+  const alreadySaved = (records: typeof progress.studyRecords) =>
+    !!readingKey && vocabularyItems(records).some(item => vocabularyKey(item) === readingKey);
   const [showChinese, setShowChinese] = useState(false);
   const revealScope = useRef<HTMLDivElement>(null);
   const toggleChinese = () => setShowChinese((shown) => !shown);
@@ -463,12 +473,14 @@ function EthanEpisode({ reference, wordmap, initialPreview }: { initialPreview:b
                     {readingLookup?.paragraph === index && <div className="ethan-definition" aria-label="查词结果">
                       <div>
                         <strong lang="en">{readingLookup.word}</strong>
-                        <LocalDictionary key={readingLookup.word} word={readingLookup.word} onSaveWord={() => {
-                          const source = sentences[readingLookup.paragraph]; if (!source) return;
-                          const matched = resolveWord(readingLookup.word.toLowerCase(), words, wordmap);
-                          rememberVocabulary({ word: matched?.word ?? readingLookup.word, wordId: matched?.id, course: String(id), index: sentenceIndex(source, readingLookup.paragraph), sentence: source.en, start: source.start, end: source.end, reason: "manual" });
-                          if (matched) store.progress((p) => setWordStatus(p, matched.id, "学习中"));
-                          toast("已加入生词本");
+                        <LocalDictionary key={readingKey} word={readingLookup.word}
+                          saved={alreadySaved(progress.studyRecords)} onSaveWord={() => {
+                            if (!readingItem) return false;
+                            if (alreadySaved(store.get().progress.studyRecords)) return true;
+                            void rememberVocabulary(readingItem);
+                            if (!alreadySaved(store.get().progress.studyRecords)) return false;
+                            if (matched) store.progress((p) => setWordStatus(p, matched.id, "学习中"));
+                            return true;
                         }}
                           auto onClose={() => setReadingLookup(undefined)} />
                       </div>

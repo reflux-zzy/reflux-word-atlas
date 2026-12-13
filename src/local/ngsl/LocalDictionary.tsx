@@ -16,14 +16,16 @@ function DictionaryIllustrations({ images, word }: { images?: string[]; word: st
   </div>;
 }
 
-export function LocalDictionary({ word, auto = false, onOpen, onClose, onSaveWord, provider: initialProvider = localDictionary }: {
+export function LocalDictionary({ word, auto = false, onOpen, onClose, onSaveWord, saved, provider: initialProvider = localDictionary }: {
   word: string;
   auto?: boolean;
   onOpen?: () => void;
   onClose?: () => void;
-  onSaveWord?: () => void;
+  onSaveWord?: () => boolean;
+  saved?: boolean;
   provider?: DictionaryProvider;
 }) {
+  const [saveFailed, setSaveFailed] = useState(false);
   const [provider, setProvider] = useState(initialProvider);
   const { accent, autoplay } = useStore((state) => state.settings);
   const [requested, setRequested] = useState(auto);
@@ -70,7 +72,11 @@ export function LocalDictionary({ word, auto = false, onOpen, onClose, onSaveWor
             <Speak url={null} text={word} accent={accent} size="sm" />
           </div>
           {provider.id === "webster" && <p className="ngsl-count">英英词典 · 本词典不含中文释义，需要中文可切换朗文。</p>}
-          {onSaveWord && <button type="button" className="chip-btn" onClick={onSaveWord}>加入生词本</button>}
+          {onSaveWord && <button type="button" className={saved ? "chip-btn is-on" : "chip-btn"}
+            disabled={saved} onClick={() => setSaveFailed(!onSaveWord())}>
+            {saved ? "✓ 已加入生词本" : "加入生词本"}
+          </button>}
+          {saveFailed && !saved && <span role="alert">保存失败，请重试</span>}
           {entry === undefined && <p role="status">正在查{provider.label}…</p>}
           {entry === null && <p>该词典未配置、未找到词条或读取失败。你可以切换另一本，或<a className="scene-word"
             href={"https://dictionary.cambridge.org/search/direct/?datasetsearch=english&q=" + encodeURIComponent(word)}
