@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nextSentenceState, type SentenceReviewState } from "./sentenceReviewState";
+import { quickQueue, nextSentenceState, type SentenceReviewState } from "./sentenceReviewState";
 const active = (): SentenceReviewState => ({status:"active",days:[],lastDay:"",lastPassed:false});
 test("three distinct practice days graduate; skipped days do not break the streak", () => {
  let state = nextSentenceState(active(),true,"2026-11-01");
@@ -19,4 +19,23 @@ test("manual removal is not resurrected by automatic success or failure", () => 
  const removed: SentenceReviewState = {...active(),status:"removed"};
  assert.equal(nextSentenceState(removed,true,"2026-11-01"),removed);
  assert.equal(nextSentenceState(removed,false,"2026-11-01"),removed);
+});
+
+test("quick review retries misses once before unseen sentences and retains three-day rules", () => {
+  const day = "2026-12-15";
+  const failed = nextSentenceState(active(), false, day);
+  const repaired = nextSentenceState(failed, true, day);
+  const records: Record<string, SentenceReviewState> = {
+    a: nextSentenceState(active(), true, day), b: failed, c: active(),
+    d: { ...failed, status: "removed" }, e: { ...failed, status: "mastered" },
+  };
+  const plan = () => quickQueue(["a","c","b","b","d","e"], id => records[id]);
+  const round = plan();
+  assert.deepEqual(round.order, ["b","c"]);
+  records.b = repaired;
+  records.c = failed;
+  assert.deepEqual(round.order, ["b","c"]);
+  assert.deepEqual(plan().order, ["c"]);
+  assert.deepEqual(repaired.days, []);
+  assert.deepEqual(nextSentenceState(repaired,true,day).days, []);
 });
