@@ -43,6 +43,8 @@ export function PersonalLibrary() {
   const entries = Object.entries(personal ?? {}).sort(([, a], [, b]) => (a.card?.due ?? 0) - (b.card?.due ?? 0));
   const due = entries.filter(([id]) => needsPractice(progress, id));
   const [review, setReview] = useState(false);
+  const allChecked = candidates.length > 0 && candidates.every(([id]) => checked.includes(id));
+  const missing = candidates.filter(([id,[item]]) => checked.includes(id) && !item.wordId && !selected[id]?.trim()).length;
   const pending = review && candidates.length > 0;
   return (
     <section className="panel personal-library">
@@ -96,7 +98,10 @@ export function PersonalLibrary() {
       {pending && (
         <>
           <div className="chips collect-tools">
-          <p className="muted">核对释义后勾选，只有选中的词会加入学习。</p>
+          <p className="muted">{missing ? `已选词中有 ${missing} 个缺少释义，请填入词典释义或手动补充。` : "核对释义后勾选，只有选中的词会加入学习。"}</p>
+          <button type="button" className="btn btn-ghost" onClick={() => check(allChecked ? [] : candidates.map(([id]) => id))}>
+            {allChecked ? "取消全选" : "一键全选"}
+          </button>
           <button className="btn btn-ghost" disabled={loading} onClick={load}>
             {loading ? "正在查词…" : "填入词典释义"}
           </button>
@@ -105,7 +110,7 @@ export function PersonalLibrary() {
             disabled={
               loading ||
               !checked.length ||
-              candidates.some(([id, [item]]) => checked.includes(id) && !item.wordId && !selected[id]?.trim())
+              missing > 0
             }
             onClick={() => {
               store.progress((p) =>
@@ -123,14 +128,16 @@ export function PersonalLibrary() {
           </div>
           <div className={grid?"vocabulary-cards":""}>
           {candidates.map(([id, [item]]) => (
-            <div className={grid?"vocabulary-card":"collect-row candidate"} key={id}>
-              {grid && <VocabularyWord grid word={item.word} entry={atlas.byId.get(id)} meaning={atlas.byId.get(id)?.zh || selected[id] || "查看本地词典"} onOpen={()=>openCard(id,item.word)}/>}
-              <div className="chips">
+            <div className={(grid?"vocabulary-card":"collect-row candidate")+" candidate-choice"} key={id}>
+              <label className="candidate-check">
                 <input
                   type="checkbox" aria-label={"选择 "+item.word}
                   checked={checked.includes(id)}
                   onChange={(e) => check(e.target.checked ? [...checked, id] : checked.filter((key) => key !== id))}
-                />{" "}
+                />
+              </label>
+              {grid && <VocabularyWord grid word={item.word} entry={atlas.byId.get(id)} meaning={atlas.byId.get(id)?.zh || selected[id] || "查看本地词典"} onOpen={()=>openCard(id,item.word)}/>}
+              <div className="chips">
                 {!grid && <button className="library-term" onClick={()=>openCard(id,item.word)}>{item.word}</button>} <small className="muted">{item.wordId ? "图鉴 · " : ""}
                 {({ preview: "预习", peek: "提示", wrong: "拼错", lookup: "查词", revised: "删改", manual: "手动" } as Record<string, string>)[
                   item.reason
