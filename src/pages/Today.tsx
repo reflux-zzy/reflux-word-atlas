@@ -187,6 +187,17 @@ export function Today() {
           </div>
         </div>
       </section>
+      {!!progress.excludedClozeTerms?.length && (
+        <details className="panel">
+          <summary style={{cursor:"pointer"}}>语境填空已排除（{progress.excludedClozeTerms.length}）</summary>
+          <div className="chips">
+            {progress.excludedClozeTerms.map(term =>
+              <button key={term} className="btn btn-ghost" onClick={() => store.progress(p => ({
+                ...p, excludedClozeTerms: p.excludedClozeTerms?.filter(word => word !== term)
+              }))}>恢复 {term}</button>)}
+          </div>
+        </details>
+      )}
       <section className="panel activity-panel" aria-label="今日学习统计">
         <div><h3>正式学习</h3><b>{doneToday} 词次</b><small>新词 {today?.n??0} · 复习 {Math.max(0,doneToday-(today?.n??0))}</small></div>
         <div><h3>语言输入</h3><b>浏览 {read} 词</b><small>收听 {Math.floor(seconds/60)} 分 {seconds%60} 秒</small></div>

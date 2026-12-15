@@ -6,7 +6,7 @@ import { audioLibraryTrackPath } from "../local/audioLibrary";
 import { previewAudioUrl } from "../local/readingPreview";
 import { useAudioCollections } from "../local/useAudioCollections";
 import { canonical, submitPersonal, type ContextQuestion } from "../store/contextReview";
-import { answer, advance, gradeFor } from "../store/session";
+import { answer, advance, filterRemaining, gradeFor } from "../store/session";
 import { store, useStore, type ActiveSession } from "../store/store";
 import { Speak } from "../ui/Speak";
 import { SentenceText } from "../ui/SentenceText";
@@ -39,6 +39,19 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
     };
     return ()=>{saveDraft.current=null};
   },[session,saveDraft,pending,index,elapsed,hint,value,draft?.revisited]);
+
+  function excludeTerm() {
+    if (store.get().progress.session !== session) return;
+    stopAudio();
+    const term = canonical(q.term);
+    const remaining = pending ? session : filterRemaining(session, other => other.id !== step.id);
+    store.progress(p => ({
+      ...p,
+      excludedClozeTerms: [...new Set([...(p.excludedClozeTerms ?? []), term])],
+      session: remaining ?? session,
+    }));
+    if (!remaining || remaining === session) advance(elapsed());
+  }
 
   function submit(skip=false) {
     if (store.get().progress.session!==session || step.kind==="intro") return;
@@ -83,6 +96,8 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
         <button type="button" className="btn btn-ghost" disabled={hint} onClick={()=>{setHint(true);input.current?.focus()}}>提示</button>
         <button type="button" className="scene-word" onClick={()=>submit(true)}>不会</button>
       </>}
+      {!q.mode && <button type="button" className="btn btn-ghost" onClick={excludeTerm}
+        title="仅跳过这个词的原文填空，可在今日页恢复">太简单，不再考</button>}
       <button key={String(!!pending)} type="submit" autoFocus={!!pending} className="btn btn-primary" disabled={!pending&&!value.trim()}>{pending?"继续":"提交"}</button>
     </footer>
   </form>;

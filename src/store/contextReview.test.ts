@@ -88,3 +88,13 @@ test("listening choices are stable, unique and grade only the due personal card"
   const wrong=submitPersonal({...p,session:listen},listen,"decision",1400,false,0.9);
   assert.equal(wrong.session?.graded[id],Rating.Again);
 });
+
+test("excluded cloze terms survive reload and leave other words in the same sentence available",()=>{
+  const atlas={byId:new Map([["a",{word:"And"}],["b",{word:"in"}]]),words:[]} as unknown as Atlas;
+  const sentence="and we live in English";
+  const p=sanitizeProgress({...emptyProgress("test"),excludedClozeTerms:["and"],
+    readingSources:{"source:a":{id:"a",unit:"test",sentence},"source:b":{id:"b",unit:"test",sentence}}},"test");
+  const ids=["a","b"];
+  assert.deepEqual([...questionsFor(atlas,p,ids,new Map()).keys()],["b"]);
+  assert.equal(questionsFor(atlas,{...p,excludedClozeTerms:[]},ids,new Map()).size,2);
+});

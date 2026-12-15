@@ -64,6 +64,7 @@ export interface Progress {
   session: ActiveSession | null;
   pausedDaily?: ActiveSession;
   pausedReading?: Record<string, ActiveSession>;
+  excludedClozeTerms?: string[];
   readingSources?: Record<string, { id: string; unit: string; sentence: string; audio?: PreviewAudioClip }>;
   personal?: Record<string, { term: string; meaning: string; sentence?: string; paused?: boolean; changed?: number; card?: CardState }>;
   /** Rolling list of recent mistakes, newest first. */
@@ -228,6 +229,8 @@ export function sanitizeProgress(v: unknown, datasetId: string): Progress {
           num(t.at, 0) && ["word", "sentence", "dictation"].includes(t.mode as string) && num(t.items, 0) && num(t.wpm, 0, 400) && num(t.accuracy, 0, 100),
       )
       .slice(-500);
+  if (Array.isArray(v.excludedClozeTerms))
+    out.excludedClozeTerms = v.excludedClozeTerms.filter((word): word is string => typeof word === "string" && !!word.trim());
   if (isObj(v.readingSources)) {
     out.readingSources = {};
     for (const [key, row] of Object.entries(v.readingSources)) {

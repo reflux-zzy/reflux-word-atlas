@@ -30,6 +30,7 @@ export function cloze(sentence:string, term:string) {
 }
 
 export function questionsFor(atlas:Atlas,p:Progress,ids:string[],groups:ReadonlyMap<string,VocabularyItem[]>) {
+  const excluded = new Set(p.excludedClozeTerms);
   const questions = new Map<string,ContextQuestion>();
   const reading = new Map<string,NonNullable<Progress["readingSources"]>[string][]>();
   for (const row of Object.values(p.readingSources ?? {})) {
@@ -41,7 +42,7 @@ export function questionsFor(atlas:Atlas,p:Progress,ids:string[],groups:Readonly
     const ref = atlas.byId.get(id);
     const item = p.personal?.[id];
     const term = ref?.word ?? item?.term;
-    if (!term) continue;
+    if (!term || excluded.has(canonical(term))) continue;
     const meaning = ref?.zh ?? item?.meaning ?? "";
     for (const row of groups.get(id) ?? []) {
       const prompt = cloze(row.sentence,term);
