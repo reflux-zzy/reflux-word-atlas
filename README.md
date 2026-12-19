@@ -4,7 +4,7 @@
 
 Reflux 是基于 [词光 Word Atlas](https://github.com/designfuchen/word-atlas) 的本地英语学习版。原版提供插图词卡、发音和间隔复习。这个版本把学习起点扩展到了**你自己的音频、字幕和读物**。听写时卡住的词可以带着原句进入每日复习。
 
-[English](README.en.md) · [本地运行](#本地运行) · [可选组件](#还需要装什么) · [导入课程](#导入自己的课程) · [换电脑继续学习](#换电脑继续学习) · [快捷键](#快捷键与交互)
+[English](README.en.md) · [完整功能回顾](CHANGELOG.md) · [提交索引](CHANGELOG.md#提交索引) · [本地运行](#本地运行) · [可选组件](#还需要装什么) · [导入课程](#导入自己的课程) · [换电脑继续学习](#换电脑继续学习) · [快捷键](#快捷键与交互)
 
 ![逐句听写中，I left my 已拼对，当前正在输入 bas](docs/assets/reflux-dictation.png)
 
@@ -103,6 +103,8 @@ npm run preview -- --configLoader runner --host 127.0.0.1 --port 5188
 
 无需额外课程或词典即可使用公开图鉴、NGSL、每日学习等功能；课程可自行导入。首次使用建议先从「今日」完成一组词卡。想体验完整流程，再导入一段带字幕的录音。
 
+想进一步了解 [错句下次怎么练](CHANGELOG.md#听写与错句)、[预习选过的词拼对后怎么算](CHANGELOG.md#单词与记忆)，或 [如何回听同一个词的不同原句](CHANGELOG.md#阅读与查词)？这些细节收在功能回顾里。
+
 ## 还需要装什么
 
 **只想试用，装好 Node.js 就可以开始。** 图鉴、NGSL、每日复习、打字练习都随项目提供。用自己的音频和字幕做听写、快速预习、分段阅读也不需要模型。其余功能按需添加。
@@ -117,7 +119,7 @@ npm run preview -- --configLoader runner --host 127.0.0.1 --port 5188
 | 换电脑继续 | [Git](https://git-scm.com/downloads)、GitHub 私有仓库和 SSH 授权 | 两台电脑分别启用，检查最近同步时间 |
 
 <details>
-<summary>本地语音 · Kokoro 需要怎样的服务？</summary>
+<summary>本地语音 · Kokoro 接口与可复制的 Codex 接入提示词</summary>
 
 词光提供播放端。模型文件、推理环境和 HTTP 服务需要单独准备。仓库目前没有一键安装包，下面给出自建服务的对接要求。**仅下载模型不会启动朗读**，已有的语音服务也需核对路径、参数和返回格式。
 
@@ -125,6 +127,23 @@ npm run preview -- --configLoader runner --host 127.0.0.1 --port 5188
 - `GET /v1/voices` 返回音色、缓存字节数和加载状态，例如 `{"voices":["af_heart"],"bytes":0,"loaded":false}`。
 - `POST /v1/speech` 接收 JSON，例如 `{"text":"I left my basket by the river.","voice":"af_heart","speed":1}`，返回可播放的 WAV。缓存由语音服务维护。
 - Windows 启动脚本会尝试运行项目同级目录中的 `Kokoro/start.ps1`。该脚本不随本仓库分发。自行启动兼容服务也可以。
+
+**想让 Codex 帮你接入？** 在自己的电脑上打开词光项目，复制下面这段提示词。语音服务独立安装和维护，词光仓库只提供客户端。
+
+```text
+请帮我给本机的 Reflux Word Atlas 接入独立的 Kokoro 英文朗读服务。
+先读 src/lib/kokoro.ts、src/lib/audio.ts、src/ui/VoiceSettings.tsx 和 start-local.ps1，
+核对当前接口、端口、已有服务、模型及缓存。优先复用现有环境，缺少时说明依赖、下载来源和大小。
+不要修改词光仓库。请在仓库外独立配置服务或适配器，只监听 127.0.0.1:5197，
+允许 http://127.0.0.1:5188 和 http://localhost:5188 的跨域请求及预检，不上传文本。
+GET /v1/voices 返回真实状态，格式如 {"voices":["af_heart"],"bytes":0,"loaded":false}。
+POST /v1/speech 接收 {"text":"I left my basket by the river.","voice":"af_heart","speed":1}，
+返回可播放的 WAV。优先 CPU 按需加载，资源允许时用 FP32，默认 af_heart。
+按模型版本、音色、语速和文本区分磁盘缓存，处理无效输入、超时和合成失败。
+Windows 可在词光同级的 Kokoro 目录提供可重复启动的 start.ps1，保留已有启动配置。
+请实测音色列表、合成、重复请求命中缓存，以及词光「我的」里的试听。
+列出验证结果、未验证项、启动和停止方法、日志及缓存位置。
+```
 
 </details>
 

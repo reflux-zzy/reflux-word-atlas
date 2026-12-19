@@ -2,7 +2,7 @@
 
 **Turn a sentence you heard into tomorrow’s spelling practice.** Reflux builds on the illustrated dictionary and spaced repetition in [Word Atlas](https://github.com/designfuchen/word-atlas). Bring your own recordings, timed subtitles and reading material. Words you struggle with can return in the sentences where you first encountered them.
 
-[中文说明](README.md) · [Installation](#run-locally) · [Changelog](CHANGELOG.md)
+[中文说明](README.md) · [Installation](#run-locally) · [Feature guide and history (中文)](CHANGELOG.md) · [Kokoro setup prompt (中文)](README.md#还需要装什么)
 
 ![A learner spelling “I left my basket by the river” one word at a time](docs/assets/reflux-dictation.png)
 
