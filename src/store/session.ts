@@ -280,3 +280,14 @@ export function sessionStats(s: ActiveSession) {
 
 export const masteredCount = (p: Progress) =>
   new Set([...p.ngslKnown, ...Object.keys(p.cards).filter((id) => isMastered(p.cards[id]))]).size;
+
+export function stepBreakdown(session: ActiveSession) {
+  let previews = 0, retries = 0;
+  const personal = new Set<string>();
+  for (const step of session.steps) {
+    if (step.kind === "intro" || (step.kind === "reading-card" && !step.assess)) previews++;
+    else if ("retry" in step && step.retry) retries++;
+    else if (step.kind === "reading-card") personal.add(step.id);
+  }
+  return { previews, retries, first: session.steps.length - previews - retries, personal: personal.size };
+}

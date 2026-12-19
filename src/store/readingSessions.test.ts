@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { courseUnit, reviewReturn, enterReading, leaveReading, reconcile } from "./readingSessions";
 import { defaultSettings, emptyProgress, sanitizeProgress, store, type ActiveSession } from "./store";
-import { setManualKnown, advance, previousStep, gradeFor } from "./session";
+import { stepBreakdown, setManualKnown, advance, previousStep, gradeFor } from "./session";
 import { mergeProgressBackups, parseProgressBackup } from "./mergeBackup";
 import { Rating, review } from "./srs";
 
@@ -122,4 +122,13 @@ test("course rounds survive reload, pause and completion without replacing daily
   const done = leaveReading(enterReading(paused, { ...saved, finished: 100 }));
   assert.deepEqual(done.session, daily);
   assert.equal(done.pausedReading?.["unit:" + unit], undefined);
+});
+
+test("summary counts personal assessments once and distinguishes previews and retries", () => {
+  const session: ActiveSession = { ...daily, steps: [
+    {kind:"intro",id:"a"}, {kind:"spell",id:"a"},
+    {kind:"reading-card",id:"personal:b",assess:true,word:{term:"b",meaning:"乙"}},
+    {kind:"meaning",id:"a",retry:true},
+  ] };
+  assert.deepEqual(stepBreakdown(session),{previews:1,first:2,retries:1,personal:1});
 });

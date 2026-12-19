@@ -1,3 +1,4 @@
+import { stepBreakdown } from "../store/session";
 import { canonical, submitPersonal } from "../store/contextReview";
 import { SpellingSlots } from "./SpellingSlots";
 import { buildMixedSession } from "../store/contextReview";
@@ -101,7 +102,7 @@ function Runner({ session }: { session: ActiveSession }) {
         <div className="learn-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={session.index}>
           <span style={{ width: `${(session.index / total) * 100}%` }} />
         </div>
-        <span className="learn-count">
+        <span className="learn-count" title="当前步骤 / 总步骤（含看卡和重练）">
           {session.index + 1}
           <small>/{total}</small>
         </span>
@@ -608,8 +609,15 @@ function Summary({ session }: { session: ActiveSession }) {
   }, []);
   const stats = sessionStats(session);
   const readingCards = session.steps.filter((step) => step.kind === "reading-card" && !step.assess).length;
-  const words = [...new Set(session.steps.map((s) => s.id))].map((id) => atlas.byId.get(id)!).filter(Boolean);
-  const wrong = words.filter((w) => session.graded[w.id] === Rating.Again);
+  const counts = stepBreakdown(session);
+  const personal = useStore(s => s.progress.personal);
+  const words = [...new Map(session.steps.map(step => [step.id, step])).values()].flatMap(step => {
+    const ref = atlas.byId.get(step.id);
+    const item = step.kind === "reading-card" ? step.word : personal?.[step.id];
+    if (!ref && !item) return [];
+    return [{ id: step.id, ref, word: ref?.word ?? item!.term, zh: ref?.zh ?? item!.meaning }];
+  });
+  const wrong = words.filter((w) => (w.ref || personal?.[w.id]) && session.graded[w.id] === Rating.Again);
   const minutes = Math.max(1, Math.round(((session.finished ?? Date.now()) - session.started) / 60000));
   const done = () => {
     store.progress((p) => p.session?.readingUnit ? leaveReading(p) : ({ ...p, session: null }));
@@ -617,13 +625,18 @@ function Summary({ session }: { session: ActiveSession }) {
   };
   const again = () => {
     const { progress, settings } = store.get();
-    store.progress((p) => ({ ...p, session: { ...buildSession(atlas, progress, settings, { ids: wrong.map((w) => w.id) }), readingUnit: session.readingUnit } }));
+    const round = buildSession(atlas, progress, settings, { ids: wrong.map(w => w.id) });
+    const contexts = Object.fromEntries(wrong.flatMap(w => {
+      const question = session.contexts?.[w.id];
+      return !w.ref && question ? [[w.id, question]] : [];
+    }));
+    store.progress(p => ({ ...p, session: { ...round, contexts, readingUnit: session.readingUnit } }));
   };
   return (
     <div className="learn summary">
       <div className="summary-card">
         <div className="summary-sky">
-          <Galaxy mode="mini" highlight={words.map((w) => w.id)} ignite />
+          <Galaxy mode="mini" highlight={words.filter(w => w.ref).map(w => w.id)} ignite />
           <p>{readingCards ? `已看 ${readingCards} 张预习词卡` : `本轮作答 ${stats.total} 个词`}</p>
         </div>
         <p className="eyebrow">这一程结束了</p>
@@ -651,12 +664,16 @@ function Summary({ session }: { session: ActiveSession }) {
             </div>
           </dl>
         </div>
+        <p className="summary-note">
+          共 {session.steps.length} 步 · 看卡 {counts.previews} 次 · 首练 {counts.first} 次 · 重练 {counts.retries} 次
+          {counts.personal > 0 && <><br />本轮含 {counts.personal} 个个人词，已计入新词或复习</>}
+        </p>
         <ul className="summary-words">
           {words.map((w) => (
             <li key={w.id} className={session.graded[w.id] === Rating.Again ? "is-wrong" : ""}>
-              <Illustration src={atlas.img(w, "thumb")} word={w.word} topic={w.topic} />
+              <Illustration src={w.ref ? atlas.img(w.ref, "thumb") : null} word={w.word} topic={w.ref?.topic} />
               <span lang="en">{w.word}</span>
-              <small>{w.zh}</small>
+              <small>{!w.ref && "个人词 · "}{w.zh}</small>
             </li>
           ))}
         </ul>
