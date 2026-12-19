@@ -11,12 +11,12 @@ export function About() {
       <header className="about-hero">
         <img src={`${BASE}brand/og.webp`} alt="" />
         <div>
-          <p className="eyebrow">Reflux · 基于词光的场景听写版</p>
-          <h1 className="display">在语境里，找到真正要学的词。</h1>
+          <p className="eyebrow">Reflux Word Atlas · 词光</p>
+          <h1 className="display">把听过的句子，变成复习题。</h1>
           <p className="lede">
-            基于原版词光的 {atlas.count.toLocaleString()} 个词条、插图和发音，用场景听写快速筛出不熟悉的词，再通过词卡、例句和每日复习继续学习。会的词记下来，需要学的词留下来。
+            听写时拼对了 basket，却没听懂它在句子里的意思？预习时把它选为生词，拼对后它仍会留在生词本。等到复习时，你还有机会听着那句原声，把 basket 填回去。
           </p>
-          <p className="lede">保留原项目的图鉴与 FSRS 学习能力，增加课程导入、嵌套查词、阅读和私人进度同步。代码采用 MIT，上游开放词库采用 CC BY 4.0；第三方课程与词典不包含在公开包中。</p>
+          <p className="lede">原版词光提供 {atlas.count.toLocaleString()} 个图鉴词条、插图、发音和 FSRS 间隔复习。Reflux 把你的录音、字幕和读物接进同一套学习进度。</p>
           <div className="about-actions">
             <a className="btn btn-primary" href={REPO_URL} target="_blank" rel="noreferrer">
               <Github size={18} /> 本版源码与说明
@@ -33,35 +33,22 @@ export function About() {
 
       <div className="about-grid">
         <section className="panel about-local-features" aria-labelledby="local-features">
-          <h2 id="local-features">这个版本新增了什么</h2>
+          <h2 id="local-features">从一段材料开始</h2>
           <ul className="feature-list">
-            <li><b>用听写筛出生词。</b>原声逐句播放，拼对自动进入下一词；偷瞄、查尚未拼出的词和确认的错误可进入学习中。NGSL、场景、图鉴与每日学习共享单词状态。</li>
-            <li><b>从一句话继续查下去。</b>单击英文单词打开词卡，释义与例句还能嵌套查词；没有词卡时可用自行配置的本地词典。图片支持放大，词形带语法标签。</li>
-            <li><b>带着重点阅读。</b>调整字号，标出学习中单词与未独立拼对的句子，跟随当前播放句；收藏喜欢的句子，再从收藏回到原文。</li>
-            <li><b>导入自己的课程。</b>多段音频搭配同名 SRT／JSON 字幕生成课程；保留原字幕边界，也可选择有长度限制的相邻字幕合并。词卡能检索这些音频里的真实语境。</li>
-            <li><b>看得见练习成果。</b>查看已完成句子、练习时间、独立完成和提示情况；整句复习复用听写，单词继续按 FSRS 巩固。</li>
-            <li><b>换电脑接着学。</b>对当前浏览器启用私人 GitHub 进度仓库，自动拉取、合并、上传并应用。个人进度和课程资源与公开源码分开。</li>
+            <li><b>01　预习这一段</b>导入音频和对应的 SRT 或 JSON 字幕，或先听内置场景。课程从上次听写的位置提取本段词汇，跳过已完成的句子。快速预习在本地完成，也可加载准备好的精读材料。</li>
+            <li><b>02　听写，找出卡住的地方</b>逐词拼写，随时重听、偷瞄或查词。练完一段看独立完成和提示情况。下次用快速巩固先练错句，再接着往下走，也可以按间隔复习。</li>
+            <li><b>03　回到原文</b>在分段阅读或章节正文里点词查义、切换译文、收藏好句。从词卡检索导入的音频，连着前后两句听。缺少原声时，可选接入本地 Kokoro 朗读。</li>
+            <li><b>04　让生词回到今天的复习里</b>图鉴外的词补齐释义后也能进入个人词库。到期时可以看释义拼写、听音辨词，或用原句填空。答错后，字母格会标出错写、漏写和多写。</li>
           </ul>
-          <a className="link" href={`${REPO_URL}#readme`} target="_blank" rel="noreferrer">阅读本版 README · 安装与使用 <ArrowUpRight size={14} /></a>
+          <a className="link" href={REPO_URL + "/blob/main/CHANGELOG.md"} target="_blank" rel="noreferrer">查看功能细节与更新历史 <ArrowUpRight size={14} /></a>
         </section>
         <section className="panel">
-          <h3 className="eyebrow">为什么记得住</h3>
+          <h3 className="eyebrow">不同入口，进度怎么算？</h3>
           <ul className="feature-list">
-            <li>
-              <b>先看见。</b>用词卡中的插图和例句建立联系，再回到真实语境中理解。
-            </li>
-            <li>
-              <b>再想起。</b>选义、看图补句、听音辨词、拼写，从认得走到会写。
-            </li>
-            <li>
-              <b>间隔复习。</b>FSRS 根据作答记录估计记忆状态，安排后续复习。
-            </li>
-            <li>
-              <b>分数诚实。</b>只算第一次作答。答错的词会换个题型再见一面，但不会抬高正确率。
-            </li>
-            <li>
-              <b>进度由你管理。</b>默认保存在浏览器，可导出备份，也可自行启用私人 GitHub 仓库同步；音频和词典不会随进度上传。
-            </li>
+            <li><b>一个词，一份记忆。</b>图鉴、NGSL、课程和阅读共享对应词条的学习状态。符合条件的词独立拼对后可标为「语境已会」，不占每日新词额度。</li>
+            <li><b>随时换个练法。</b>本集和整门课的生词可以分别勾选复习。中途去练课程或阅读词汇，回来还能接着做未完成的日常练习。</li>
+            <li><b>只看第一次答得怎样。</b>看卡、首次作答和重练分开统计。错后重练不会提高首次正确率，所以做题步数可能多于单词数。</li>
+            <li><b>在「今日」看投入。</b>阅读和收听、听写输出、正式单词学习分别记录。FSRS 根据作答表现安排下次复习。</li>
           </ul>
         </section>
 
@@ -101,7 +88,7 @@ export function About() {
             <div><dt><kbd>·</kbd> / <kbd>`</kbd></dt><dd>词卡与阅读区切换中文</dd></div>
             <div><dt>单击单词</dt><dd>英文释义、例句与课程中继续查词</dd></div>
           </dl>
-          <h3 className="eyebrow about-shortcut-heading">场景听写</h3>
+          <h3 className="eyebrow about-shortcut-heading">课程听写</h3>
           <dl className="keys">
             <div><dt><kbd>Tab</kbd></dt><dd>在听写输入框中重听当前句</dd></div>
             <div><dt><kbd>·</kbd> / <kbd>`</kbd></dt><dd>在词格中按住偷瞄，松开隐藏</dd></div>
@@ -115,20 +102,18 @@ export function About() {
         <section className="panel">
           <h3 className="eyebrow">内容从哪里来</h3>
           <p className="muted">
-            释义、例句、搭配和提示由大语言模型按统一的词典规范重新撰写；插画由图像模型按统一画风逐词绘制；发音和朗读由 ElevenLabs 合成（英音 Alice，美音 Sarah）。所有内容都经过结构和一致性的自动校验，但没有逐条人工审校。看到错的地方，欢迎在 GitHub 提 Issue，或者直接改数据提 PR。
+            原版图鉴的释义、例句、搭配和提示由大语言模型按统一的词典规范重新撰写；插画由图像模型按统一画风逐词绘制；发音和朗读由 ElevenLabs 合成（英音 Alice，美音 Sarah）。所有内容都经过结构和一致性的自动校验，但没有逐条人工审校。看到错的地方，欢迎在 GitHub 提 Issue，或者直接改数据提 PR。
           </p>
-          <p className="muted">词光不是官方雅思词表，也不承诺提分。它只想把背单词这件事，做得好看一点、扎实一点。</p>
+          <p className="muted">代码采用 MIT 许可，上游开放词库采用 CC BY 4.0 许可。第三方课程和词典需自行准备。</p>
         </section>
 
         <section className="panel">
-          <h3 className="eyebrow">给开发者</h3>
-          <p className="muted">
-            <code>data/word-atlas.json</code> 和 <code>.csv</code> 是完整词库；<code>public/atlas</code> 里是网页用的分块数据、插画和音频。拿去做 Anki 牌组、背词小程序、浏览器插件，或者 AI 应用的评测集，署名即可。
-          </p>
+          <h3 className="eyebrow">进度保存在这里</h3>
+          <p className="muted">学习进度默认保存在当前浏览器，可导出备份。换电脑时，也可以自行启用私人 GitHub 仓库同步。来源记录可能含原句片段，课程音频、完整字幕和本地词典需要另行迁移。</p>
           <a className="link" href={`${REPO_URL}#readme`} target="_blank" rel="noreferrer">
             阅读本版 README <ArrowUpRight size={14} />
           </a>
-          <p className="muted">本地课程、词典和私人进度需要在自己的电脑上配置。公开仓库不附带 Ethan 原声、字幕、朗文词典或任何人的学习记录。</p>
+
         </section>
       </div>
       <p className="colophon">
