@@ -1,6 +1,12 @@
 # Reflux Word Atlas · 词光
 
-**Turn a sentence you heard into a future spelling exercise.** Reflux builds on the illustrated dictionary and spaced repetition in [Word Atlas](https://github.com/designfuchen/word-atlas). Bring your own recordings, timed subtitles and reading material. Words you struggle with can return in the sentences where you first encountered them.
+**Learn from what you love. Focus on the words you still need.**
+
+Practice dictation with a subtitled podcast or pick out unfamiliar words before reading the next chapter of a novel. **Your vocabulary progress follows you from one lesson to the next.**
+
+Hide words you already know during preview. Revisit a word you needed help spelling in the sentence where you heard it. Each word can keep examples from several sources while sharing one review schedule.
+
+Reflux connects preview, dictation and reading with the illustrated cards, audio and spaced repetition of [Word Atlas](https://github.com/designfuchen/word-atlas).
 
 [中文说明](README.md) · [Installation](#run-locally) · [Feature guide and history (中文)](CHANGELOG.md) · [Kokoro setup prompt (中文)](README.md#还需要装什么)
 
@@ -8,7 +14,7 @@
 
 **No recording handy?** After [local setup](#run-locally), open 材料 → 词光场景 → 做早餐. Play the breakfast dialogue with 播放整段, then reveal the transcript with 显示原文. All five built-in dialogues work without a model or an external dictionary.
 
-## Follow a word through a lesson
+## Review a tricky word in the sentence where you heard it
 
 1. **Preview the next passage.** Open 材料 → 课程 and import matching files such as `01.mp3` and `01.srt`. See the [sample SRT](README.md#导入自己的课程). If the subtitles split a sentence into fragments, enable 合并相邻字幕 during import. Quick preview extracts words locally from the remaining lines in the current passage. Select *basket* to keep it in your study plan even if you spell it correctly a minute later.
 2. **Listen and type.** Press Tab to replay. Hold the backtick key to peek. Words you needed help with retain their source. A successful independent attempt can keep an unfamiliar word out of the new-word queue.

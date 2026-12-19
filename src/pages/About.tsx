@@ -12,11 +12,11 @@ export function About() {
         <img src={`${BASE}brand/og.webp`} alt="" />
         <div>
           <p className="eyebrow">Reflux Word Atlas · 词光</p>
-          <h1 className="display">把听过的句子，变成复习题。</h1>
+          <h1 className="display">用你喜欢的材料，学真正不会的英语。</h1>
           <p className="lede">
-            听写时拼对了 basket，却没听懂它在句子里的意思？预习时把它选为生词，拼对后它仍会留在生词本。等到复习时，你还有机会听着那句原声，把 basket 填回去。
+            用带字幕的播客逐句听写，读小说前先挑出生词。换了材料，单词的学习进度也跟着你走。预习时可以隐藏认识的词，听写时卡住的词还能放回原句里复习。
           </p>
-          <p className="lede">原版词光提供 {atlas.count.toLocaleString()} 个图鉴词条、插图、发音和 FSRS 间隔复习。Reflux 把你的录音、字幕和读物接进同一套学习进度。</p>
+          <p className="lede">原版词光提供 {atlas.count.toLocaleString()} 个图鉴词条、插图、发音和 FSRS 间隔复习。Reflux 让同一个词保留不同材料里的原句，共用一份记忆记录。</p>
           <div className="about-actions">
             <a className="btn btn-primary" href={REPO_URL} target="_blank" rel="noreferrer">
               <Github size={18} /> 本版源码与说明
