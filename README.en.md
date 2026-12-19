@@ -2,7 +2,7 @@
 
 **Learn from what you love. Focus on the words you still need.**
 
-Practice dictation with a subtitled podcast or pick out unfamiliar words before reading the next chapter of a novel. **Your vocabulary progress follows you from one lesson to the next.**
+Reflux runs locally and saves progress in your browser by default. Practice dictation with a subtitled podcast or pick out unfamiliar words before reading the next chapter of a novel. **Your vocabulary progress follows you from one lesson to the next.**
 
 Hide words you already know during preview. Revisit a word you needed help spelling in the sentence where you heard it. Each word can keep examples from several sources while sharing one review schedule.
 
@@ -16,7 +16,7 @@ Reflux connects preview, dictation and reading with the illustrated cards, audio
 
 ## Review a tricky word in the sentence where you heard it
 
-1. **Preview the next passage.** Open 材料 → 课程 and import matching files such as `01.mp3` and `01.srt`. See the [sample SRT](README.md#导入自己的课程). If the subtitles split a sentence into fragments, enable 合并相邻字幕 during import. Quick preview extracts words locally from the remaining lines in the current passage. Select *basket* to keep it in your study plan even if you spell it correctly a minute later.
+1. **Preview the next passage.** Open 材料 → 课程 and import matching files such as `01.mp3` and `01.srt`. See the [sample SRT](README.md#导入自己的课程). If the subtitles split a sentence into fragments, enable 合并相邻字幕 during import. Quick preview extracts words locally from the remaining lines in the current passage. Select *basket* so spelling it correctly a minute later won’t mark it as known. If a word outside the atlas has no definition, look for it under 个人词库 → 待确认 and add a meaning to enable word review.
 2. **Listen and type.** Press Tab to replay. Hold the backtick key to peek. Words you needed help with retain their source. A successful independent attempt can keep an unfamiliar word out of the new-word queue.
 3. **Read for meaning.** Switch to passage view, replay a line, look up a word or bookmark a sentence. Search the recordings for other examples of the same word and listen to the surrounding lines.
 4. **Recall the word later.** A review might ask you to fill in “I left my ______ by the river.” The spelling feedback shows missing, extra and incorrect letters. The example below shows why *baskit* needs an *e*.
