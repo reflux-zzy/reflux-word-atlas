@@ -1,6 +1,6 @@
 import { localReader } from "../lib/kokoro";
 import { Volume2, LoaderCircle, Square } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { play } from "../lib/audio";
 import { toast } from "./Toast";
 
@@ -14,6 +14,8 @@ export function Speak({
   className = "",
   kbd,
   range,
+  autoPlay = false,
+  onHeard,
 }: {
   url: string | null;
   text: string;
@@ -23,6 +25,8 @@ export function Speak({
   rate?: number;
   className?: string;
   kbd?: string;
+  autoPlay?: boolean;
+  onHeard?: () => void;
   range?: { start: number; end: number };
 }) {
   const [phase, setPhase] = useState<"idle" | "waiting" | "playing">("idle");
@@ -35,8 +39,9 @@ export function Speak({
     },
     [text, url],
   );
-  const run = async (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const started = useRef(false);
+  const run = useCallback(async () => {
+    started.current = true;
     if (task.current) {
       task.current.abort();
       return;
@@ -45,8 +50,10 @@ export function Speak({
     task.current = request;
     setPhase("waiting");
     try {
-      const result = await play(url, text, accent, rate, undefined, request.signal, range, !range, true, () =>
-        setPhase("playing"),
+      const result = await play(url, text, accent, rate, onHeard, request.signal, range, !range, true, () => {
+          setPhase("playing");
+          onHeard?.();
+        },
       );
       if (result === "unsupported") toast("没有可用的本机英文语音。", "warn");
       if (result === "failed")
@@ -62,12 +69,19 @@ export function Speak({
       task.current = null;
       setPhase("idle");
     }
-  };
+  }, [url, text, accent, rate, range, onHeard]);
+  useEffect(() => {
+    if (!autoPlay || started.current) return;
+    const timer = window.setTimeout(() => {
+      if (!started.current) void run();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [autoPlay, run]);
   return (
     <button
       type="button"
       className={`speak speak-${size} ${on ? "is-on" : ""} ${label ? "has-label" : ""} ${className}`}
-      onClick={run}
+      onClick={e => { e.stopPropagation(); void run(); }}
       aria-label={on ? "停止朗读" : typeof label === "string" ? `朗读 ${label}` : `朗读 ${text}`}
       title={
         on

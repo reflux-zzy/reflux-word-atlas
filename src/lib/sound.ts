@@ -178,3 +178,5 @@ export function duck(on: boolean) {
 }
 
 export const ambienceId = () => amb?.id ?? null;
+
+export const spellingCorrectSound = "ethan-correct.wav";

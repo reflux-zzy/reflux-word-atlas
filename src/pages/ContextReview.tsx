@@ -1,10 +1,11 @@
+import { playFile, preloadFiles, spellingCorrectSound } from "../lib/sound";
 import { SpellingSlots } from "./SpellingSlots";
 import { useEffect, useRef, useState, type ReactNode, type MutableRefObject } from "react";
 import { useAtlas } from "../atlas/context";
 import { stopAudio } from "../lib/audio";
 import { audioLibraryTrackPath } from "../local/audioLibrary";
 import { previewAudioUrl } from "../local/readingPreview";
-import { useAudioCollections } from "../local/useAudioCollections";
+import { useAudioCatalog } from "../local/useAudioCollections";
 import { canonical, submitPersonal, type ContextQuestion } from "../store/contextReview";
 import { answer, advance, filterRemaining, gradeFor } from "../store/session";
 import { store, useStore, type ActiveSession } from "../store/store";
@@ -22,9 +23,11 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
   const step = session.steps[index];
   const draft = session.draft?.index===index ? session.draft : undefined;
   const [value,setValue] = useState(draft?.value ?? "");
-  const [hint,setHint] = useState(!!draft?.hints);
+  const [hint,setHint] = useState(!!((draft?.hints ?? 0) & 1));
+  const [heard,setHeard] = useState(!!((draft?.hints ?? 0) & 2));
   const input = useRef<HTMLInputElement>(null);
-  const collections = useAudioCollections();
+  const { collections, ready } = useAudioCatalog();
+  useEffect(() => { if (settings.sfx) preloadFiles([spellingCorrectSound]); }, [settings.sfx]);
   const collection = collections.find(c=>c.tracks.some(t=>String(t.studyId)===q.course));
   const track = collection?.tracks.find(t=>String(t.studyId)===q.course);
   const url = q.clip ? previewAudioUrl(q.clip) : collection && track && q.range
@@ -34,11 +37,11 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
   useEffect(()=>{
     saveDraft.current=()=>{
       if (pending) return;
-      const saved = {index,seconds:elapsed(),hints:Number(hint),value,revisited:draft?.revisited};
+      const saved = {index,seconds:elapsed(),hints:Number(hint) + (heard ? 2 : 0),value,revisited:draft?.revisited};
       store.progress(p=>p.session===session ? {...p,session:{...session,draft:saved}} : p);
     };
     return ()=>{saveDraft.current=null};
-  },[session,saveDraft,pending,index,elapsed,hint,value,draft?.revisited]);
+  },[session,saveDraft,pending,index,elapsed,hint,heard,value,draft?.revisited]);
 
   function excludeTerm() {
     if (store.get().progress.session !== session) return;
@@ -60,23 +63,28 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
     const typed=skip ? "" : value.trim();
     if (!skip && !typed) return;
     const ms=elapsed()*1000;
-    const helped=hint || !!draft?.revisited;
+    const helped=hint || heard || !!draft?.revisited;
     if (step.kind==="reading-card") {
       store.progress(p=>submitPersonal(p,session,typed,ms,helped,settings.retention));
     } else {
       const correct=canonical(typed)===canonical(q.term);
       answer(atlas,step,correct,gradeFor("spell",correct,ms,helped),typed);
     }
+    const result = store.get().progress.session;
+    if (settings.sfx && result?.id === session.id && result.index === index && result.pending?.correct)
+      void playFile(spellingCorrectSound, 0.85);
   }
 
   return <form className="context-review" onSubmit={e=>{e.preventDefault();submit()}}>
     {q.mode === "spell" ? <>
       <p className="stage-label">个人词库 · 看释义拼写</p>
       <div className="context-line">{q.meaning}</div>
+      {!pending && <Speak text={q.term} url={null} accent={settings.accent} label="听发音"
+        onHeard={() => { setHeard(true); input.current?.focus(); }} />}
     </> : <>
     <p className="stage-label">原文语境复习 · {source}</p>
     <div className="context-line" lang="en">{pending ? <SentenceText text={q.sentence} showAudio={false}/> : q.prompt}</div>
-    <Speak text={q.sentence} url={url} range={url ? q.clip ?? q.range : undefined} accent={settings.accent}
+    <Speak autoPlay={settings.autoplay && !pending && !draft?.revisited && (!!url || !q.course || ready)} text={q.sentence} url={url} range={url ? q.clip ?? q.range : undefined} accent={settings.accent}
       label={url ? q.clip?.paragraphText ? "听原段" : "听原声" : "朗读原句"}/>
     </>}
       <SpellingSlots target={q.term} shown={pending?.value ?? value} pending={pending} input={input} onChange={setValue}

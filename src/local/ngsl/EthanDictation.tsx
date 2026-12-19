@@ -2,7 +2,7 @@ import { recordSentencePass } from "../courses/sentenceReviewState";
 import { rememberVocabulary } from "../vocabulary";
 import { useEffect, useId, useRef, useState } from "react";
 import { openWord, useLocation } from "../../lib/router";
-import { createFeedbackSequence, playFile, preloadFiles } from "../../lib/sound";
+import { spellingCorrectSound as correctSound, createFeedbackSequence, playFile, preloadFiles } from "../../lib/sound";
 import { LocalDictionary } from "./LocalDictionary";
 import type { WordRef } from "../../atlas/types";
 import type { StudySentence } from "./sentenceStudy";
@@ -12,7 +12,6 @@ import type { SpellingResult } from "./studyStorage";
 import { emptyRevisionTrial, observeRevision, type RevisionTrial } from "./revisionDetection";
 import { normalizeSpelling, sentenceReviewId, spellSlots, spellingWord, type SpellingIssue, type SpellingIssues } from "./ethanSpelling";
 
-const correctSound = "ethan-correct.wav";
 const completeSound = "ethan-complete.wav";
 // The last 45 ms of the correct cue is its decay. Let it overlap the next cue.
 const correctSpacing = 0.09;
