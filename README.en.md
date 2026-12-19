@@ -1,159 +1,41 @@
-# Reflux — a local learning fork of Word Atlas
+# Reflux Word Atlas · 词光
 
-Reflux adds audio-course dictation, shared vocabulary status, nested word lookup, reading markers and sentence bookmarks, course import, and opt-in private GitHub progress sync.
+**Turn a sentence you heard into tomorrow’s spelling practice.** Reflux builds on the illustrated dictionary and spaced repetition in [Word Atlas](https://github.com/designfuchen/word-atlas). Bring your own recordings, timed subtitles and reading material. Words you struggle with can return in the sentences where you first encountered them.
 
-- [Reflux source and current Chinese README](https://github.com/reflux-zzy/reflux-word-atlas)
-- [Upstream Word Atlas](https://github.com/designfuchen/word-atlas)
-- [Local setup](README.local.md) · [Audio import](docs/audio-library.md) · [Progress sync](docs/progress-sync.md)
+[中文说明](README.md) · [Installation](#run-locally) · [Changelog](CHANGELOG.md)
 
-Run `npm ci`, `npm run build -- --configLoader runner`, then `npm run preview -- --configLoader runner --host 127.0.0.1 --port 5188`.
-The public package excludes personal progress, GitHub credentials, Ethan recordings/subtitles, local dictionaries, sponsorship assets, and machine-specific configuration. Course import and sync require the local service; a static deployment provides only the browser features.
+![A learner spelling “I left my basket by the river” one word at a time](docs/assets/reflux-dictation.png)
 
-The original English README follows as upstream documentation. Its hosted website and iOS app belong to the original project, not this fork.
+## Follow a word through a lesson
 
----
-<div align="center">
+1. **Preview the next passage.** Open 材料 → 课程 and import matching files such as `01.mp3` and `01.srt`. Quick preview extracts words locally from the remaining lines in the current passage. Select *basket* to keep it in your study plan even if you spell it correctly a minute later.
+2. **Listen and type.** Press Tab to replay. Hold the backtick key to peek. Words you needed help with retain their source. A successful independent attempt can keep an unfamiliar word out of the new-word queue.
+3. **Read for meaning.** Switch to passage view, replay a line, look up a word or bookmark a sentence. Search the recordings for other examples of the same word and listen to the surrounding lines.
+4. **Recall the word later.** A review might ask you to fill in “I left my ______ by the river.” The spelling feedback shows missing, extra and incorrect letters. The example below shows why *baskit* needs an *e*.
 
-<a href="https://0xlei.tech/words/"><img src="docs/assets/cover-v2.jpg" alt="词光 · Word Atlas — an illustrated world of words" width="100%"></a>
+![Spelling feedback for basket](docs/assets/reflux-review.png)
 
-# Word Atlas · 词光
+**Words and sentences have separate schedules.** Personal vocabulary and atlas words share the daily FSRS plan. Personal reviews can include self-assessment, spelling from a definition, listening choices and contextual spelling. Pause a course vocabulary round and return to your daily draft.
 
-**See the word. Hear it. Make it yours.**
+For sentences, **快速巩固** puts missed lines first, then untouched ones. A clean pass removes a line from this queue. **间隔复习** keeps the spaced schedule and graduates a sentence after clean passes on three different practice days.
 
-7,298 IELTS words · Original illustrations · UK & US audio · Spaced repetition
+## Run locally
 
-[**Try Word Atlas ↗**](https://0xlei.tech/words/)　 /　 [48-second film](docs/assets/launch.mp4)　 /　 [Get the dataset](data/)　 /　 [简体中文](README.md)
-
-[![Code: MIT](https://img.shields.io/badge/Code-MIT-17283B?style=flat-square)](LICENSE)
-[![Dataset: CC BY 4.0](https://img.shields.io/badge/Dataset-CC_BY_4.0-AD5038?style=flat-square)](CONTENT_LICENSE.md)
-
-<br>
-
-**The Word Atlas iOS app (词光) is now on the App Store, free: [Download on the App Store](https://apps.apple.com/app/id6827459612)**
-
-[![Follow @yangleiocx3](https://img.shields.io/badge/Follow_me-@yangleiocx3-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/yangleiocx3)
-
-</div>
-
----
-
-Word Atlas is an illustrated IELTS vocabulary app for Chinese-speaking learners. Connect words with scenes and pronunciation, practise active recall, and return to them with FSRS spaced repetition. No account required. Learning progress stays on your device.
-
-> **Version scope:** This repository contains the open-source foundation of Word Atlas and its dataset. The hosted website evolves separately and may have different features. The code and dataset here remain available under their respective MIT and CC BY 4.0 licenses.
-
-[Preview](#preview) · [Learning loop](#learning-loop) · [Quick start](#quick-start) · [Open dataset](#open-dataset) · [Contributing](#contributing)
-
-## Preview
-
-### A vocabulary atlas you can listen to and practise with
-
-<img src="docs/assets/atlas-desktop.jpg" alt="Open-source edition: desktop vocabulary atlas" width="100%">
-
-<table>
-<tr>
-<td width="50%"><img src="docs/assets/today-mobile.jpg" alt="Daily study plan on mobile" width="100%"></td>
-<td width="50%"><img src="docs/assets/word-mobile.jpg" alt="Illustrated word card with pronunciation and examples" width="100%"></td>
-</tr>
-<tr><td align="center">A plan for today</td><td align="center">A scene for every word</td></tr>
-</table>
-
-<sub>Actual screenshots of the repository edition. The header is a conceptual brand illustration.</sub>
-
-### Watch your vocabulary take shape
-
-<img src="docs/assets/galaxy.jpg" alt="Vocabulary galaxy showing learning progress across topics" width="100%">
-
-Explore 19 topic groups, rotate and zoom the galaxy, and select a star to open its word card. Brightness reflects learning status. Built with WebGL2, with a fallback for unsupported devices.
-
-<details>
-<summary><b>Watch the 48-second introduction</b></summary>
-
-<a href="docs/assets/launch.mp4"><img src="docs/assets/launch-preview.webp" alt="Watch the Word Atlas introduction" width="100%"></a>
-
-[Play the full film with sound](docs/assets/launch.mp4)
-
-</details>
-
-## Learning loop
-
-| Step | What you do |
-| :--- | :--- |
-| **See** | Explore an illustration, bilingual definitions, two original examples, collocations and usage notes. |
-| **Hear** | Switch between UK and US pronunciation and listen to example sentences. A subset includes audio for the second example. |
-| **Recall** | Practise meaning-to-word, illustrated cloze, listening recognition and spelling. |
-| **Review** | Let FSRS schedule reviews based on your history. Only the first answer counts toward accuracy. |
-| **Keep** | Track progress in the galaxy, practise typing separately, and export or restore your local progress. |
-
-**Local first.** Visited entries and media can be cached for offline use. Export a progress backup before moving to another device.
-
-Listen to a sample: **abandon** — [UK](public/atlas/audio/uk/abandon.mp3) · [US](public/atlas/audio/us/abandon.mp3) · [Example](public/atlas/audio/ex/abandon.mp3).
-
-## Quick start
-
-Requires **Node.js 20+** and npm. This repository includes the full image and audio collection, so the initial download can take time.
+Use Node.js 22 or newer. From the repository root run:
 
 ```bash
-git clone --depth 1 https://github.com/designfuchen/word-atlas.git
-cd word-atlas
 npm ci
-npm run dev
+npm run build -- --configLoader runner
+npm run preview -- --configLoader runner --host 127.0.0.1 --port 5188
 ```
 
-Open **http://localhost:5188**.
+Open [the local app](http://127.0.0.1:5188/). Keep the same browser profile and address. Windows users can run `start-local.cmd` after building and `stop-local.cmd` to stop. Static hosting omits local service features.
 
-```bash
-npm test             # Unit tests
-npm run check:atlas  # Dataset and media validation
-npm run build        # Production build in dist/
-```
+## Optional integrations
 
-For a subpath deployment: `ATLAS_BASE=/words/ npm run build`. See the [deployment guide](docs/deployment.md).
+- **Courses** need [your own audio and timed subtitles](docs/audio-library.md). No model is required for quick preview or dictation.
+- **Local speech** needs a compatible Kokoro service on port 5197. The model and server are separate downloads. **Local dictionaries** require Python and compatible, legally obtained MDX files. See [configuration and API examples](README.md#还需要装什么).
+- **Reading** supports prepared chapters, vocabulary selection, bookmarks and sentence analysis. The optional AI workflow requires a compatible agent and model. You can import an existing chapter with `npm run reading:import -- .local/chapter.json`.
+- **Sync** is opt-in. Use Git, GitHub SSH authentication and a [private progress repository](docs/progress-sync.md). Transfer course files separately. Export a backup before clearing browser data.
 
-**Stack:** React 19 · TypeScript · Vite · ts-fsrs · WebGL2
-
-## Open dataset
-
-Use the app as it is, or build your own learning tools, Anki decks and research projects.
-
-| Resource | Repository edition | Download / documentation |
-| :--- | :--- | :--- |
-| Entries | **7,298**, CEFR A1–C2, 19 topics | [JSON](data/word-atlas.json) · [CSV](data/word-atlas.csv) |
-| Examples | **14,596**, everyday and IELTS contexts, with Chinese translations | [Schema](docs/dataset.md) |
-| Illustrations | **7,298**, 512 px WebP plus thumbnails | [Images](public/atlas/img/) |
-| Recordings | **22,905**, UK/US words and example sentences | [Audio](public/atlas/audio/) |
-
-```python
-import json
-from pathlib import Path
-
-words = json.loads(Path("data/word-atlas.json").read_text(encoding="utf-8"))
-b2_environment = [w for w in words if w["cefr"] == "B2" and w["topic"] == "environment"]
-```
-
-### Provenance and limitations
-
-Text and illustrations were generated for this project using AI; speech was synthesized with ElevenLabs. Automated structure and consistency checks have been performed, but **the entire collection has not been manually reviewed**. Definitions, examples, illustrations or pronunciation may contain errors. This is not an official IELTS list and does not promise score improvements.
-
-[Generation pipeline](docs/pipeline.md) · [Learning model](docs/learning-model.md) · [Scripts](scripts/atlas/)
-
-## Contributing
-
-Please include the **word ID, reproduction steps and expected result** when reporting a problem. For vocabulary corrections, reliable dictionary references are welcome.
-
-- [Report an issue](https://github.com/designfuchen/word-atlas/issues/new/choose)
-- [Contribution guide](CONTRIBUTING.md)
-- [Security policy](SECURITY.md)
-
-## License
-
-| Scope | License |
-| :--- | :--- |
-| Application code | [MIT](LICENSE) |
-| Vocabulary text, illustrations and word recordings | [CC BY 4.0](CONTENT_LICENSE.md); credit “Word Atlas contributors（词光）” |
-| Dependencies and fonts | Their respective licenses |
-
----
-
-Made by [@designfuchen](https://github.com/designfuchen). Follow the build on [X · @yangleiocx3](https://x.com/yangleiocx3).
-
-If Word Atlas helps you, consider starring the repository or sharing it with another learner.
+The screenshots use fictional course data. Third-party courses and dictionary files are not distributed. Code is licensed under [MIT](LICENSE). Upstream content is credited to Word Atlas contributors under [CC BY 4.0](CONTENT_LICENSE.md). See [publication guidance](docs/publication.md) before redistributing.

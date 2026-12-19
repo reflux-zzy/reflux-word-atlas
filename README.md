@@ -4,7 +4,7 @@
 
 Reflux 是基于 [词光 Word Atlas](https://github.com/designfuchen/word-atlas) 的本地英语学习版。原版提供插图词卡、发音和间隔复习。这个版本把学习起点扩展到了**你自己的音频、字幕和读物**。听写时卡住的词可以带着原句进入每日复习。
 
-[本地运行](#本地运行) · [导入课程](#导入自己的课程) · [换电脑继续学习](#换电脑继续学习) · [快捷键](#快捷键与交互)
+[English](README.en.md) · [本地运行](#本地运行) · [可选组件](#还需要装什么) · [导入课程](#导入自己的课程) · [换电脑继续学习](#换电脑继续学习) · [快捷键](#快捷键与交互)
 
 ![逐句听写中，I left my 已拼对，当前正在输入 bas](docs/assets/reflux-dictation.png)
 
@@ -44,11 +44,15 @@ Reflux 是基于 [词光 Word Atlas](https://github.com/designfuchen/word-atlas)
 
 ![分段阅读展示同一段故事的五句英文和已有译文，每句右侧可重听或收藏](docs/assets/reflux-reader.png)
 
+查词时还可以从英文释义、例句继续点进下一张词卡。图鉴词支持放大插图、查看词形和切换中文。
+
 想再听一次 *basket*？词卡里的「学习来源」保留你收录它时的原句。「在导入音频中听」会搜索其他课程里的用例和常见词形，还能把前后两句一起播放。
 
 ### 4. 下次复习，再遇见那句话
 
 进入「今日」，到期单词可能以原文填空的形式出现。也可以单独选择「原文语境复习」。听一遍原声，试试能否补全 *I left my ______ by the river.*
+
+觉得这个词太简单？点「太简单，不再考」可排除该词的语境填空，之后能在「今日」的「语境填空已排除」中恢复。
 
 如果写成了 *baskit*，提交后会保留你的输入，标出写错的 **i** 和应该填的 **e**。漏写或多写一个字母，后面拼对的部分仍会对齐。
 
@@ -93,11 +97,70 @@ npm run build -- --configLoader runner
 npm run preview -- --configLoader runner --host 127.0.0.1 --port 5188
 ```
 
-在浏览器打开 `http://127.0.0.1:5188/`。Windows 完成依赖安装与构建后，可双击 `start-local.cmd` 后台启动，使用 `stop-local.cmd` 停止。
+在浏览器打开 `http://127.0.0.1:5188/`。Windows 完成依赖安装与构建后，可双击 `start-local.cmd` 后台启动，使用 `stop-local.cmd` 停止。重启电脑后需再次启动。启动记录保存在 `.local/deploy/`，更新源码后需重新构建并重启服务。
 
 本地开发也可运行 `npm run dev -- --configLoader runner --host 127.0.0.1`。课程导入、本地词典和 GitHub 同步需要随项目提供的本机服务，**只把 dist 放到静态网站并不具备这些能力**。
 
 无需额外课程或词典即可使用公开图鉴、NGSL、每日学习等功能；课程可自行导入。首次使用建议先从「今日」完成一组词卡。想体验完整流程，再导入一段带字幕的录音。
+
+## 还需要装什么
+
+**只想试用，装好 Node.js 就可以开始。** 图鉴、NGSL、每日复习、打字练习都随项目提供。用自己的音频和字幕做听写、快速预习、分段阅读也不需要模型。其余功能按需添加。
+
+| 想做什么 | 需要另备什么 | 怎么确认可用 |
+| --- | --- | --- |
+| 听一段自己的课程 | 音频和同名、带时间戳的字幕。只有音频时先用转写工具生成 SRT | 导入后在「逐句学词」点重听，核对声音和字幕是否对齐 |
+| 给缺少原声的词句配音 | [Kokoro 英文语音模型](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) 和兼容下方接口的本机服务 | 在「我的」查看连接状态，选择音色、调整语速并试听 |
+| 查图鉴外的词 | [Python 3](https://www.python.org/downloads/) 和自己有权使用的朗文、韦氏 MDX 文件 | 打开本地词典，切换词典查看释义和例句 |
+| 跳到欧路查词 | [欧路词典 Windows 桌面版](https://www.eudic.net/) | 点词卡上的「在欧路查词」 |
+| 准备章节精读和好句赏析 | 自备文本，使用支持 Skill 的 Codex 和配套 [word-atlas-preview](https://github.com/reflux-zzy/reflux-word-atlas/tree/main/.agents/skills/word-atlas-preview)，或导入已有清单 | 在「材料 → 阅读预习」打开章节，检查词汇、正文和好句 |
+| 换电脑继续 | [Git](https://git-scm.com/downloads)、GitHub 私有仓库和 SSH 授权 | 两台电脑分别启用，检查最近同步时间 |
+
+<details>
+<summary>本地语音 · Kokoro 需要怎样的服务？</summary>
+
+词光提供播放端。模型文件、推理环境和 HTTP 服务需要单独准备。仓库目前没有一键安装包，下面给出自建服务的对接要求。**仅下载模型不会启动朗读**，已有的语音服务也需核对路径、参数和返回格式。
+
+- 词光使用 `http://127.0.0.1:5188`，语音服务监听 `127.0.0.1:5197`，需允许词光页面跨端口访问。
+- `GET /v1/voices` 返回音色、缓存字节数和加载状态，例如 `{"voices":["af_heart"],"bytes":0,"loaded":false}`。
+- `POST /v1/speech` 接收 JSON，例如 `{"text":"I left my basket by the river.","voice":"af_heart","speed":1}`，返回可播放的 WAV。缓存由语音服务维护。
+- Windows 启动脚本会尝试运行项目同级目录中的 `Kokoro/start.ps1`。该脚本不随本仓库分发。自行启动兼容服务也可以。
+
+</details>
+
+<details>
+<summary>本地词典 · 把词典放在哪里？</summary>
+
+在项目根目录创建 `.local/`，将词典放入 `.local/dictionaries/`。下面的文件名可以按实际情况替换。路径相对于 `.local/` 解析。
+
+默认朗文配置写入 `.local/dictionary.json`。
+
+```json
+{"provider":"longman","path":"dictionaries/longman.mdx"}
+```
+
+额外的韦氏词典配置写入 `.local/dictionaries.json`。
+
+```json
+{"webster":"dictionaries/webster.mdx"}
+```
+
+词典解析器随项目提供，支持的 MDX 版本、编码和词条结构有限。找不到 Python 时可将环境变量 `ATLAS_PYTHON` 指向解释器，再启动词光。请勿提交词典文件或私人配置。
+
+</details>
+
+<details>
+<summary>精读材料 · 有了章节清单如何导入？</summary>
+
+把清单放在 `.local/chapter.json`，在项目根目录运行以下命令。清单需要符合 [导入脚本](scripts/import-reading-preview.ts) 的格式。导入步骤本身不调用模型。
+
+```bash
+npm run reading:import -- .local/chapter.json
+```
+
+课程里的「快速预习」直接读取已有字幕。「AI 精读」可以复用已准备的内容，缺少材料时可复制指令交给 Codex。使用外部模型前请确认材料适合发送给该服务。
+
+</details>
 
 ## 导入自己的课程
 
@@ -152,6 +215,9 @@ npm run preview -- --configLoader runner --host 127.0.0.1 --port 5188
 
 ## 公开发布与开发
 
+静态托管只能提供浏览器端功能。部署到子路径时可在构建前设置 `ATLAS_BASE=/words/`，PowerShell 使用 `$env:ATLAS_BASE='/words/'`。请勿向公网开放本机服务或 `.local/`。
+
+
 <details>
 <summary>构建、测试与打包</summary>
 
@@ -165,11 +231,15 @@ python3 scripts/package_public.py --out ../reflux-public
 
 打包程序只导出白名单代码和公开资源，扫描密钥、个人路径及学习备份；跳过 `.local`、词典、Ethan 私人素材、依赖、构建目录和赞助文件。输出目录必须尚不存在，避免覆盖已有目录。发布时上传导出目录，不要直接把整个本机工作目录或其 Git 历史推到新仓库。
 
-实现扩展点见 [学习功能扩展说明](docs/learning-extensions.md)，本机启动见 [本地运行说明](README.local.md)。
+发布前阅读[公开发布与私人数据](docs/publication.md)。
 
 </details>
 
-[学习规则](docs/learning-model.md) · [版本记录](versionDeatil.md) · [同步与恢复](docs/progress-sync.md)
+### 文档索引
+
+- 使用词光 · [学习规则](docs/learning-model.md) · [音频与字幕](docs/audio-library.md) · [同步与恢复](docs/progress-sync.md)
+- 开发与维护 · [学习功能扩展](docs/learning-extensions.md) · [词库格式](docs/dataset.md) · [内容生成](docs/pipeline.md)
+- 项目进展 · [更新历史](CHANGELOG.md) · [待办与设计记录](docs/learning-roadmap.md)
 
 ## 致谢与授权
 

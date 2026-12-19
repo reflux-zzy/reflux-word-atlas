@@ -23,6 +23,8 @@ python3 scripts/package_public.py --out ../reflux-public
 
 可用 `python3 -m unittest discover -s scripts/packaging -p 'test_*.py'` 单独检查打包规则。运行 `npm test` 时，找到 Python 或设置 `ATLAS_PYTHON` 也会执行这组检查；未安装 Python 不影响浏览器应用本身的测试和运行。
 
+公开包保留中英文 README、CHANGELOG 和演示截图。打包会跳过 `.agents/`，精读 Skill 通过 README 中的源码链接单独获取。发布前确认该链接可访问。
+
 ## 发布前检查
 
 在导出目录安装锁定依赖后，运行 TypeScript／生产构建、`npm test` 与 `npm run check:atlas`，确认公开包自身可用。确认没有 `.local`、个人备份、词典、Ethan 课程和赞助文件，也没有验证时使用的 `node_modules`、`dist` 或临时文件。

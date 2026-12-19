@@ -12,6 +12,12 @@ spec.loader.exec_module(package)
 
 
 class PublicPackageTests(unittest.TestCase):
+    def test_public_documentation(self):
+        for name in ['README.md', 'README.en.md', 'CHANGELOG.md']:
+            self.assertTrue(package.allowed(Path(name)), name)
+        for image in ('preview', 'dictation', 'reader', 'review'):
+            self.assertTrue(package.allowed(Path(f'docs/assets/reflux-{image}.png')))
+
     def test_runtime_files_are_allowed_and_private_files_are_not(self):
         for name in package.REQUIRED:
             self.assertTrue(package.allowed(Path(name)), name)
