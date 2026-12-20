@@ -5,7 +5,7 @@ import type { WordRef } from "../atlas/types";
 import { openWord } from "../lib/router";
 import { cue, playFile } from "../lib/sound";
 import { isMastered } from "../store/srs";
-import { learnedWordIds } from "../store/session";
+import { learnedWordIds } from "../store/wordStatus";
 import { store, useStore, type Progress } from "../store/store";
 import { Illustration } from "../ui/Illustration";
 import { detectQuality, GalaxyEngine } from "./engine";

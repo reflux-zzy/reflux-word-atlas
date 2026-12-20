@@ -1,4 +1,4 @@
-import { setWordStatus, wordStatus } from "../store/session";
+import { setWordStatus, wordStatus } from "../store/wordStatus";
 import { store, useStore } from "../store/store";
 import { toast } from "./Toast";
 

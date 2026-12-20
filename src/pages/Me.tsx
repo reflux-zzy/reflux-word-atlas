@@ -3,7 +3,7 @@ import { Download, RotateCcw, Upload } from "lucide-react";
 import { useMemo, useRef } from "react";
 import { useAtlas } from "../atlas/context";
 import { ngslLitCount } from "../features/vocabulary/WordExtras";
-import { knownWordIds, learnedWordIds, masteredCount } from "../store/session";
+import { knownWordIds, learnedWordIds, masteredCount } from "../store/wordStatus";
 import { dayKey, exportBackup, importBackup, resetProgress, store, useStore, type Settings } from "../store/store";
 import { toast } from "../ui/Toast";
 import { streakOf } from "./Today";

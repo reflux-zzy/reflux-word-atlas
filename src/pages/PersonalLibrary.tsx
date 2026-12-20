@@ -1,10 +1,10 @@
 import { LocalDictionary } from "../features/dictionary/LocalDictionary";
 import { openWord } from "../lib/router";
 import { VocabularyWord } from "../ui/VocabularyWord";
-import { setManualKnown } from "../store/session";
+import { setManualKnown } from "../store/wordStatus";
 import { useSources, WordSources } from "../ui/WordSources";
 import { definition, enroll } from "../features/vocabulary/collectWords";
-import { wordStatus } from "../store/session";
+import { wordStatus } from "../store/wordStatus";
 
 import { useState } from "react";
 import { useAtlas } from "../atlas/context";

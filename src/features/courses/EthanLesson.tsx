@@ -7,7 +7,7 @@ import { CourseVocabulary } from "../vocabulary/CourseVocabulary";
 import { rememberVocabulary, vocabularyItems, vocabularyKey } from "../vocabulary/vocabulary";
 import { loadReadingPreferences, loadSpellingResults, readStudyValue, saveStudyValue } from "./studyStorage";
 import { sentenceIndex } from "./identity";
-import { wordStatuses, setWordStatus } from "../../store/session";
+import { learningWordIds, wordStatuses, setWordStatus } from "../../store/wordStatus";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, Volume2 } from "lucide-react";
 import { playingSentence, sentenceBookmarked, toggleSentenceBookmark } from "./reading";
@@ -85,8 +85,7 @@ function EthanEpisode({ reference, wordmap, initialPreview, initialVocabulary }:
   const saved = useStore((state) => state.progress.ethanCards);
   const progress = useStore((state) => state.progress);
   const words = useMemo(() => new Map(atlas.words.map((word) => [word.word.toLowerCase(), word])), [atlas]);
-  const learningIds = useMemo(() => new Set([...wordStatuses(progress)]
-    .filter(([, status]) => status === "学习中").map(([id]) => id)), [progress]);
+  const learningIds = useMemo(() => learningWordIds(progress), [progress]);
   const [readingPreferences, setReadingPreferences] = useState(loadReadingPreferences);
   const { fontSize: readingSize, showMarks: readingMarks } = readingPreferences;
   useEffect(() => {

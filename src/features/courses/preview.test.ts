@@ -1,4 +1,4 @@
-import {setManualKnown} from "../../store/session";
+import {setManualKnown} from "../../store/wordStatus";
 import {needsPractice} from "../../store/wordRegistry";
 import {previewStatus} from "../../store/wordRegistry";
 import {sameLesson,deepCandidates,skillRequest} from "./deepPreview";

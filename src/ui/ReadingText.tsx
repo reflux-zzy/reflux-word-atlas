@@ -1,6 +1,6 @@
 import { Bookmark } from "lucide-react";
 import { store,useStore } from "../store/store";
-import { wordStatuses } from "../store/session";
+import { learningWordIds } from "../store/wordStatus";
 import { hashSeed } from "../lib/text";
 import { loadReadingPreferences } from "../features/courses/studyStorage";
 import type { ReadingPreview } from "../features/reading/readingPreview";
@@ -36,7 +36,7 @@ export function ReadingText({
   const [resume]=useState(()=>{try{return positionKey?Number(localStorage.getItem(positionKey)):0}catch{return 0}});
   const rows=useRef<HTMLDivElement>(null);
   const [jump,setJump]=useState<number>();
-  const marked=new Set([...wordStatuses(progress)].filter(([,s])=>s==="学习中").map(([id])=>id));
+  const marked = learningWordIds(progress);
   const keys=paragraphs.map((text,i)=>i+"-"+hashSeed(text));
   const saved=material?progress.courseBookmarks[material]??[]:[];
   const translations=chapter?.passages?.filter(p=>p.translation)??[];

@@ -1,4 +1,4 @@
-import { setManualKnown } from "../store/session";
+import { setManualKnown } from "../store/wordStatus";
 import { store, type Progress } from "../store/store";
 import { previewStatus } from "../store/wordRegistry";
 import { toast } from "./Toast";

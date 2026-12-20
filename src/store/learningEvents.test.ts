@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { emptyProgress } from "./store";
 import { independentWords, applyLearningEvent, backfillCourseWords, toggleCourseReview } from "./learningEvents";
-import { dueIds, wordStatus } from "./session";
+import { wordStatus } from "./wordStatus";
+import { dueIds } from "./session";
 
 test("legacy enrollment backfill is idempotent and preserves manual mastery and existing schedules", () => {
   const enrolled = toggleCourseReview(emptyProgress("test"), "routine", "routine").progress;

@@ -6,7 +6,7 @@ import type { Entry, WordRef } from "../atlas/types";
 import { useAtlas } from "../atlas/context";
 import { splitHighlight, splitPair } from "../lib/text";
 import { formatInterval } from "../store/srs";
-import { wordStatus } from "../store/session";
+import { wordStatus } from "../store/wordStatus";
 import { toggleBookmark, useStore } from "../store/store";
 import { WordStatusActions } from "./WordStatusActions";
 import { Illustration } from "./Illustration";

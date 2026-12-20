@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { Grid3x3, List, MoreHorizontal, Volume2 } from "lucide-react";
 import { useAtlas } from "../../atlas/context";
 import { useStore, store } from "../../store/store";
-import { setManualKnown, setWordStatus, wordStatus } from "../../store/session";
+import { setManualKnown, setWordStatus, wordStatus } from "../../store/wordStatus";
 import { go, openWord } from "../../lib/router";
 import { LocalDictionary } from "../dictionary/LocalDictionary";
 import { VocabularyWord } from "../../ui/VocabularyWord";

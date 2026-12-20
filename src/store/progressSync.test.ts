@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bumpDay, defaultSettings, emptyProgress, exportBackup, importBackup, store, toggleBookmark } from "./store";
-import { setWordStatus } from "./session";
+import { setWordStatus } from "./wordStatus";
 import { parseProgressBackup } from "./mergeBackup";
 import { syncKey } from "./progressSync";
 

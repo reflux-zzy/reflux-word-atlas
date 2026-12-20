@@ -5,7 +5,7 @@ import { quickQueue, sentenceState, setSentenceState } from "./sentenceReviewSta
 import { useEffect, useState } from "react";
 import { useAtlas } from "../../atlas/context";
 import { go } from "../../lib/router";
-import { knownWordIds } from "../../store/session";
+import { knownWordIds } from "../../store/wordStatus";
 import { EthanWordGame } from "../dictation/EthanWordGame";
 import { EthanSentenceStudy, type EthanStudyProps } from "./EthanSentenceStudy";
 import { formatInterval, Rating, review, type Grade } from "../../store/srs";

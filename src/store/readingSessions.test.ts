@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { courseUnit, reviewReturn, enterReading, leaveReading, reconcile } from "./readingSessions";
 import { defaultSettings, emptyProgress, sanitizeProgress, store, type ActiveSession } from "./store";
-import { stepBreakdown, setManualKnown, advance, previousStep, gradeFor } from "./session";
+import { setManualKnown } from "./wordStatus";
+import { stepBreakdown, advance, previousStep, gradeFor } from "./session";
 import { mergeProgressBackups, parseProgressBackup } from "./mergeBackup";
 import { Rating, review } from "./srs";
 

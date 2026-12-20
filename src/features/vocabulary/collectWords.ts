@@ -2,7 +2,7 @@ import { localDictionary } from "../dictionary/dictionary";
 import { personalId } from "../../store/wordRegistry";
 import { store, type Progress } from "../../store/store";
 import type { VocabularyItem } from "./vocabulary";
-import { wordStatus } from "../../store/session";
+import { wordStatus } from "../../store/wordStatus";
 
 export async function definition(term: string) {
   try {

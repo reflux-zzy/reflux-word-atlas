@@ -5,14 +5,12 @@ import { useAtlas } from "../atlas/context";
 import type { WordRef } from "../atlas/types";
 import { morphFrom } from "../lib/motion";
 import { go, openWord, type Route } from "../lib/router";
-import { wordStatuses, type WordStatus } from "../store/session";
+import { matchesStatus, statusFilters as STATUS, wordStatuses, type WordStatus, type StatusFilter as Status } from "../store/wordStatus";
 import { useStore } from "../store/store";
 import { Illustration } from "../ui/Illustration";
 import { isChinese, matchSense, searchAtlas } from "../lib/search";
 import { Speak } from "../ui/Speak";
 
-const STATUS = ["全部", "未学", "学习中", "语境已会", "已掌握", "收藏"] as const;
-type Status = (typeof STATUS)[number];
 const statusClass: Record<WordStatus, string> = {
   学习中: "is-learning",
   语境已会: "is-context-known",
@@ -80,8 +78,7 @@ export function AtlasPage({
     return base.filter((w) => {
       if (ti >= 0 && w.topic !== ti) return false;
       if (li >= 0 && w.cefr !== li) return false;
-      if (status === "收藏") return saved.has(w.id);
-      return status === "全部" || status === (statuses.get(w.id) ?? "未学");
+      return matchesStatus(status, w.id, statuses, saved);
     });
   }, [atlas, q, topic, level, status, statuses, bookmarks]);
 

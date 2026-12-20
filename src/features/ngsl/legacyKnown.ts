@@ -1,4 +1,4 @@
-import { setContextKnown } from "../../store/session";
+import { setContextKnown } from "../../store/wordStatus";
 import { studyKeys, readStudyValue, saveStudyValue } from "../courses/studyStorage";
 import type { WordRef } from "../../atlas/types";
 import { flush, store } from "../../store/store";

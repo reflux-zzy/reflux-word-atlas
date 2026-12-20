@@ -1,6 +1,6 @@
 import { reconcile } from "./readingSessions";
 import { SENTENCE_REPLAY_LIMIT } from "../features/courses/sentenceReviewState";
-import { setContextKnown, setWordStatus } from "./session";
+import { setContextKnown, setWordStatus } from "./wordStatus";
 import { store, type Progress } from "./store";
 
 // A hint affects its word, whereas revealing the whole sentence affects every slot.

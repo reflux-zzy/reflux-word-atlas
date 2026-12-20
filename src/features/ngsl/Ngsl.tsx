@@ -1,12 +1,13 @@
 import { buildMixedSession } from "../../store/contextReview";
 import { useSources } from "../../ui/WordSources";
-import { setManualKnown } from "../../store/session";
+import { setManualKnown } from "../../store/wordStatus";
 import { Grid3x3, List } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { WordRef } from "../../atlas/types";
 import { useAtlas } from "../../atlas/context";
 import { go } from "../../lib/router";
-import { dueIds, knownWordIds, newToday, wordStatus } from "../../store/session";
+import { knownWordIds, wordStatus } from "../../store/wordStatus";
+import { dueIds, newToday } from "../../store/session";
 import { store, useStore, type Progress } from "../../store/store";
 import { SceneListening } from "../scenes/SceneListening";
 import { StudyWordRow } from "../vocabulary/StudyWordRow";

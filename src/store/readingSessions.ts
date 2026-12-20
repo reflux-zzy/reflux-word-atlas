@@ -1,4 +1,4 @@
-import { filterRemaining } from "./session";
+import { filterRemaining } from "./wordStatus";
 import type { ActiveSession, Progress } from "./store";
 import { needsPractice } from "./wordRegistry";
 

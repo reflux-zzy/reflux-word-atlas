@@ -8,7 +8,7 @@ import { REVEAL_KEYS } from "../../lib/revealShortcut";
 import { play as playSpeech } from "../../lib/audio";
 import { openWord } from "../../lib/router";
 import { store, useStore } from "../../store/store";
-import { setManualKnown, setContextKnown, wordStatus } from "../../store/session";
+import { setManualKnown, setContextKnown, wordStatus } from "../../store/wordStatus";
 import { independentWords, reportLearningEvent } from "../../store/learningEvents";
 import { escapeRegex, type EthanCard, type Vocabulary } from "./ethanVocabulary";
 import type { AudioRange, StudySentence } from "./sentenceStudy";
