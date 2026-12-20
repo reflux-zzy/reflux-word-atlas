@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node scripts/test.mjs",
+    "test:browser": "node scripts/browser-regression.mjs",
     "progress:merge": "node --import tsx scripts/merge-progress.ts",
     "reading:import": "node --import tsx scripts/import-reading-preview.ts",
     "check:atlas": "node scripts/check-atlas.mjs",
