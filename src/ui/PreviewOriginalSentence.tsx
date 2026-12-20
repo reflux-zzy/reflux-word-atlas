@@ -1,6 +1,6 @@
 import { SentenceText, sentences } from "./SentenceText";
 import type { Accent } from "../atlas/types";
-import { previewAudioUrl, type PreviewAudioClip } from "../local/readingPreview";
+import { previewAudioUrl, type PreviewAudioClip } from "../features/reading/readingPreview";
 import { Speak } from "./Speak";
 
 export function PreviewOriginalSentence({ sentence, clip, accent, contextAction }: {

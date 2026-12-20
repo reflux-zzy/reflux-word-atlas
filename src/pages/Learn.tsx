@@ -9,7 +9,7 @@ import { WordSources } from "../ui/WordSources";
 import { gradePersonal } from "../store/session";
 import type { Grade } from "../store/srs";
 import { leaveReading, reviewReturn } from "../store/readingSessions";
-import { syncLearningMilestone } from "../local/progressSyncClient";
+import { syncLearningMilestone } from "../features/progress-sync/progressSyncClient";
 import { ArrowLeft, ArrowRight, Check, Lightbulb, RotateCcw, Share2, Volume2, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { prefetch, useAtlas, useEntry } from "../atlas/context";
@@ -24,7 +24,7 @@ import { Rating } from "../store/srs";
 import { store, useStore, type ActiveSession, type QuizKind, type Step } from "../store/store";
 import { EntryView } from "../ui/EntryView";
 import { LookupText } from "../ui/LookupText";
-import { LocalDictionary } from "../local/ngsl/LocalDictionary";
+import { LocalDictionary } from "../features/dictionary/LocalDictionary";
 import { Illustration } from "../ui/Illustration";
 import { Galaxy } from "../galaxy/Galaxy";
 import { AmbiencePicker } from "../ui/Ambience";
@@ -33,7 +33,7 @@ import { useEntryAutoplay } from "../lib/useEntryAutoplay";
 import { Speak } from "../ui/Speak";
 import { shareSession } from "../ui/shareSession";
 import { EudicLookup } from "../ui/EudicLookup";
-import { previewAudioUrl } from "../local/readingPreview";
+import { previewAudioUrl } from "../features/reading/readingPreview";
 import { PreviewOriginalSentence } from "../ui/PreviewOriginalSentence";
 
 export function Learn() {

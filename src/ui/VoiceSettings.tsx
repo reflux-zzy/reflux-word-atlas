@@ -1,7 +1,7 @@
 import { AudioLines, ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { localReader, preferences, synthesize, voiceInfo, type VoiceInfo } from "../lib/kokoro";
-import { previewAudioClip, type PreviewAudioTrack } from "../local/readingPreview";
+import { previewAudioClip, type PreviewAudioTrack } from "../features/reading/readingPreview";
 import { Speak } from "./Speak";
 
 export function VoiceSettings() {

@@ -4,7 +4,7 @@
 
 ## 课程来源与字幕身份
 
-`src/local/courses/model.ts` 定义统一课程集合、音轨、字幕和规则限制。
+`src/features/courses/model.ts` 定义统一课程集合、音轨、字幕和规则限制。
 `sourcePolicy.ts` 集中来源规则，Ethan 第一集的章节和重点词属于适配内容；Ethan 固定不合并。练习与服务端语境检索都调用同一规则。
 `sourceAdapter.ts` 负责 URL、课程准备及旧数据兼容；`useCourseCatalog.ts` 提供页面需要的目录、词形映射和覆盖统计。页面不再自行判断是否是 Ethan 第一集。
 服务端内置目录适配位于 `scripts/courseSources.ts`，用户导入目录仍走普通音频库清单。
@@ -16,7 +16,7 @@
 ## 导入分层
 
 - `scripts/audioImport/subtitleParsers.ts`：SRT / JSON 解析、时间轴与英文校验；保留原始字幕边界及已有 ID。
-- `src/local/courses/model.ts`、`sourcePolicy.ts` 与字幕构建函数：统一限制和练习规则。
+- `src/features/courses/model.ts`、`sourcePolicy.ts` 与字幕构建函数：统一限制和练习规则。
 - `scripts/audioImport/storage.ts`：上传会话、临时文件、校验、取消、原子登记清单；存储根目录可传入，便于隔离测试。
 - `scripts/importAudio.ts`：仅保留本机访问检查、请求读取、HTTP 路由和错误响应；保留旧解析函数导出以兼容调用者。
 
@@ -43,7 +43,7 @@
 
 ## 查词
 
-`src/local/dictionary.ts` 定义统一词条结构和 `DictionaryProvider`，`LocalDictionary` 可接收 `provider`，默认使用本地朗文。新词典适配器应返回相同结构，界面无需解析各词典原始格式。
+`src/features/dictionary/dictionary.ts` 定义统一词条结构和 `DictionaryProvider`，`LocalDictionary` 可接收 `provider`，默认使用本地朗文。新词典适配器应返回相同结构，界面无需解析各词典原始格式。
 
 服务端入口是 `scripts/dictionary.ts`。本机配置保存在忽略提交的 `.local/dictionary.json`：`{"provider":"longman","path":"词典 MDX 的绝对路径"}`。相对路径以 `.local` 为基准。未配置时兼容读取原来的 `.local/longman-mdx.txt`。路径不发给浏览器，也不写入源码。支持朗文和韦氏适配器，额外词典路径从 `.local/dictionaries.json` 读取，见[可选组件](../README.md#还需要装什么)。
 
@@ -63,7 +63,7 @@
 
 字号和学习标记开关保存在浏览器偏好中，存储键、字号范围和读取校验集中在 `studyStorage.ts` 的 `studyKeys`、`READING_FONT`、`loadReadingPreferences`。保留旧键名，不额外迁移设置。学习中高亮由共享 `wordStatuses` 计算，通过 `LookupText.learningIds` 接入；句旁竖线来自最近一次拼写结果，与是否进入复习本分开。拼写结果在模式及复习状态切换时读取，不随音频时间更新重复解析。
 
-`src/local/courses/reading.ts` 提供原声播放时间到句子的映射，以及句子收藏的查询和切换。播放区通过真实媒体事件同步当前句，暂停、结束和切换练习时清除；系统朗读缺少逐句时间轴，只有请求恰好对应一个句子时才标亮。
+`src/features/courses/reading.ts` 提供原声播放时间到句子的映射，以及句子收藏的查询和切换。播放区通过真实媒体事件同步当前句，暂停、结束和切换练习时清除；系统朗读缺少逐句时间轴，只有请求恰好对应一个句子时才标亮。
 
 收藏按课程编号与稳定字幕单元 ID 保存到全局 `courseBookmarks`，备份导入时通过 `sanitizeProgress` 校验；重新分组可通过 `courseUnits` 的源字幕身份关联。收藏不写入 `ethanCards`，也不修改单词 FSRS。页面提供折叠的本集收藏列表和返回原句的入口。目前没有自动退出复习或历史复习列表，不能用收藏状态代替这两者。
 

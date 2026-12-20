@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { go } from "../lib/router";
 import { Sheet } from "./Sheet";
-import { IMPORT_LIMITS, MERGE_LIMITS } from "../local/courses/model";
+import { IMPORT_LIMITS, MERGE_LIMITS } from "../features/courses/model";
 
 interface Pair { name: string; audio: File; subtitle: File }
 export function pairAudioFiles(files: File[]): Pair[] {

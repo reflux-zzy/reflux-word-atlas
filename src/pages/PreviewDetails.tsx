@@ -10,8 +10,8 @@ import {
   type PreviewAudioTrack,
   type PreviewWord,
   type ReadingPreview,
-} from "../local/readingPreview";
-import { LocalDictionary } from "../local/ngsl/LocalDictionary";
+} from "../features/reading/readingPreview";
+import { LocalDictionary } from "../features/dictionary/LocalDictionary";
 import { useStore } from "../store/store";
 import { EntryView } from "../ui/EntryView";
 import { Sheet } from "../ui/Sheet";

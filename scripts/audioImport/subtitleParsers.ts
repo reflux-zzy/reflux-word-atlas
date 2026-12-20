@@ -1,4 +1,4 @@
-import type { CourseCue } from "../../src/local/courses/model";
+import type { CourseCue } from "../../src/features/courses/model";
 export type ImportCue = CourseCue;
 export function parseImportSubtitles(
   text: string,

@@ -1,12 +1,12 @@
-import {reviewSource} from "../local/ngsl/ethanLibrary";
-import {personalReviewMessage} from "../local/collectWords";
+import {reviewSource} from "../features/courses/ethanLibrary";
+import {personalReviewMessage} from "../features/vocabulary/collectWords";
 import { needsPractice } from "./wordRegistry";
-import { collect } from "../local/collectWords";
-import { localDictionary } from "../local/dictionary";
+import { collect } from "../features/vocabulary/collectWords";
+import { localDictionary } from "../features/dictionary/dictionary";
 import { store } from "./store";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { enroll, reliable } from "../local/collectWords";
+import { enroll, reliable } from "../features/vocabulary/collectWords";
 import { setManualKnown, buildSession, gradePersonal, todayPlan } from "./session";
 import { defaultSettings, emptyProgress, dayKey, sanitizeProgress } from "./store";
 import { mergeProgressBackups, type ProgressBackup } from "./mergeBackup";

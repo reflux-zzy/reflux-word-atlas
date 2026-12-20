@@ -2,13 +2,13 @@ import { Bookmark } from "lucide-react";
 import { store,useStore } from "../store/store";
 import { wordStatuses } from "../store/session";
 import { hashSeed } from "../lib/text";
-import { loadReadingPreferences } from "../local/ngsl/studyStorage";
-import type { ReadingPreview } from "../local/readingPreview";
+import { loadReadingPreferences } from "../features/courses/studyStorage";
+import type { ReadingPreview } from "../features/reading/readingPreview";
 import { ReaderTools } from "./Reader";
 import { SentenceText } from "./SentenceText";
 import { Reader, ReaderRow, ReaderSize, initialReadingSize } from "./Reader";
 import { useEffect, useRef, useState } from "react";
-import { previewAudioClip, type PreviewAudioTrack } from "../local/readingPreview";
+import { previewAudioClip, type PreviewAudioTrack } from "../features/reading/readingPreview";
 
 export function ReadingText({
   chapter,

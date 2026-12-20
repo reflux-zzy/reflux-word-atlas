@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { recordActivity } from "../lib/activity";
 import { hashSeed } from "../lib/text";
 import type { ReactNode, Ref, HTMLAttributes } from "react";
-import { READING_FONT, loadReadingPreferences, saveStudyValue, studyKeys } from "../local/ngsl/studyStorage";
+import { READING_FONT, loadReadingPreferences, saveStudyValue, studyKeys } from "../features/courses/studyStorage";
 
 export const initialReadingSize = () => loadReadingPreferences().fontSize;
 export function ReaderSize({ size, change }: { size: number; change: (size: number) => void }) {

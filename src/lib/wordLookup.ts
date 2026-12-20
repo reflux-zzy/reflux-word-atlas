@@ -1,5 +1,5 @@
 import { normalize } from "./text";
-import forms from "../local/ngsl/ngsl-forms.json";
+import forms from "../data/ngsl-forms.json";
 
 const cache = new WeakMap<object, Map<string, string>>();
 

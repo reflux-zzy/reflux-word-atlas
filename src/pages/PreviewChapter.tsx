@@ -5,7 +5,7 @@ import { useCallback, useState } from "react";
 import { useAtlas } from "../atlas/context";
 import { go } from "../lib/router";
 import { stopAudio } from "../lib/audio";
-import { materialTypes, termKey, type PreviewWord, type ReadingPreview } from "../local/readingPreview";
+import { materialTypes, termKey, type PreviewWord, type ReadingPreview } from "../features/reading/readingPreview";
 import { ReadingText } from "../ui/ReadingText";
 import { PreviewVocabulary } from "./PreviewVocabulary";
 import { PassageList, PreviewDetails } from "./PreviewDetails";

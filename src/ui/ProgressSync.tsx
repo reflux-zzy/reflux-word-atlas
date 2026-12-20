@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Cloud, RefreshCw } from "lucide-react";
-import { disableProgressSync, enableProgressSync, startProgressSync, syncNow, useProgressSync } from "../local/progressSyncClient";
+import { disableProgressSync, enableProgressSync, startProgressSync, syncNow, useProgressSync } from "../features/progress-sync/progressSyncClient";
 
 export function AutoProgressSync() {
   useEffect(startProgressSync, []);

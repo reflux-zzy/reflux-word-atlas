@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
-import { isReadingPreviewId, safeLookupTerm, type ReadingPreview, type ReadingPreviewSummary } from "../src/local/readingPreview";
+import { isReadingPreviewId, safeLookupTerm, type ReadingPreview, type ReadingPreviewSummary } from "../src/features/reading/readingPreview";
 
 const localAddress = /^(127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i;
 

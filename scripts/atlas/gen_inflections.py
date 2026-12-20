@@ -26,7 +26,7 @@ def main():
         if forms:
             table[word] = forms
 
-    output = ROOT / "src/local/ngsl/english-inflections.json"
+    output = ROOT / "src/data/english-inflections.json"
     lines = [json.dumps(word, ensure_ascii=False) + ": " + json.dumps(forms, ensure_ascii=False)
              for word, forms in table.items()]
     output.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")

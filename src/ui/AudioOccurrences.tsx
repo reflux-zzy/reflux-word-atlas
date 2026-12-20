@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { AudioOccurrence, AudioSearchResult } from "../local/audioLibrary";
+import type { AudioOccurrence, AudioSearchResult } from "../features/courses/audioLibrary";
 import { play, stopAudio } from "../lib/audio";
 import { REVEAL_KEYS, useRevealShortcut } from "../lib/revealShortcut";
 import { useStore } from "../store/store";

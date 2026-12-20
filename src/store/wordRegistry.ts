@@ -2,7 +2,7 @@ import { resolveWord } from "../lib/wordLookup";
 import type { WordRef } from "../atlas/types";
 import type { Progress } from "./store";
 import { wordStatus } from "./session";
-import { termKey } from "../local/readingPreview";
+import { termKey } from "../features/reading/readingPreview";
 
 export const personalId = (term: string) => "personal:" + termKey(term);
 

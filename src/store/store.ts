@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 import type { Accent } from "../atlas/types";
 import type { CardState, Grade } from "./srs";
-import type { CourseUnitIdentity } from "../local/courses/model";
-import type { PreviewAudioClip, PreviewWord } from "../local/readingPreview";
+import type { CourseUnitIdentity } from "../features/courses/model";
+import type { PreviewAudioClip, PreviewWord } from "../features/reading/readingPreview";
 import { trackProgressChange, trackSettingsChange, validReviewJournal, validSync, type ProgressSync } from "./progressSync";
 import { captureStudyRecords, sharedStudyKey, validStudyRecord, type StudyRecords } from "./studyRecords";
 

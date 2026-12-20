@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAtlas } from "../atlas/context";
 import { href } from "../lib/router";
-import { materialTypes, type ReadingPreview, type ReadingPreviewSummary } from "../local/readingPreview";
+import { materialTypes, type ReadingPreview, type ReadingPreviewSummary } from "../features/reading/readingPreview";
 import { PreviewChapter } from "./PreviewChapter";
 import "./readingPreview.css";
 

@@ -1,9 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { TimedCue } from "../src/local/ngsl/sentenceStudy";
-import { coursePolicy } from "../src/local/courses/sourcePolicy";
-import { audioLibraryTrackPath, isAudioLibraryId, type AudioOccurrence, type LibrarySentence } from "../src/local/audioLibrary";
+import type { TimedCue } from "../src/features/courses/sentenceStudy";
+import { coursePolicy } from "../src/features/courses/sourcePolicy";
+import { audioLibraryTrackPath, isAudioLibraryId, type AudioOccurrence, type LibrarySentence } from "../src/features/courses/audioLibrary";
 import { builtinCollections, type LocalTrack as Track, type LocalCollection as Collection } from "./courseSources";
 
 const read = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
@@ -61,7 +61,7 @@ function trackSentences(collection: Collection, track: Track) {
 
 let forms: Record<string, Record<string, string[]>> | undefined;
 export function searchLibrary(localRoot: string, word: string, offset = 0) {
-  forms ??= read(path.resolve("src/local/ngsl/english-inflections.json"));
+  forms ??= read(path.resolve("src/data/english-inflections.json"));
   const variants = [...new Set([word.toLowerCase(), ...Object.values(forms?.[word.toLowerCase()] ?? {}).flat()])];
   const escaped = variants.map((value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const pattern = new RegExp(`(?<![a-z])(?:${escaped.join("|")})(?![a-z])`, "i");

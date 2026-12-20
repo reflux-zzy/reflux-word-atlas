@@ -2,10 +2,10 @@ import { openWord } from "../lib/router";
 import { useContext, useState, Fragment } from "react";
 import { AtlasContext } from "../atlas/context";
 import { localReader } from "../lib/kokoro";
-import { LocalDictionary } from "../local/ngsl/LocalDictionary";
+import { LocalDictionary } from "../features/dictionary/LocalDictionary";
 import { LookupText } from "./LookupText";
 import { Speak } from "./Speak";
-import { previewAudioUrl, type PreviewAudioClip } from "../local/readingPreview";
+import { previewAudioUrl, type PreviewAudioClip } from "../features/reading/readingPreview";
 
 const segmenter = new Intl.Segmenter("en", { granularity: "sentence" });
 export function sentences(text: string) {

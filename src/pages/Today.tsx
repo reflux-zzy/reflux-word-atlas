@@ -6,7 +6,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Flame, Keyboard, Sparkles } from
 import { useEffect, useMemo, useRef, useState } from "react";
 import { prefetch, useAtlas, useEntry } from "../atlas/context";
 import { go, openWord } from "../lib/router";
-import { ngslLitCount } from "../local/ngsl/WordExtras";
+import { ngslLitCount } from "../features/vocabulary/WordExtras";
 import { cue } from "../lib/sound";
 import { hashSeed } from "../lib/text";
 import { buildSession, learnedWordIds, masteredCount, nextNew, todayPlan } from "../store/session";

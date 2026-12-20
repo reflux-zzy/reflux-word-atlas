@@ -1,9 +1,9 @@
-import { LocalDictionary } from "../local/ngsl/LocalDictionary";
+import { LocalDictionary } from "../features/dictionary/LocalDictionary";
 import { openWord } from "../lib/router";
 import { VocabularyWord } from "../ui/VocabularyWord";
 import { setManualKnown } from "../store/session";
 import { useSources, WordSources } from "../ui/WordSources";
-import { definition, enroll } from "../local/collectWords";
+import { definition, enroll } from "../features/vocabulary/collectWords";
 import { wordStatus } from "../store/session";
 
 import { useState } from "react";

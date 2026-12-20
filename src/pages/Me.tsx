@@ -2,13 +2,13 @@ import { VoiceSettings } from "../ui/VoiceSettings";
 import { Download, RotateCcw, Upload } from "lucide-react";
 import { useMemo, useRef } from "react";
 import { useAtlas } from "../atlas/context";
-import { ngslLitCount } from "../local/ngsl/WordExtras";
+import { ngslLitCount } from "../features/vocabulary/WordExtras";
 import { knownWordIds, learnedWordIds, masteredCount } from "../store/session";
 import { dayKey, exportBackup, importBackup, resetProgress, store, useStore, type Settings } from "../store/store";
 import { toast } from "../ui/Toast";
 import { streakOf } from "./Today";
 import { ProgressSyncSettings } from "../ui/ProgressSync";
-import { disableProgressSync } from "../local/progressSyncClient";
+import { disableProgressSync } from "../features/progress-sync/progressSyncClient";
 
 export function Me({ privateAvailable }: { privateAvailable: boolean }) {
   const atlas = useAtlas();

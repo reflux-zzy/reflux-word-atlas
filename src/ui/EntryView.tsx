@@ -13,10 +13,10 @@ import { Illustration } from "./Illustration";
 import { Speak } from "./Speak";
 import { LookupText } from "./LookupText";
 import { shareWord } from "./share";
-import { countability, ngslRank, WordForms, WordLinks } from "../local/ngsl/WordExtras";
+import { countability, ngslRank, WordForms, WordLinks } from "../features/vocabulary/WordExtras";
 import { openWord } from "../lib/router";
-import { matchesPos } from "../local/ngsl/wordSenses";
-import { LocalDictionary } from "../local/ngsl/LocalDictionary";
+import { matchesPos } from "../features/vocabulary/wordSenses";
+import { LocalDictionary } from "../features/dictionary/LocalDictionary";
 import { AudioOccurrences } from "./AudioOccurrences";
 
 export function Highlight({ text, word }: { text: string; word: string }) {

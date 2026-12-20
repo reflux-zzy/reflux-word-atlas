@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { parseImportSubtitles, type ImportCue } from "./subtitleParsers";
-import { identifyCues } from "../../src/local/courses/identity";
-import { IMPORT_LIMITS } from "../../src/local/courses/model";
+import { identifyCues } from "../../src/features/courses/identity";
+import { IMPORT_LIMITS } from "../../src/features/courses/model";
 
 export function createImportStorage(directory: string) {
   const libraryRoot = path.resolve(directory);

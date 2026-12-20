@@ -1,8 +1,8 @@
 import { acceptsSentence } from "../lib/spelling";
 import { hashSeed, shuffle } from "../lib/text";
 import type { Progress, ActiveSession, Settings } from "./store";
-import type { VocabularyItem } from "../local/vocabulary";
-import type { PreviewAudioClip } from "../local/readingPreview";
+import type { VocabularyItem } from "../features/vocabulary/vocabulary";
+import type { PreviewAudioClip } from "../features/reading/readingPreview";
 import type { Atlas } from "../atlas/types";
 import { buildSession, gradePersonal, gradeFor } from "./session";
 

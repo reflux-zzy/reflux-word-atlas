@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isReadingPreviewId, materialTypes, safeLookupTerm, termKey, type PreviewAudioTrack, type PreviewOccurrence, type ReadingPreview } from "../src/local/readingPreview";
-import { isAudioLibraryId } from "../src/local/audioLibrary";
+import { isReadingPreviewId, materialTypes, safeLookupTerm, termKey, type PreviewAudioTrack, type PreviewOccurrence, type ReadingPreview } from "../src/features/reading/readingPreview";
+import { isAudioLibraryId } from "../src/features/courses/audioLibrary";
 import { libraryCollections } from "./audioLibrary";
 import { lookupDictionary } from "./dictionary";
 

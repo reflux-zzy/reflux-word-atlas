@@ -6,7 +6,7 @@ Reflux 基于 [designfuchen/word-atlas](https://github.com/designfuchen/word-atl
 
 ## 英语词形数据 / English inflections
 
-`src/local/ngsl/english-inflections.json` is a generated subset of the English
+`src/data/english-inflections.json` is a generated subset of the English
 inflection lookup in [LemmInflect 0.2.3](https://pypi.org/project/lemminflect/0.2.3/)
 by Brad Jascob, released on October 2, 2022 ([MIT notice](docs/licenses/lemminflect.txt)).
 LemmInflect credits the [NLM SPECIALIST Lexicon](https://lhncbc.nlm.nih.gov/LSG/Projects/lexicon/current/)

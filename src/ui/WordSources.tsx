@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { useAtlas } from "../atlas/context";
 import { useStore, type Progress } from "../store/store";
-import { vocabularyItems, type VocabularyItem } from "../local/vocabulary";
+import { vocabularyItems, type VocabularyItem } from "../features/vocabulary/vocabulary";
 import { wordIndex, resolveWordId } from "../store/wordRegistry";
-import { useAudioCollections } from "../local/useAudioCollections";
-import { audioLibraryTrackPath } from "../local/audioLibrary";
-import { previewAudioUrl } from "../local/readingPreview";
+import { useAudioCollections } from "../features/courses/useAudioCollections";
+import { audioLibraryTrackPath } from "../features/courses/audioLibrary";
+import { previewAudioUrl } from "../features/reading/readingPreview";
 import { Speak } from "./Speak";
 import { SentenceText } from "./SentenceText";
 

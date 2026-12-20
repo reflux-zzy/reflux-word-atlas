@@ -1,5 +1,5 @@
 import { reconcile } from "./readingSessions";
-import { SENTENCE_REPLAY_LIMIT } from "../local/courses/sentenceReviewState";
+import { SENTENCE_REPLAY_LIMIT } from "../features/courses/sentenceReviewState";
 import { setContextKnown, setWordStatus } from "./session";
 import { store, type Progress } from "./store";
 

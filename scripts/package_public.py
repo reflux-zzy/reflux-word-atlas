@@ -31,8 +31,8 @@ TEXT = {'.ts', '.tsx', '.css', '.svg', '.md', '.json', '.mjs', '.js', '.py', '.h
 REQUIRED = {
     'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'index.html',
     'README.md', 'LICENSE', 'CONTENT_LICENSE.md', 'start-local.ps1', 'start-local.cmd', 'stop-local.cmd',
-    'src/main.tsx', 'src/local/ngsl/ngsl-index.json', 'src/local/ngsl/ngsl-forms.json',
-    'src/local/ngsl/english-inflections.json', 'scripts/progressSync.ts',
+    'src/main.tsx', 'src/data/ngsl-index.json', 'src/data/ngsl-forms.json',
+    'src/data/english-inflections.json', 'scripts/progressSync.ts',
     'scripts/progressSync/service.ts', 'scripts/audioImport/storage.ts',
     'scripts/local-speech.ps1', 'scripts/longman_lookup.py', 'scripts/test.mjs',
     'docs/licenses/lemminflect.txt', 'public/atlas/index.json',
