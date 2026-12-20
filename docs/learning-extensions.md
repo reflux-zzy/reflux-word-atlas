@@ -2,6 +2,17 @@
 
 扩展功能尽量放在独立模块，已有页面仅保留接入点。避免为新增一种练习重写原有页面，也避免无关的全仓格式化，以减少合并上游更新时的冲突。
 
+## 共用入口
+
+| 调整内容 | 维护位置 | 验证重点 |
+| --- | --- | --- |
+| 词卡附加操作 | `src/ui/WordCardExtras.tsx` | 图鉴与完整词卡用 entry，个人词揭晓用 personal，仅需来源用 sources，未匹配图鉴的预习词用 dictionary。先在入口控制答案可见性。 |
+| 状态与筛选 | `src/store/wordStatus.ts` | 课程和阅读共用 learningWordIds，图鉴用 matchesStatus。收藏独立于掌握状态。 |
+| 练习步骤 | `src/features/learning/` | ReviewSteps 负责个人词与阅读，ContextReview 负责语境题。计时共用 useStepTimer，键盘事件共用 src/lib/useKeys.ts。 |
+| 拼写 | `src/lib/spelling.ts`、`src/ui/SpellingSlots.tsx` | 共用拼法判断与输入格，保留原声听写的严格规则。 |
+
+通用词表在 `src/data/`。服务路径 `/local/` 和运行时目录 `.local/` 独立于源码目录。不要把材料路径、个人记录或设备配置写进组件。打包与隐私验证见 [公开发布说明](publication.md)。
+
 ## 课程来源与字幕身份
 
 `src/features/courses/model.ts` 定义统一课程集合、音轨、字幕和规则限制。
