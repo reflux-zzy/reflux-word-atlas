@@ -1,8 +1,9 @@
+import { WordCardExtras } from "../ui/WordCardExtras";
 import { LocalDictionary } from "../features/dictionary/LocalDictionary";
 import { openWord } from "../lib/router";
 import { VocabularyWord } from "../ui/VocabularyWord";
 import { setManualKnown } from "../store/wordStatus";
-import { useSources, WordSources } from "../ui/WordSources";
+import { useSources } from "../ui/WordSources";
 import { definition, enroll } from "../features/vocabulary/collectWords";
 import { wordStatus } from "../store/wordStatus";
 
@@ -153,7 +154,7 @@ export function PersonalLibrary() {
                   onChange={(e) => select({ ...selected, [id]: e.target.value })}
                 />
               )}
-              <WordSources id={id} />
+              <WordCardExtras mode="sources" id={id} />
             </div>
           ))}
           </div>
@@ -196,7 +197,7 @@ export function PersonalLibrary() {
                 {entry.paused ? "恢复学习" : "暂停学习"}
               </button>
               </div>
-              <WordSources id={key} />
+              <WordCardExtras mode="sources" id={key} />
             </div>
           ))}
         </div>

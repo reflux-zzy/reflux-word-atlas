@@ -1,19 +1,19 @@
-import { acceptsSentence, spellingLimit } from "../lib/spelling";
-import { playFile, preloadFiles, spellingCorrectSound } from "../lib/sound";
-import { SpellingSlots } from "./SpellingSlots";
+import { acceptsSentence, spellingLimit } from "../../lib/spelling";
+import { playFile, preloadFiles, spellingCorrectSound } from "../../lib/sound";
+import { SpellingSlots } from "../../ui/SpellingSlots";
 import { useEffect, useRef, useState, type ReactNode, type MutableRefObject } from "react";
-import { useAtlas } from "../atlas/context";
-import { stopAudio } from "../lib/audio";
-import { audioLibraryTrackPath } from "../features/courses/audioLibrary";
-import { previewAudioUrl } from "../features/reading/readingPreview";
-import { useAudioCatalog } from "../features/courses/useAudioCollections";
-import { canonical, submitPersonal, type ContextQuestion } from "../store/contextReview";
-import { filterRemaining } from "../store/wordStatus";
-import { answer, advance, gradeFor } from "../store/session";
-import { store, useStore, type ActiveSession } from "../store/store";
-import { Speak } from "../ui/Speak";
-import { SentenceText } from "../ui/SentenceText";
-import { WordSources } from "../ui/WordSources";
+import { useAtlas } from "../../atlas/context";
+import { stopAudio } from "../../lib/audio";
+import { audioLibraryTrackPath } from "../courses/audioLibrary";
+import { previewAudioUrl } from "../reading/readingPreview";
+import { useAudioCatalog } from "../courses/useAudioCollections";
+import { canonical, submitPersonal, type ContextQuestion } from "../../store/contextReview";
+import { filterRemaining } from "../../store/wordStatus";
+import { answer, advance, gradeFor } from "../../store/session";
+import { store, useStore, type ActiveSession } from "../../store/store";
+import { Speak } from "../../ui/Speak";
+import { SentenceText } from "../../ui/SentenceText";
+import { WordCardExtras } from "../../ui/WordCardExtras";
 
 export function ContextReview({q,session,previous,saveDraft,elapsed}:{
   q:ContextQuestion; session:ActiveSession; previous:ReactNode;
@@ -97,7 +97,7 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
         <Speak text={q.term} url={ref?atlas.audio(ref,settings.accent):null} size="sm" accent={settings.accent}/>
         {!q.mode && q.meaning}
       </div>
-      <WordSources id={step.id}/>
+      <WordCardExtras mode="sources" id={step.id}/>
     </> : <>
       {hint && <p className="muted">首字母 {q.term[0]} · {q.meaning}</p>}
     </>}

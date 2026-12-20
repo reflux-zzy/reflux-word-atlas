@@ -1,3 +1,4 @@
+import { WordCardExtras } from "../ui/WordCardExtras";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -149,7 +150,7 @@ export function PreviewDetails({
       )}
       {!entry && (
         <div className="reading-dictionaries">
-          <LocalDictionary key={`local:${word.term}`} word={word.term} />
+          <WordCardExtras mode="dictionary" term={word.term} />
         </div>
       )}
     </section>

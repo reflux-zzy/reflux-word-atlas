@@ -1,4 +1,4 @@
-import { WordSources } from "./WordSources";
+import { WordCardExtras } from "./WordCardExtras";
 import { useEffect, useRef, useState } from "react";
 import { REVEAL_KEYS, useRevealShortcut } from "../lib/revealShortcut";
 import { Bookmark, BookmarkCheck, Lightbulb, Share2 } from "lucide-react";
@@ -13,7 +13,7 @@ import { Illustration } from "./Illustration";
 import { Speak } from "./Speak";
 import { LookupText } from "./LookupText";
 import { shareWord } from "./share";
-import { countability, ngslRank, WordForms, WordLinks } from "../features/vocabulary/WordExtras";
+import { countability, ngslRank, WordForms } from "../features/vocabulary/WordExtras";
 import { openWord } from "../lib/router";
 import { matchesPos } from "../features/vocabulary/wordSenses";
 import { LocalDictionary } from "../features/dictionary/LocalDictionary";
@@ -129,8 +129,7 @@ export function EntryView({ entry, mode = "detail", eager = true, preferredPos, 
           {showChinese ? "隐藏全部中文" : "显示全部中文"} <kbd>{REVEAL_KEYS}</kbd>
         </button>
 
-        <WordSources id={entry.id}/>
-        <WordLinks word={entry.w} />
+        <WordCardExtras mode="entry" id={entry.id} term={entry.w} />
         <ol className="senses">
           {senses.map((s, i) => (
             <li key={`${entry.id}-${i}`}>
