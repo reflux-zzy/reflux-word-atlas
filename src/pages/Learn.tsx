@@ -1,3 +1,4 @@
+import { accepts, spellingLimit } from "../lib/spelling";
 import { stepBreakdown } from "../store/session";
 import { canonical, submitPersonal } from "../store/contextReview";
 import { SpellingSlots } from "./SpellingSlots";
@@ -353,6 +354,7 @@ function Quiz({ step, session, previous, saveDraft }: { saveDraft: React.Mutable
   const draft = session.draft?.index === session.index ? session.draft : undefined;
   const elapsed = useStepTimer(draft?.seconds);
   const [hints, setHints] = useState(draft?.hints ?? 0);
+  const spellInput = useRef<HTMLInputElement>(null);
   const typed = useRef(draft?.value ?? "");
   useEffect(() => {
     saveDraft.current = () => {
@@ -466,11 +468,11 @@ function Quiz({ step, session, previous, saveDraft }: { saveDraft: React.Mutable
             </button>
           </div>
         )}
-        {step.kind === "spell" && <SpellPrompt entry={entry} refw={ref} hints={hints} lookup={lookup} />}
+        {step.kind === "spell" && <SpellPrompt focus={() => spellInput.current?.focus({ preventScroll: true })} entry={entry} refw={ref} hints={hints} lookup={lookup} />}
       </section>
 
       {step.kind === "spell" ? (
-        <SpellInput typedText={typed} entry={entry} pending={pending} hints={hints} onHint={() => setHints((h) => Math.min(entry.w.length - 1, h + 1))} onSubmit={(v) => submit(v, normalize(v) === normalize(entry.w))} />
+        <SpellInput input={spellInput} typedText={typed} entry={entry} pending={pending} hints={hints} onHint={() => setHints((h) => Math.min(entry.w.length - 1, h + 1))} onSubmit={(v) => submit(v, accepts(normalize(v), normalize(entry.w)))} />
       ) : (
         <ul className={`options ${step.kind === "meaning" ? "options-zh" : "options-en"}`}>
           {options.map((o, i) => {
@@ -498,7 +500,7 @@ function Quiz({ step, session, previous, saveDraft }: { saveDraft: React.Mutable
   );
 }
 
-function SpellPrompt({ entry, refw, hints, lookup }: { entry: Entry; refw: WordRef; hints: number; lookup: LookupActions }) {
+function SpellPrompt({ entry, refw, hints, lookup, focus }: { focus: () => void; entry: Entry; refw: WordRef; hints: number; lookup: LookupActions }) {
   const atlas = useAtlas();
   const accent = useStore((s) => s.settings.accent);
   const sentence = entry.ex[0] ? gap(entry.ex[0].en, entry.w) : null;
@@ -517,15 +519,14 @@ function SpellPrompt({ entry, refw, hints, lookup }: { entry: Entry; refw: WordR
             <LookupText text={sentence.after} {...lookup} />
           </p>
         )}
-        <Speak url={atlas.audio(entry, accent)} text={entry.w} accent={accent} size="sm" label="听发音" />
+        <Speak url={atlas.audio(entry, accent)} text={entry.w} accent={accent} size="sm" label="听发音" onActivate={focus} />
       </div>
     </div>
   );
 }
 
-function SpellInput({ typedText, entry, pending, hints, onHint, onSubmit }: { typedText: React.MutableRefObject<string>; entry: Entry; pending?: { correct: boolean; value: string }; hints: number; onHint: () => void; onSubmit: (v: string) => void }) {
+function SpellInput({ input, typedText, entry, pending, hints, onHint, onSubmit }: { input: React.RefObject<HTMLInputElement | null>; typedText: React.MutableRefObject<string>; entry: Entry; pending?: { correct: boolean; value: string }; hints: number; onHint: () => void; onSubmit: (v: string) => void }) {
   const [value, setValue] = useState(typedText.current);
-  const input = useRef<HTMLInputElement>(null);
   const target = entry.w;
   const prefix = target.slice(0, hints);
   useEffect(() => {
@@ -542,7 +543,7 @@ function SpellInput({ typedText, entry, pending, hints, onHint, onSubmit }: { ty
       }}
     >
       <SpellingSlots target={target} shown={shown} pending={pending} input={input}
-        maxLength={target.length + 6} onChange={v => setValue(typedText.current = v)} />
+        maxLength={spellingLimit(target)} onChange={v => setValue(typedText.current = v)} />
       {!pending && (
         <div className="spell-actions">
           <button type="button" className="btn btn-ghost" onClick={onHint} disabled={hints >= target.length - 1}>

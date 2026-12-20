@@ -1,3 +1,4 @@
+import { acceptsSentence } from "../lib/spelling";
 import { hashSeed, shuffle } from "../lib/text";
 import type { Progress, ActiveSession, Settings } from "./store";
 import type { VocabularyItem } from "../local/vocabulary";
@@ -73,7 +74,7 @@ export function submitPersonal(p:Progress,s:ActiveSession,value:string,ms:number
   const id = s.steps[s.index]?.id;
   const q = s.contexts?.[id];
   if (!q || p.session !== s || s.pending) return p;
-  const correct = canonical(value) === canonical(q.term);
+  const correct = acceptsSentence(value, q.term);
   const next = gradePersonal(p,id,gradeFor(q.mode === "listen" ? "listen" : "spell",correct,ms,hinted),retention);
   const pending = {correct,value};
   return {...next,session:{...next.session!,draft:undefined,pending,answers:{...s.answers,[s.index]:pending}}};

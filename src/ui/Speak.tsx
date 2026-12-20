@@ -15,6 +15,7 @@ export function Speak({
   kbd,
   range,
   autoPlay = false,
+  onActivate,
   onHeard,
 }: {
   url: string | null;
@@ -26,6 +27,7 @@ export function Speak({
   className?: string;
   kbd?: string;
   autoPlay?: boolean;
+  onActivate?: () => void;
   onHeard?: () => void;
   range?: { start: number; end: number };
 }) {
@@ -81,7 +83,7 @@ export function Speak({
     <button
       type="button"
       className={`speak speak-${size} ${on ? "is-on" : ""} ${label ? "has-label" : ""} ${className}`}
-      onClick={e => { e.stopPropagation(); void run(); }}
+      onClick={e => { e.stopPropagation(); onActivate?.(); void run(); }}
       aria-label={on ? "停止朗读" : typeof label === "string" ? `朗读 ${label}` : `朗读 ${text}`}
       title={
         on

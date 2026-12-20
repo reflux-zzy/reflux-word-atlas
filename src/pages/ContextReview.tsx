@@ -1,3 +1,4 @@
+import { acceptsSentence, spellingLimit } from "../lib/spelling";
 import { playFile, preloadFiles, spellingCorrectSound } from "../lib/sound";
 import { SpellingSlots } from "./SpellingSlots";
 import { useEffect, useRef, useState, type ReactNode, type MutableRefObject } from "react";
@@ -67,7 +68,7 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
     if (step.kind==="reading-card") {
       store.progress(p=>submitPersonal(p,session,typed,ms,helped,settings.retention));
     } else {
-      const correct=canonical(typed)===canonical(q.term);
+      const correct=acceptsSentence(typed, q.term);
       answer(atlas,step,correct,gradeFor("spell",correct,ms,helped),typed);
     }
     const result = store.get().progress.session;
@@ -79,7 +80,7 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
     {q.mode === "spell" ? <>
       <p className="stage-label">个人词库 · 看释义拼写</p>
       <div className="context-line">{q.meaning}</div>
-      {!pending && <Speak text={q.term} url={null} accent={settings.accent} label="听发音"
+      {!pending && <Speak text={q.term} url={null} accent={settings.accent} label="听发音" onActivate={() => input.current?.focus()}
         onHeard={() => { setHeard(true); input.current?.focus(); }} />}
     </> : <>
     <p className="stage-label">原文语境复习 · {source}</p>
@@ -88,7 +89,7 @@ export function ContextReview({q,session,previous,saveDraft,elapsed}:{
       label={url ? q.clip?.paragraphText ? "听原段" : "听原声" : "朗读原句"}/>
     </>}
       <SpellingSlots target={q.term} shown={pending?.value ?? value} pending={pending} input={input} onChange={setValue}
-        label={q.mode ? "拼写单词或短语" : "填写原句中缺少的词"} maxLength={160} />
+        label={q.mode ? "拼写单词或短语" : "填写原句中缺少的词"} maxLength={spellingLimit(q.term)} />
     {pending ? <>
       <div role="status" className={pending.correct ? "spell-success" : ""}>{pending.correct ? "拼写正确" : pending.value ? "你的答案 · "+pending.value : "已查看答案"}</div>
       <div className="chips"><strong lang="en">{q.term}</strong>
