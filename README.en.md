@@ -37,6 +37,10 @@ For sentences, **快速巩固** puts missed lines first, then untouched ones. A 
 
 Open the repository in Codex and ask the [word-atlas-preview skill](https://github.com/reflux-zzy/reflux-word-atlas/blob/main/.agents/skills/word-atlas-preview/SKILL.md) to prepare a chapter from text you provide. The full repository includes the skill. If you use a standalone release package, save the raw file from that link as `.agents/skills/word-atlas-preview/SKILL.md` in the project first. The skill can select phrases, explain meanings in context and annotate difficult sentences. For imported recordings, choose AI 精读 → 复制精读指令, paste the instruction into Codex, then click 刷新精读 after import. Matching lessons can be reused. Quick preview needs no model. [Sample prompt in Chinese](README.md#用-codex-准备精读材料).
 
+## Why this workflow?
+
+Preview a few unfamiliar words if they block comprehension, try recalling them before revealing the answers, then revisit them after a delay. You can also start by listening without a preview. [Research and design choices (中文)](README.md#为什么这样学) explains which findings informed this workflow and which scheduling rules are specific to Reflux.
+
 ## Run locally
 
 Use Node.js 22 or newer. From the repository root run:
@@ -52,7 +56,7 @@ Open [the local app](http://127.0.0.1:5188/). Keep the same browser profile and 
 ## Optional integrations
 
 - **Courses** need [your own audio and timed subtitles](docs/audio-library.md). No model is required for quick preview or dictation.
-- **Local speech** needs a compatible Kokoro service on port 5197. The model and server are separate downloads. **Local dictionaries** require Python and compatible, legally obtained MDX files. See [configuration and API examples](README.md#还需要装什么).
+- **Local speech** needs a compatible Kokoro service on port 5197. The model and service are configured separately. [See voice and speed controls](docs/assets/reflux-kokoro.png). **Local dictionaries** require Python and compatible, legally obtained MDX files. See [configuration and API examples](README.md#还需要装什么).
 - **Reading** supports prepared chapters, vocabulary selection, bookmarks and sentence analysis. The optional AI workflow requires a compatible agent and model. You can import an existing chapter with `npm run reading:import -- .local/chapter.json`.
 - **Sync** is opt-in. Use Git, GitHub SSH authentication and a [private progress repository](docs/progress-sync.md). Saved sources can include sentence excerpts. Transfer course files separately. Export a backup before clearing browser data.
 
