@@ -23,6 +23,8 @@ Reflux connects preview, dictation and reading with the illustrated cards, audio
 
 ![Spelling feedback for basket](docs/assets/reflux-review.png)
 
+[See the annotated reader](docs/assets/reflux-marks.png) · [Search your recordings](docs/assets/reflux-audio.png) · [Course vocabulary](docs/assets/reflux-vocab.png) · [Retry a sentence](docs/assets/reflux-retry.png) · [Close reading](docs/assets/reflux-skill.png)
+
 ## Beyond the illustrated dictionary
 
 Add a word or phrase and its Chinese meaning under 词库 → 个人词库. No dictionary installation is required. You can also confirm terms collected from a course, edit definitions and pause individual entries. New personal entries get first use of the remaining daily new-word slots.
