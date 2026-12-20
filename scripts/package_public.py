@@ -28,11 +28,13 @@ SKIP = {'.local', '.git', 'node_modules', 'dist', 'output', '__pycache__', '.ven
         '.claude', '.codex', '.agents', '.playwright-cli', 'progress', 'ethan-resources'}
 TEXT = {'.ts', '.tsx', '.css', '.svg', '.md', '.json', '.mjs', '.js', '.py', '.html',
         '.csv', '.yml', '.yaml', '.webmanifest', '.ps1', '.cmd', '.sh', '.txt', ''}
+PUBLIC_SOURCE_DATA = {
+    'src/data/ngsl-index.json', 'src/data/ngsl-forms.json', 'src/data/english-inflections.json',
+}
 REQUIRED = {
     'package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'index.html',
     'README.md', 'LICENSE', 'CONTENT_LICENSE.md', 'start-local.ps1', 'start-local.cmd', 'stop-local.cmd',
-    'src/main.tsx', 'src/data/ngsl-index.json', 'src/data/ngsl-forms.json',
-    'src/data/english-inflections.json', 'scripts/progressSync.ts',
+    'src/main.tsx', *PUBLIC_SOURCE_DATA, 'scripts/progressSync.ts',
     'scripts/progressSync/service.ts', 'scripts/audioImport/storage.ts',
     'scripts/local-speech.ps1', 'scripts/longman_lookup.py', 'scripts/test.mjs',
     'docs/licenses/lemminflect.txt', 'public/atlas/index.json',
@@ -62,7 +64,7 @@ def allowed(rel: Path, word_ids: set[str] | None = None) -> bool:
     if len(p) == 1:
         return rel.name in TOP
     if p[0] == 'src':
-        return rel.suffix in {'.ts', '.tsx', '.css', '.svg', '.json'}
+        return rel.suffix in {'.ts', '.tsx', '.css', '.svg'} or rel.as_posix() in PUBLIC_SOURCE_DATA
     if p[0] == 'scripts':
         return rel.suffix in {'.ts', '.mjs', '.py', '.ps1', '.sh'}
     if p[0] == 'docs':

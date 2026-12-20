@@ -18,6 +18,14 @@ class PublicPackageTests(unittest.TestCase):
         for image in ('preview', 'dictation', 'reader', 'review'):
             self.assertTrue(package.allowed(Path(f'docs/assets/reflux-{image}.png')))
 
+    def test_source_data_is_opt_in(self):
+        for path in ['src/data/lesson.json', 'src/features/courses/subtitles.json',
+                     'src/data/backup.json', 'src/features/reading/book.srt',
+                     'src/.local/lesson.ts', 'src/features/dictionary/book.mdx']:
+            self.assertFalse(package.allowed(Path(path)), path)
+        for path in package.PUBLIC_SOURCE_DATA:
+            self.assertTrue(package.allowed(Path(path)), path)
+
     def test_runtime_files_are_allowed_and_private_files_are_not(self):
         for name in package.REQUIRED:
             self.assertTrue(package.allowed(Path(name)), name)
@@ -34,7 +42,7 @@ class PublicPackageTests(unittest.TestCase):
         source = root / 'source'
         entries = {
             'public/atlas/index.json': json.dumps({'words': [['cat']]}),
-            'src/runtime.json': '{}',
+            'src/data/ngsl-index.json': '{}',
             'scripts/progressSync/service.ts': 'export const enabled = true;',
             'docs/licenses/lemminflect.txt': 'License notice',
             'public/sfx/ethan-correct.wav': 'UI effect, not course media',
@@ -96,7 +104,7 @@ class PublicPackageTests(unittest.TestCase):
             with self.subTest(reason=reason), tempfile.TemporaryDirectory(prefix='reflux-package-') as temporary:
                 root = Path(temporary)
                 source, required = self.fixture(root)
-                (source / 'src/disguised.json').write_text(payload, encoding='utf-8')
+                (source / 'src/data/ngsl-index.json').write_text(payload, encoding='utf-8')
                 out = root / 'export'
                 with patch.object(package, 'REQUIRED', required):
                     with self.assertRaisesRegex(ValueError, reason):

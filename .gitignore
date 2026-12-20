@@ -20,3 +20,15 @@ word-atlas-backup-*.json
 __pycache__/
 *.pyc
 /.idea/
+
+# Source data is opt-in. Keep personal imports under .local/.
+/src/**/*.json
+!/src/data/english-inflections.json
+!/src/data/ngsl-forms.json
+!/src/data/ngsl-index.json
+/src/**/*.srt
+/src/**/*.vtt
+/src/**/*.mp3
+/src/**/*.m4a
+/src/**/*.wav
+/src/**/*.epub
