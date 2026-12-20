@@ -11,7 +11,7 @@
   {
    "path": "CHANGELOG.md",
    "bytes": 17107,
-   "sha256": "df40657c078e6a9a3863f416692896e63acd7dde07477e63c3f2b341724dc38b"
+   "sha256": "0c6aa174f23a2c4661fe180bcc260999e30295e01c3ea3d4c2a42f41b3ae8ab0"
   },
   {
    "path": "CONTENT_LICENSE.md",
@@ -136,7 +136,7 @@
   {
    "path": "docs/learning-roadmap.md",
    "bytes": 6290,
-   "sha256": "0cee5e72390694ca966b3f895efc9bbcdc2bc4046bf74bedb40d4718ba894918"
+   "sha256": "1cf5ad39a2583ebbb55a91949cd19b97a5fb4e36980f40f90f85382fb1d6f7be"
   },
   {
    "path": "docs/pipeline.md",

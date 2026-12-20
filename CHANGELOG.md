@@ -94,7 +94,7 @@ NGSL 支持按名词、动词、形容词、副词等筛选，切换列表和网
 
 ## 提交索引
 
-本次回溯截至 `848ae09eb`。早期开发从上游 `0f1bae41f` 分出，公开版从 `cd2878224` 独立起步，首版已经包含早期成果。下面按各自的提交顺序列出原始标题，包含文档、修复和试验记录。两段历史合计 71 次提交，功能有重叠，早期提交可能无法在公开仓库检出。当前用法以上文为准。
+本次回溯截至 `f78fba5d2`。早期开发从上游 `0f1bae41f` 分出，公开版从 `cd2878224` 独立起步，首版已经包含早期成果。下面按各自的提交顺序列出原始标题，包含文档、修复和试验记录。两段历史合计 71 次提交，功能有重叠，早期提交可能无法在公开仓库检出。当前用法以上文为准。
 
 <details>
 <summary>早期开发 · 高频词、场景、听写试验与音频导入（26 次提交）</summary>
@@ -184,31 +184,31 @@ NGSL 支持按名词、动词、形容词、副词等筛选，切换列表和网
 - `df75b8838` Share preview controls and extract chapter vocabulary locally
 - `8b132bff8` Move preview into course study modes and share quick vocabulary filtering
 - `e4c3032c0` Share manual recognition and undo across course and reading previews
-- `f0c558e4b` Document the feature freeze during the learning trial
-- `28773c8a6` Report actual personal word enrollment after adding course review
-- `a62cb55d1` Record segment recall and error review for the learning trial
-- `b65bbcae8` feat: 可选听完答题例句再继续，防止快捷键跳过
-- `3672a56d9` refactor: 原文语境复习与每日拼写共用字母格
-- `1fb8c26b1` fix: 拼写后保留字母格，逐字标出错写、漏写与多写
-- `fa1b1aae3` fix: 阅读查词后按原句记录显示生词本收录状态
-- `51d9f063b` fix: 本集和课程生词本独立暂停和恢复，保留日常练习草稿
-- `06037289a` feat: 生词本支持勾选词典生词并补全释义后加入个人复习
-- `929d31b7a` feat: 课前预习跟随听写段落，跳过已完成句和旧批次已预习内容
-- `007549177` feat: 个人词到期后按拼写设置穿插释义拼写，沿用个人记忆评分
-- `10d4e2c6d` feat: 个人词复习加入听音四选一，播放失败允许切换题型
-- `272214ce7` fix: 忽略旧同步服务遗漏听完例句设置后残留的操作标识
+- `fa1d58d63` Document the feature freeze during the learning trial
+- `351380909` Report actual personal word enrollment after adding course review
+- `4bc35c340` Record segment recall and error review for the learning trial
+- `67e8f243a` feat: 可选听完答题例句再继续，防止快捷键跳过
+- `159b70163` refactor: 原文语境复习与每日拼写共用字母格
+- `2636af3d4` fix: 拼写后保留字母格，逐字标出错写、漏写与多写
+- `84851071d` fix: 阅读查词后按原句记录显示生词本收录状态
+- `626d488b9` fix: 本集和课程生词本独立暂停和恢复，保留日常练习草稿
+- `e6e04aa23` feat: 生词本支持勾选词典生词并补全释义后加入个人复习
+- `791f4ff9e` feat: 课前预习跟随听写段落，跳过已完成句和旧批次已预习内容
+- `8581d5d20` feat: 个人词到期后按拼写设置穿插释义拼写，沿用个人记忆评分
+- `e4c327682` feat: 个人词复习加入听音四选一，播放失败允许切换题型
+- `51f1d1ef9` fix: 忽略旧同步服务遗漏听完例句设置后残留的操作标识
 
 **2026-12-15**
 
-- `4f6f2bcbd` feat: Ethan 默认快速巩固，优先错句并保留间隔复习
-- `6a2d8aea6` 支持按词排除原文语境填空并从今日页恢复
-- `623b7eb07` 课程生词支持右上角勾选、一键全选和取消全选
+- `d8f73b61f` feat: Ethan 默认快速巩固，优先错句并保留间隔复习
+- `ea81c40ad` 支持按词排除原文语境填空并从今日页恢复
+- `691b26070` 课程生词支持右上角勾选、一键全选和取消全选
 
 **2026-12-20**
 
-- `068ad1a72` feat: 拼写题复用朗读和正确音效，释义题支持主动听音提示
-- `60e97ed3b` fix: 结算展示个人词并区分看卡、首练和重练步骤
-- `344d2c5bb` docs: 用原创课程和四张截图串起词光预习、听写、阅读与复习
-- `848ae09eb` docs: 整合词光中英文主页、可选组件和更新历史
+- `adfa1ea0e` feat: 拼写题复用朗读和正确音效，释义题支持主动听音提示
+- `076a51985` fix: 结算展示个人词并区分看卡、首练和重练步骤
+- `2aaf55aec` docs: 用原创课程和四张截图串起词光预习、听写、阅读与复习
+- `f78fba5d2` docs: 整合词光中英文主页、可选组件和更新历史
 
 </details>
