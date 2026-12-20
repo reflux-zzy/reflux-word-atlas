@@ -16,16 +16,24 @@ Reflux connects preview, dictation and reading with the illustrated cards, audio
 
 ## Review a tricky word in the sentence where you heard it
 
-1. **Preview the next passage.** Open 材料 → 课程 and import matching files such as `01.mp3` and `01.srt`. See the [sample SRT](README.md#导入自己的课程). If the subtitles split a sentence into fragments, enable 合并相邻字幕 during import. Quick preview extracts words locally from the remaining lines in the current passage. Select *basket* so spelling it correctly a minute later won’t mark it as known. If a word outside the atlas has no definition, look for it under 个人词库 → 待确认 and add a meaning to enable word review.
+1. **Preview the next passage.** Open 材料 → 课程 and import matching files such as `01.mp3` and `01.srt`. See the [sample SRT](README.md#导入自己的课程). If the subtitles split a sentence into fragments, enable 合并相邻字幕 during import. Quick preview extracts words locally from the remaining lines in the current passage. Select *basket* so spelling it correctly a minute later won’t mark it as known. If a word outside the atlas has no definition, look for it under 个人词库 → 课程生词待确认 and add a meaning to enable word review.
 2. **Listen and type.** Press Tab to replay. Hold the backtick key to peek. Words you needed help with retain their source. A successful independent attempt can keep an unfamiliar word out of the new-word queue.
 3. **Read for meaning.** Switch to passage view, replay a line, look up a word or bookmark a sentence. Search the recordings for other examples of the same word and listen to the surrounding lines.
 4. **Recall the word later.** A review might ask you to fill in “I left my ______ by the river.” The spelling feedback shows missing, extra and incorrect letters. The example below shows why *baskit* needs an *e*.
 
 ![Spelling feedback for basket](docs/assets/reflux-review.png)
 
+## Beyond the illustrated dictionary
+
+Add a word or phrase and its Chinese meaning under 词库 → 个人词库. No dictionary installation is required. You can also confirm terms collected from a course, edit definitions and pause individual entries. New personal entries get first use of the remaining daily new-word slots.
+
 **Words and sentences have separate schedules.** Personal vocabulary and atlas words share the daily FSRS plan. Personal reviews can include self-assessment, spelling from a definition, listening choices and contextual spelling. Pause a course vocabulary round and return to your daily draft.
 
 For sentences, **快速巩固** puts missed lines first, then untouched ones. A clean pass removes a line from this queue. **间隔复习** keeps the spaced schedule and graduates a sentence after clean passes on three different practice days.
+
+## Optional close reading with Codex
+
+Open the repository in Codex and ask the [word-atlas-preview skill](https://github.com/reflux-zzy/reflux-word-atlas/blob/main/.agents/skills/word-atlas-preview/SKILL.md) to prepare a chapter from text you provide. The full repository includes the skill. If you use a standalone release package, save the raw file from that link as `.agents/skills/word-atlas-preview/SKILL.md` in the project first. The skill can select phrases, explain meanings in context and annotate difficult sentences. For imported recordings, choose AI 精读 → 复制精读指令, paste the instruction into Codex, then click 刷新精读 after import. Matching lessons can be reused. Quick preview needs no model. [Sample prompt in Chinese](README.md#用-codex-准备精读材料).
 
 ## Run locally
 
