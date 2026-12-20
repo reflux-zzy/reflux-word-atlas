@@ -6,6 +6,7 @@
 
 ## 2026-12-20 · 学习体验期稳定版
 
+- 同步 Word Atlas contributors 的 11 条词库修订与 17 组日历插图（[CC BY 4.0](CONTENT_LICENSE.md)）。保留进度 ID。headphones 词头和 Mr 例句暂用语音回退。
 - 图鉴和全局搜索支持更多中文义项与英文拼写容错。原有 7,298 个词条的 ID 与顺序保持不变。
 - 每日和语境拼写接受常见英美变体，发音后可继续输入。课程听写保留原文对照。
 - 独立练习从所选范围随机抽题，跳过不算答对。Ctrl 或 Alt 加 Backspace 删词，Esc 清空，Alt+R 重听，Ctrl+Enter 跳过。

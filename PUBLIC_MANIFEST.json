@@ -1,7 +1,7 @@
 {
  "exporter": "reflux-public-v2",
  "files": 37943,
- "bytes": 717643559,
+ "bytes": 717533553,
  "items": [
   {
    "path": ".gitignore",
@@ -10,8 +10,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "bytes": 16919,
-   "sha256": "aabda83624540d8b6982824782a2585bd2ba8a5cc2163564c80ce1e2be55978a"
+   "bytes": 16893,
+   "sha256": "2c19decc804acc50fac106c7c2f3c3341c91d9832786d5e8a832d35e3b3e26b2"
   },
   {
    "path": "CONTENT_LICENSE.md",
@@ -105,13 +105,13 @@
   },
   {
    "path": "data/word-atlas.csv",
-   "bytes": 5319425,
-   "sha256": "2e4d4c72d3610b6c67567dba00cb312da42218a1404172660e2837a5027a7599"
+   "bytes": 5319719,
+   "sha256": "75e76a60688c133f91d0637968cb4d6fdf8cca03f475221856d9b915eac4f8b8"
   },
   {
    "path": "data/word-atlas.json",
-   "bytes": 8424281,
-   "sha256": "cfcdba6e5cdb68bae1d11eca14a1277d3a84554b1848c37adbd0523711c85135"
+   "bytes": 8424564,
+   "sha256": "36bf6c4a8fb642a44a31bfb1075148c76283777ad9af538236ce3a9dd619879e"
   },
   {
    "path": "docs/audio-library.md",
@@ -135,8 +135,8 @@
   },
   {
    "path": "docs/learning-roadmap.md",
-   "bytes": 5492,
-   "sha256": "4333e49a66b0c950146321608705e03ab3ab822e5cc9c7ec860a485257ac7d7b"
+   "bytes": 6219,
+   "sha256": "099d2713742b69b49892f97bc785f3f3ea1ae1b015d8ab1d6a601b09e0338ee8"
   },
   {
    "path": "docs/pipeline.md",
@@ -335,8 +335,8 @@
   },
   {
    "path": "public/atlas/index.json",
-   "bytes": 669835,
-   "sha256": "8d658136da856cf72cfb770ada851471fb56fa87099062f9beb8977bab789c1f"
+   "bytes": 669894,
+   "sha256": "65dcbcd32a6114e26aaab61cbdded6880c6bb8354d8e40c301d9f20e91226eeb"
   },
   {
    "path": "public/atlas/audio/ex/a-m.mp3",
@@ -114870,8 +114870,8 @@
   },
   {
    "path": "public/atlas/entries/1.json",
-   "bytes": 88324,
-   "sha256": "d65662ecf94a63584ea2618e8f14a0eee23d7e05b8c9444cce8b7f96750f22f7"
+   "bytes": 88284,
+   "sha256": "f829292b814bb0b5521a5155e5cdf6325cc74af6054fc947638fe1f28aeb777c"
   },
   {
    "path": "public/atlas/entries/10.json",
@@ -114885,13 +114885,13 @@
   },
   {
    "path": "public/atlas/entries/12.json",
-   "bytes": 90015,
-   "sha256": "877384202541ce49e843bac2977945d60dd1281ba97ed5423e6504b7b43698bc"
+   "bytes": 90076,
+   "sha256": "42440055572290897e656012e0acf963bfb1c59a0915a9b78b760aee3ab9babc"
   },
   {
    "path": "public/atlas/entries/13.json",
    "bytes": 90160,
-   "sha256": "140ca99ce646357af73aee196f4c929b8092b6661e7237893c0335f6484f481b"
+   "sha256": "f152736d104c3f71250d94a6f7990c181e2f12a4f210c96407d97e7d4e1858b2"
   },
   {
    "path": "public/atlas/entries/14.json",
@@ -114905,8 +114905,8 @@
   },
   {
    "path": "public/atlas/entries/16.json",
-   "bytes": 90248,
-   "sha256": "a7e9666d9231393ab6123c567e6b1cf9311b45692b5393dd51531253363e3b34"
+   "bytes": 90370,
+   "sha256": "03a5c200a4f4495abd9d1436f79b6cc9390cf17df07f8e863b1d97a02c9aa2d6"
   },
   {
    "path": "public/atlas/entries/17.json",
@@ -114980,8 +114980,8 @@
   },
   {
    "path": "public/atlas/entries/3.json",
-   "bytes": 89550,
-   "sha256": "a3ade50426aac90ff1db0a8cb3ee3f02800ed4cd5b78e00661796dca8a62075b"
+   "bytes": 89647,
+   "sha256": "3a648cdcda2d140a2349566e9e5b252d37fda29674c3ce7e5970f2334ea247e2"
   },
   {
    "path": "public/atlas/entries/30.json",
@@ -115090,8 +115090,8 @@
   },
   {
    "path": "public/atlas/entries/5.json",
-   "bytes": 89135,
-   "sha256": "1fd43fc8860301b980f22a1379504ff7ebef5436be398226e0f2df42a31452ef"
+   "bytes": 89176,
+   "sha256": "13525cc814d307042f20cb9b1089c4bb7e9a94f0038464ac71c5dcfe84fab780"
   },
   {
    "path": "public/atlas/entries/50.json",
@@ -115205,8 +115205,8 @@
   },
   {
    "path": "public/atlas/entries/70.json",
-   "bytes": 89606,
-   "sha256": "3dd5a4911f3c960bebf99a2039969a76be9a0ef75d18ecc7ba89ee97f85b2962"
+   "bytes": 89616,
+   "sha256": "bedf61d41384a2526ee3d2110985ab4ae592668c998adeea83e068d087748f56"
   },
   {
    "path": "public/atlas/entries/71.json",
@@ -115220,8 +115220,8 @@
   },
   {
    "path": "public/atlas/entries/8.json",
-   "bytes": 91334,
-   "sha256": "63a79e239bf16b3e936daf02aa43734c66313125dad699ca68ee836a30d7529e"
+   "bytes": 91336,
+   "sha256": "8eeb437b71dc7b05fd1b2232bdacc0ba6194d935e375ffa199f80f0d858d3cb6"
   },
   {
    "path": "public/atlas/entries/9.json",
@@ -116985,8 +116985,8 @@
   },
   {
    "path": "public/atlas/img/april.webp",
-   "bytes": 39320,
-   "sha256": "d5986b403f79fcb1b3538da1b960c0c833e6f555c78f2e2f842616024f3c9aa0"
+   "bytes": 31958,
+   "sha256": "1b1220e94bcae924d475ba4dc1b899ff7165d1113940941d18de3a5beda052a9"
   },
   {
    "path": "public/atlas/img/aptitude.webp",
@@ -117570,8 +117570,8 @@
   },
   {
    "path": "public/atlas/img/august.webp",
-   "bytes": 47542,
-   "sha256": "87de047e317761f85192161331c108cb019046d6fdff918dd8945cbfcb764d83"
+   "bytes": 44038,
+   "sha256": "b06620501b74148b6aaf801489a8e3116d88b01e8d9821cde48edbab1d2a9e2a"
   },
   {
    "path": "public/atlas/img/aunt.webp",
@@ -123380,8 +123380,8 @@
   },
   {
    "path": "public/atlas/img/december.webp",
-   "bytes": 36626,
-   "sha256": "c1557ef25cfb0c9aca85c05fb67122b8b9701b4a0aaa1c64686e368609234bc1"
+   "bytes": 33440,
+   "sha256": "3be6296848bc47894411fad9239eaaf01ea54caf2cfc882655901e67cdc4720f"
   },
   {
    "path": "public/atlas/img/decent.webp",
@@ -127580,8 +127580,8 @@
   },
   {
    "path": "public/atlas/img/february.webp",
-   "bytes": 31762,
-   "sha256": "4ab178e48d6f226491ce4f7f825e21f41123c331c33fd524a2267555b0801ad3"
+   "bytes": 21440,
+   "sha256": "5d840e116336b1b32bf54cdff1c1e482129d4492d8d17b15d6eb5f33469479dc"
   },
   {
    "path": "public/atlas/img/fee.webp",
@@ -128720,8 +128720,8 @@
   },
   {
    "path": "public/atlas/img/friday.webp",
-   "bytes": 27358,
-   "sha256": "d7eb2736f93b60ad8c7fdda52bc75c295e96c41b97e4659d9b48290f184fe919"
+   "bytes": 28908,
+   "sha256": "ca95bdb108cc966c68e6da9a2a8b12a18beea012b5ac0765b687fd4670533f5e"
   },
   {
    "path": "public/atlas/img/fridge.webp",
@@ -132830,8 +132830,8 @@
   },
   {
    "path": "public/atlas/img/january.webp",
-   "bytes": 35626,
-   "sha256": "aabb8e300743a2ed29aa2271dd4a2c5c74e19d97e9e33da4fbf5c453a3c9d52f"
+   "bytes": 30506,
+   "sha256": "1448e837e6f51b1b1b8bba94baa0721405df359a1cf1df0448871c2ca7ef20d3"
   },
   {
    "path": "public/atlas/img/japan.webp",
@@ -133015,8 +133015,8 @@
   },
   {
    "path": "public/atlas/img/july.webp",
-   "bytes": 50996,
-   "sha256": "3b1474db9e15013955fe36a59457d4c5055ecc3c3bcab0ab0a11437fc4784f65"
+   "bytes": 43108,
+   "sha256": "34f1222feba537759cae723462b46b5fa73ac24ca0cba17b0d110680126a81b7"
   },
   {
    "path": "public/atlas/img/jump.webp",
@@ -133035,8 +133035,8 @@
   },
   {
    "path": "public/atlas/img/june.webp",
-   "bytes": 34296,
-   "sha256": "813112f84bbfb4b25009d82f840e75ee71330ac9316e5518df530b330a69abb4"
+   "bytes": 28790,
+   "sha256": "bd850617bebcda19109475bb4566b5141f7b799efd9aac0594d2826fc4f92753"
   },
   {
    "path": "public/atlas/img/jungle.webp",
@@ -135890,8 +135890,8 @@
   },
   {
    "path": "public/atlas/img/monday.webp",
-   "bytes": 26520,
-   "sha256": "94423f7a5b0610e9b826820f6b51db51d4d66db914a8d945145e6784eaf4403f"
+   "bytes": 34788,
+   "sha256": "2bd1eb7a6facc219668604eb555dad2a6428c8119c2b02d3e2394722364acbad"
   },
   {
    "path": "public/atlas/img/money.webp",
@@ -136905,8 +136905,8 @@
   },
   {
    "path": "public/atlas/img/november.webp",
-   "bytes": 42342,
-   "sha256": "3986b3eb1b85adb4ae9f1e495e281208e0230ddcdb9968765561cd055250a40e"
+   "bytes": 30268,
+   "sha256": "b97cddedf73c18a1963661f1aad2cf323e48114174f6cd5fd2f9022cbb7fcecc"
   },
   {
    "path": "public/atlas/img/novice.webp",
@@ -137220,8 +137220,8 @@
   },
   {
    "path": "public/atlas/img/october.webp",
-   "bytes": 46298,
-   "sha256": "4b4d56b0610812fc9f6c50e3a11afa9e167a7d06412b46933d607841f52e6ef4"
+   "bytes": 30186,
+   "sha256": "1379e96d2598160530785c4680af1a75e7b5ef8661c42ca63eb41375d3fe8370"
   },
   {
    "path": "public/atlas/img/octopus.webp",
@@ -143480,8 +143480,8 @@
   },
   {
    "path": "public/atlas/img/saturday.webp",
-   "bytes": 41888,
-   "sha256": "194991d3cc8b004274d062b689507742c228373d622de713fa59e5a0153957d4"
+   "bytes": 33634,
+   "sha256": "8c6108a72e8fb0856d459231aba1eb3aae301d0e7cae433a9f69fa96028e3e4f"
   },
   {
    "path": "public/atlas/img/saturn.webp",
@@ -144050,8 +144050,8 @@
   },
   {
    "path": "public/atlas/img/september.webp",
-   "bytes": 42566,
-   "sha256": "90b87e47be937c26398a6d032adddf88d6571ea5daf6af76f3a675169127a60b"
+   "bytes": 21138,
+   "sha256": "d43953c3e1240dabca5c5b31010440fca6e8090fe4bdbf4456db8fdb4182969a"
   },
   {
    "path": "public/atlas/img/septic.webp",
@@ -146955,8 +146955,8 @@
   },
   {
    "path": "public/atlas/img/sunday.webp",
-   "bytes": 51608,
-   "sha256": "883c5b58e066a25745f9080ae5195749d42999d47c977afacedce8dac011bfc4"
+   "bytes": 29622,
+   "sha256": "3eae74223dfe665f8e6d30bf7287d78e28b1ba91f1c2366df9cbed21aef06c9f"
   },
   {
    "path": "public/atlas/img/sunglasses.webp",
@@ -148295,8 +148295,8 @@
   },
   {
    "path": "public/atlas/img/thursday.webp",
-   "bytes": 19956,
-   "sha256": "d30606b453bb332c76d02738fa56340b7b5627a5c36549878e50e43605cc358b"
+   "bytes": 21792,
+   "sha256": "0740be7809572c59abbbe5e65c72379c40a020cd87ec6b02bfb19b884011014d"
   },
   {
    "path": "public/atlas/img/thus.webp",
@@ -149200,8 +149200,8 @@
   },
   {
    "path": "public/atlas/img/tuesday.webp",
-   "bytes": 12750,
-   "sha256": "324b1091863d3efc921cf60ea019d97de6985bc3674d6c2fc43e017b777204d1"
+   "bytes": 31730,
+   "sha256": "f05b3908186a7b4b64e5a8de0b37a92f5034bd5c95b9a0c13e0ecdc5eebe7e63"
   },
   {
    "path": "public/atlas/img/tuition.webp",
@@ -150945,8 +150945,8 @@
   },
   {
    "path": "public/atlas/img/wednesday.webp",
-   "bytes": 13950,
-   "sha256": "f736f3224af4868a96cb845ad4ef137351a017af2ad63fe679d4354ff33f4219"
+   "bytes": 28892,
+   "sha256": "9c630fc1f096911da7f5ef2b274bb68e8c3dc3880ce87b67774b9de3d4def8b7"
   },
   {
    "path": "public/atlas/img/weed.webp",
@@ -153475,8 +153475,8 @@
   },
   {
    "path": "public/atlas/thumb/april.webp",
-   "bytes": 14024,
-   "sha256": "c8ede20f10de23a139d1a4a86d25a87f93e70696f7f31c81421f07711675f720"
+   "bytes": 11062,
+   "sha256": "b27f540c333232aec4de36c54d560c8dccdfbd2ab2e0651a9a8202548c14eaf5"
   },
   {
    "path": "public/atlas/thumb/aptitude.webp",
@@ -154060,8 +154060,8 @@
   },
   {
    "path": "public/atlas/thumb/august.webp",
-   "bytes": 16610,
-   "sha256": "e329dd96ce6eb21a67f2c95187c2c34eca07dca3433eedf3a5e2d5b5a9d4adba"
+   "bytes": 14654,
+   "sha256": "7a8558196009964dd29d97115dc811fcce2f36b6e60863c622dd5b7ceea91079"
   },
   {
    "path": "public/atlas/thumb/aunt.webp",
@@ -159870,8 +159870,8 @@
   },
   {
    "path": "public/atlas/thumb/december.webp",
-   "bytes": 13426,
-   "sha256": "95308074aae187558999a940636c7efb75945b42b0ace0d9798f20da71ec0f60"
+   "bytes": 11380,
+   "sha256": "7a27e7019d4048bbedbfab1afc771cea45016b228b2b42ac50bca6f7977c2581"
   },
   {
    "path": "public/atlas/thumb/decent.webp",
@@ -164070,8 +164070,8 @@
   },
   {
    "path": "public/atlas/thumb/february.webp",
-   "bytes": 11144,
-   "sha256": "ed8d010aff5a2d537271ecde724de667c663c67c78b4029f6a07556c75d3c00e"
+   "bytes": 8490,
+   "sha256": "36416ade2a731c02e58808b1495ac825b19750afa9057d55cfd7442360861b57"
   },
   {
    "path": "public/atlas/thumb/fee.webp",
@@ -165210,8 +165210,8 @@
   },
   {
    "path": "public/atlas/thumb/friday.webp",
-   "bytes": 10614,
-   "sha256": "9dc0ff9bc7f6d91d8d7d8672edb9ca34b74f745dce60723a557d9c72a38d8839"
+   "bytes": 10162,
+   "sha256": "5cb3482f959e6c081929e7625e26f7043829f0932c7583b2bea43a5db4c6ace4"
   },
   {
    "path": "public/atlas/thumb/fridge.webp",
@@ -169320,8 +169320,8 @@
   },
   {
    "path": "public/atlas/thumb/january.webp",
-   "bytes": 13082,
-   "sha256": "4465a4c8f8bd8976bd103079667a672474635e071d0d9703a9e8843cc43ce30a"
+   "bytes": 10382,
+   "sha256": "c0ac1ca075cbb21c4a4e5d60d052cc5ddac6ec9e1f5c6f25ce3985a592d5e6e3"
   },
   {
    "path": "public/atlas/thumb/japan.webp",
@@ -169505,8 +169505,8 @@
   },
   {
    "path": "public/atlas/thumb/july.webp",
-   "bytes": 17756,
-   "sha256": "56280a24b3d42f2a4290e4cada873883ad97f8338ffe8a8c71674d84588dbeb8"
+   "bytes": 15060,
+   "sha256": "0dd0ea84d1186bdbb86fd2e286e51f8ad45f25d5295e10e13884e104449d6e63"
   },
   {
    "path": "public/atlas/thumb/jump.webp",
@@ -169525,8 +169525,8 @@
   },
   {
    "path": "public/atlas/thumb/june.webp",
-   "bytes": 12646,
-   "sha256": "30b3fac03241d1677baeeebdcd7bf30909881f547aa979378e92fb85c85227f0"
+   "bytes": 10480,
+   "sha256": "81b83ea4aa1a4aa075411610ab8cfbc6ad3836c7b78c61c36fa63125de1420ab"
   },
   {
    "path": "public/atlas/thumb/jungle.webp",
@@ -172380,8 +172380,8 @@
   },
   {
    "path": "public/atlas/thumb/monday.webp",
-   "bytes": 10092,
-   "sha256": "3ff6b0eb3f46b65a0afe195e06f9dee9949c5b31a2d54142c6fc5d0f5378ed80"
+   "bytes": 12658,
+   "sha256": "fc987f0e80c60679d9fa024fbe49a9a27c5b71f55fb9558f72013952e75be27c"
   },
   {
    "path": "public/atlas/thumb/money.webp",
@@ -173395,8 +173395,8 @@
   },
   {
    "path": "public/atlas/thumb/november.webp",
-   "bytes": 14278,
-   "sha256": "70b0958f1d8a66196d3e819036a7f9a1a30c436afa1562ace70261bab1e259a6"
+   "bytes": 10348,
+   "sha256": "3b52f743ecea802f1684626938d8b21a70bd34fc71814e3e7b8d27b030a163eb"
   },
   {
    "path": "public/atlas/thumb/novice.webp",
@@ -173710,8 +173710,8 @@
   },
   {
    "path": "public/atlas/thumb/october.webp",
-   "bytes": 16598,
-   "sha256": "b3bc773d820360f57e36984c04446788519d8fa56701d79eec1e9efcd25fda02"
+   "bytes": 10702,
+   "sha256": "01d6cf50775cec9c6a2e046766cd1fc9bfbbe4ed02e54bcf7513ac4ef1bad662"
   },
   {
    "path": "public/atlas/thumb/octopus.webp",
@@ -179970,8 +179970,8 @@
   },
   {
    "path": "public/atlas/thumb/saturday.webp",
-   "bytes": 15360,
-   "sha256": "d5485d03e621d8fa8ef50ffafede946a76ab036cfc29d53865771ea1965446a6"
+   "bytes": 10796,
+   "sha256": "dacddd8a59c9fc9a8a5bc80653f2a6eac27b3ceeacea013f15cb4126be3c67a9"
   },
   {
    "path": "public/atlas/thumb/saturn.webp",
@@ -180540,8 +180540,8 @@
   },
   {
    "path": "public/atlas/thumb/september.webp",
-   "bytes": 14646,
-   "sha256": "ebfaf2c138260f07032047bd1033c3d006494a3da81e3f25e18a063171c57e1e"
+   "bytes": 7766,
+   "sha256": "652c09c598498f364cc85f787b3ad4cf5242cf4f10a6ea57ff856a693ab74a38"
   },
   {
    "path": "public/atlas/thumb/septic.webp",
@@ -183445,8 +183445,8 @@
   },
   {
    "path": "public/atlas/thumb/sunday.webp",
-   "bytes": 18244,
-   "sha256": "447f6a0d91d0fd90209b46ab50db596362b34a370b81c87d1df38c760ee1397f"
+   "bytes": 9864,
+   "sha256": "f1f096a82d499f1bab7c59152c3e23c7643776ba493e4e94ab9eab416e7e7343"
   },
   {
    "path": "public/atlas/thumb/sunglasses.webp",
@@ -184785,8 +184785,8 @@
   },
   {
    "path": "public/atlas/thumb/thursday.webp",
-   "bytes": 7850,
-   "sha256": "f44d4062365b47d855af46c02d2804ba8135322c3129496dec56c12c63a4ad10"
+   "bytes": 7624,
+   "sha256": "60db794c412957989a6d0a91495532990fc9963feb1bfc5691942474fa4fd592"
   },
   {
    "path": "public/atlas/thumb/thus.webp",
@@ -185690,8 +185690,8 @@
   },
   {
    "path": "public/atlas/thumb/tuesday.webp",
-   "bytes": 5552,
-   "sha256": "a061961afcb520fa783a9cb71d505a12ac9c8e1e50b074871c2c58837f6c7a81"
+   "bytes": 11102,
+   "sha256": "c021becc62da858f8f4e0fba52a93107b45e63f33485fff215cdd6c189e139a5"
   },
   {
    "path": "public/atlas/thumb/tuition.webp",
@@ -187435,8 +187435,8 @@
   },
   {
    "path": "public/atlas/thumb/wednesday.webp",
-   "bytes": 5494,
-   "sha256": "de51f33a9f3ef8e344dbf843ac5078385f235aa5c8b8c79f49a465dabedb0258"
+   "bytes": 9860,
+   "sha256": "3e831771f56604ad6f7deea69727bfb89fad4b51f46e1e686283bf06ee923b8b"
   },
   {
    "path": "public/atlas/thumb/weed.webp",
@@ -188905,8 +188905,8 @@
   },
   {
    "path": "src/atlas/data.ts",
-   "bytes": 5582,
-   "sha256": "5e55915c264bd108d074e7376f25b2596ac4cd58d5391ba6531fc8a9db8ca4ad"
+   "bytes": 6098,
+   "sha256": "9200acb382af74d2dd381b13188016edabe5f562b19c0c9d3debd4e69b293d01"
   },
   {
    "path": "src/atlas/types.ts",
@@ -189355,8 +189355,8 @@
   },
   {
    "path": "src/lib/useEntryAutoplay.ts",
-   "bytes": 3148,
-   "sha256": "74bea5514250fcd4afca5279ee079af4477fae5f9c99331a53dd791aed75926d"
+   "bytes": 3188,
+   "sha256": "a11ab923f5b691c78146691c6bb478e2ac0e182d02fc6031639e1db3c951f8d1"
   },
   {
    "path": "src/lib/useKeys.ts",
