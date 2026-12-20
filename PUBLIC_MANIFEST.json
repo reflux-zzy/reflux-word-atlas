@@ -1,7 +1,7 @@
 {
  "exporter": "reflux-public-v2",
  "files": 37943,
- "bytes": 717533553,
+ "bytes": 717536151,
  "items": [
   {
    "path": ".gitignore",
@@ -10,13 +10,13 @@
   },
   {
    "path": "CHANGELOG.md",
-   "bytes": 16893,
-   "sha256": "2c19decc804acc50fac106c7c2f3c3341c91d9832786d5e8a832d35e3b3e26b2"
+   "bytes": 17107,
+   "sha256": "df40657c078e6a9a3863f416692896e63acd7dde07477e63c3f2b341724dc38b"
   },
   {
    "path": "CONTENT_LICENSE.md",
-   "bytes": 3569,
-   "sha256": "2581bd13e9c04c906e0ffb5305e84070bf122aff0437a37762067bcc39f3a00a"
+   "bytes": 4418,
+   "sha256": "a24e576887c99c22b7654a263d33d076f6bae99d6d8607c13eeadef1c948373b"
   },
   {
    "path": "CONTRIBUTING.md",
@@ -30,13 +30,13 @@
   },
   {
    "path": "README.en.md",
-   "bytes": 6702,
-   "sha256": "4273159dd6917113f4f932062c9faf0cd0c33cdf6ac6fabc50222d1275b2aa76"
+   "bytes": 6673,
+   "sha256": "efed27867ad6e7e93044e521900548c93b0f8dd6f69084cffdefd0ca95e47bb5"
   },
   {
    "path": "README.md",
-   "bytes": 29706,
-   "sha256": "a47a9f87b5a28097317011a6dd3b54ee84071796ae25f9a51d99253eab2cb6e5"
+   "bytes": 29360,
+   "sha256": "ad499cbee057a94446f3dbd220a76442e273f66563ca56ffb275114092f6ca1b"
   },
   {
    "path": "SECURITY.md",
@@ -55,8 +55,8 @@
   },
   {
    "path": "package.json",
-   "bytes": 1441,
-   "sha256": "7db15e7eec9fb174a3967604cb62e5f9f78454b13de73b9295b0848ce94667c4"
+   "bytes": 1445,
+   "sha256": "b8e97e859edc6b70137e105a36744d566f2087e0d573d57bdbd27dd771969e90"
   },
   {
    "path": "start-local.cmd",
@@ -135,8 +135,8 @@
   },
   {
    "path": "docs/learning-roadmap.md",
-   "bytes": 6219,
-   "sha256": "099d2713742b69b49892f97bc785f3f3ea1ae1b015d8ab1d6a601b09e0338ee8"
+   "bytes": 6290,
+   "sha256": "0cee5e72390694ca966b3f895efc9bbcdc2bc4046bf74bedb40d4718ba894918"
   },
   {
    "path": "docs/pipeline.md",
@@ -145,8 +145,8 @@
   },
   {
    "path": "docs/progress-sync.md",
-   "bytes": 9303,
-   "sha256": "5aa1b48427c289f8357ac18132f71f8e6378c32475d6736f339c2fdeade37e81"
+   "bytes": 9609,
+   "sha256": "0bcf4dfbbee9f2f34e5745a0f9846e776331d5124a7d3d1041926433ba8b3e42"
   },
   {
    "path": "docs/publication.md",
@@ -188750,8 +188750,8 @@
   },
   {
    "path": "scripts/progressSync.test.ts",
-   "bytes": 2569,
-   "sha256": "1f5965ee7d160fd7ad1f3d303592e435a951569cccd4264b7266a1d74c936fb2"
+   "bytes": 2562,
+   "sha256": "ba4578ddf66ba65c1d787f032813a257c582f2048de0e735811590648ca43da9"
   },
   {
    "path": "scripts/progressSync.ts",
@@ -188870,13 +188870,13 @@
   },
   {
    "path": "scripts/progressSync/service.test.ts",
-   "bytes": 8322,
-   "sha256": "d8ae7552652af20d498afa9f3064aa2bf86699eee9cda21c40936396f4da84e6"
+   "bytes": 9230,
+   "sha256": "f38b7ea505e5e04980d9f2d09322364e30b454a55f2760780958ea11d2a7b74a"
   },
   {
    "path": "scripts/progressSync/service.ts",
-   "bytes": 13477,
-   "sha256": "e8fff8c7ad235fcbeb874aa3461f7562ab158dc13b61476499a430adf814b610"
+   "bytes": 14127,
+   "sha256": "0a6245f6306a8c293c1577038a92d0f6082363a734b6b6eb006b75318a8dfece"
   },
   {
    "path": "src/App.tsx",
@@ -189630,8 +189630,8 @@
   },
   {
    "path": "src/ui/ProgressSync.tsx",
-   "bytes": 2843,
-   "sha256": "460aa4b83805ab5cce56a31e5ec08356438c7dfd7ebe94c8f30e4c7a8a4dfc55"
+   "bytes": 2821,
+   "sha256": "56ce5e3357c6118b918effdd30cc708eb90ca14c3e41bf7ce85f7b2ee326ba8c"
   },
   {
    "path": "src/ui/Reader.test.tsx",

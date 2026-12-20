@@ -94,7 +94,7 @@ NGSL 支持按名词、动词、形容词、副词等筛选，切换列表和网
 
 ## 提交索引
 
-本次回溯截至 `b38ac44c1`。早期开发从上游 `0f1bae41f` 分出，公开版从 `cd2878224` 独立起步，首版已经包含早期成果。下面按各自的提交顺序列出原始标题，包含文档、修复和试验记录。两段历史合计 71 次提交，功能有重叠，早期提交可能无法在公开仓库检出。当前用法以上文为准。
+本次回溯截至 `848ae09eb`。早期开发从上游 `0f1bae41f` 分出，公开版从 `cd2878224` 独立起步，首版已经包含早期成果。下面按各自的提交顺序列出原始标题，包含文档、修复和试验记录。两段历史合计 71 次提交，功能有重叠，早期提交可能无法在公开仓库检出。当前用法以上文为准。
 
 <details>
 <summary>早期开发 · 高频词、场景、听写试验与音频导入（26 次提交）</summary>
@@ -152,63 +152,63 @@ NGSL 支持按名词、动词、形容词、副词等筛选，切换列表和网
 
 - `cd2878224` Release Reflux Word Atlas with dictation and unified vocabulary learning
 - `3da5160ec` Clarify public documentation and private resource boundaries
-- `cde2a8780` Show remaining sentences in dictation segments
+- `1e8abc850` Show remaining sentences in dictation segments
 
 **2026-11-22**
 
-- `780d9cbe3` Unify vocabulary learning, local dictionaries and course review tools
-- `32f879eb4` Add sentence review mastery and unified practice summaries
+- `8658b7f8c` Unify vocabulary learning, local dictionaries and course review tools
+- `64ba6eae8` Add sentence review mastery and unified practice summaries
 
 **2026-11-24**
 
-- `1eba162c7` Reduce automatic progress sync frequency
+- `663e5e9bc` Reduce automatic progress sync frequency
 
 **2026-12-13**
 
-- `a7c8fd994` Support local chapter imports and dictionary lookups
-- `e106531c5` Document chapter preparation and incremental commit policy
-- `ba80926ac` Share word scheduling and preserve daily progress across reading sessions
-- `18a384365` Add on-demand Kokoro playback and local voice preferences
-- `4c68b9a0d` Unify dictionary cards and single-click sentence lookup
-- `61b02ae7b` Share reader controls and paragraph audio across materials
-- `45ecbd6b4` Connect course vocabulary and dictation to shared mastery
-- `744d6d3bc` Add chapter preview, reading review and sentence appreciation
-- `99f489063` Add personal library cards and course word confirmation
-- `d1f0d0919` Organize navigation and show daily input, output and study totals
-- `b5b569f46` Record learning model and remaining product ideas
-- `077655db2` Offer source-sentence spelling practice from today's scheduled words
-- `dda006cf7` Mix source sentence cloze into scheduled reviews
-- `6ef04de41` Connect course preview to the saved dictation position and vocabulary book
-- `289271300` Record three priorities for Word Atlas after the learning trial
-- `f41899fd9` Reuse matching Skill chapters alongside quick course previews
-- `8c27a5988` Share preview controls and extract chapter vocabulary locally
-- `e18394d6a` Move preview into course study modes and share quick vocabulary filtering
-- `3758a819a` Share manual recognition and undo across course and reading previews
-- `9732a050c` Document the feature freeze during the learning trial
-- `9a96b54db` Report actual personal word enrollment after adding course review
-- `3901d4a89` Record segment recall and error review for the learning trial
-- `05c052c15` feat: 可选听完答题例句再继续，防止快捷键跳过
-- `328f28169` refactor: 原文语境复习与每日拼写共用字母格
-- `7ba5425e7` fix: 拼写后保留字母格，逐字标出错写、漏写与多写
-- `3171a868c` fix: 阅读查词后按原句记录显示生词本收录状态
-- `49e4a6c14` fix: 本集和课程生词本独立暂停和恢复，保留日常练习草稿
-- `80576827d` feat: 生词本支持勾选词典生词并补全释义后加入个人复习
-- `1ee5b8093` feat: 课前预习跟随听写段落，跳过已完成句和旧批次已预习内容
-- `401f3ddee` feat: 个人词到期后按拼写设置穿插释义拼写，沿用个人记忆评分
-- `52a92e449` feat: 个人词复习加入听音四选一，播放失败允许切换题型
-- `1de6f8b28` fix: 忽略旧同步服务遗漏听完例句设置后残留的操作标识
+- `10d781542` Support local chapter imports and dictionary lookups
+- `d424d0bfb` Document chapter preparation and incremental commit policy
+- `cf7a7fbff` Share word scheduling and preserve daily progress across reading sessions
+- `b401e74bb` Add on-demand Kokoro playback and local voice preferences
+- `634874a01` Unify dictionary cards and single-click sentence lookup
+- `7e1750013` Share reader controls and paragraph audio across materials
+- `cf27498ef` Connect course vocabulary and dictation to shared mastery
+- `a5b2a954c` Add chapter preview, reading review and sentence appreciation
+- `94a4adb8a` Add personal library cards and course word confirmation
+- `9b0122415` Organize navigation and show daily input, output and study totals
+- `238874bbb` Record learning model and remaining product ideas
+- `7fbf80ad0` Offer source-sentence spelling practice from today's scheduled words
+- `434322f18` Mix source sentence cloze into scheduled reviews
+- `5eb36bdec` Connect course preview to the saved dictation position and vocabulary book
+- `4bdd53f62` Record three priorities for Word Atlas after the learning trial
+- `70b022579` Reuse matching Skill chapters alongside quick course previews
+- `df75b8838` Share preview controls and extract chapter vocabulary locally
+- `8b132bff8` Move preview into course study modes and share quick vocabulary filtering
+- `e4c3032c0` Share manual recognition and undo across course and reading previews
+- `f0c558e4b` Document the feature freeze during the learning trial
+- `28773c8a6` Report actual personal word enrollment after adding course review
+- `a62cb55d1` Record segment recall and error review for the learning trial
+- `b65bbcae8` feat: 可选听完答题例句再继续，防止快捷键跳过
+- `3672a56d9` refactor: 原文语境复习与每日拼写共用字母格
+- `1fb8c26b1` fix: 拼写后保留字母格，逐字标出错写、漏写与多写
+- `fa1b1aae3` fix: 阅读查词后按原句记录显示生词本收录状态
+- `51d9f063b` fix: 本集和课程生词本独立暂停和恢复，保留日常练习草稿
+- `06037289a` feat: 生词本支持勾选词典生词并补全释义后加入个人复习
+- `929d31b7a` feat: 课前预习跟随听写段落，跳过已完成句和旧批次已预习内容
+- `007549177` feat: 个人词到期后按拼写设置穿插释义拼写，沿用个人记忆评分
+- `10d4e2c6d` feat: 个人词复习加入听音四选一，播放失败允许切换题型
+- `272214ce7` fix: 忽略旧同步服务遗漏听完例句设置后残留的操作标识
 
 **2026-12-15**
 
-- `db699cec2` feat: Ethan 默认快速巩固，优先错句并保留间隔复习
-- `20e86b089` 支持按词排除原文语境填空并从今日页恢复
-- `e0a03c0af` 课程生词支持右上角勾选、一键全选和取消全选
+- `4f6f2bcbd` feat: Ethan 默认快速巩固，优先错句并保留间隔复习
+- `6a2d8aea6` 支持按词排除原文语境填空并从今日页恢复
+- `623b7eb07` 课程生词支持右上角勾选、一键全选和取消全选
 
 **2026-12-20**
 
-- `df91cf66c` feat: 拼写题复用朗读和正确音效，释义题支持主动听音提示
-- `b391e5b7c` fix: 结算展示个人词并区分看卡、首练和重练步骤
-- `029d158f9` docs: 用原创课程和四张截图串起词光预习、听写、阅读与复习
-- `b38ac44c1` docs: 整合词光中英文主页、可选组件和更新历史
+- `068ad1a72` feat: 拼写题复用朗读和正确音效，释义题支持主动听音提示
+- `60e97ed3b` fix: 结算展示个人词并区分看卡、首练和重练步骤
+- `344d2c5bb` docs: 用原创课程和四张截图串起词光预习、听写、阅读与复习
+- `848ae09eb` docs: 整合词光中英文主页、可选组件和更新历史
 
 </details>
