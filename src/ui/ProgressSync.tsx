@@ -16,7 +16,7 @@ export function ProgressSyncSettings() {
     {!state.enabled ? <>
       <label className="field"><b>私人进度仓库</b><input aria-label="私人进度仓库" value={repository} placeholder="用户名/仓库名"
         onChange={(event) => setRepository(event.target.value)} disabled={state.busy} /></label>
-      <p className="ngsl-count">使用这台电脑已有的 GitHub SSH 授权。点击启用即允许向此私人仓库同步学习记录；不上传词典、音频或其他浏览器数据。</p>
+      <p className="ngsl-count">需登录 GitHub CLI 并配置 SSH。启用后会同步学习记录、设置及来源原句片段，不上传词典和音频。无法确认仓库为私有时停止同步。</p>
       <button type="button" className="btn btn-primary" disabled={!state.available || state.busy || !repository.trim()}
         onClick={() => void enableProgressSync(repository)}>启用并首次同步</button>
     </> : <>

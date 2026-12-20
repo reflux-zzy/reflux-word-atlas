@@ -1,7 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { spawn } from "node:child_process";
+import { promisify } from "node:util";
+import { execFile, spawn } from "node:child_process";
 import { mergeProgressBackups, parseProgressBackup, type ProgressBackup } from "../../src/store/mergeBackup";
 
 export const DEFAULT_PROGRESS_REPO = "";
@@ -22,14 +23,29 @@ interface Options {
   gitEnv?: NodeJS.ProcessEnv;
 }
 
-async function verifyPrivate(repository: string) {
-  // Public repositories are readable anonymously. A 404 is accepted only alongside
-  // a successful authenticated Git fetch; every other API failure stops uploads.
-  const response = await fetch(`https://api.github.com/repos/${repository}`, {
-    headers: { Accept: "application/vnd.github+json", "User-Agent": "WordAtlas-local-progress" }, signal: AbortSignal.timeout(12000),
-  });
-  if (response.status !== 404) throw new Error(response.ok ? "这个仓库可以公开访问，已停止同步；请选择私人进度仓库。"
-    : [403, 429].includes(response.status) ? "GitHub 仓库检查暂时受限，稍后会重试；尚未上传数据。" : "暂时无法检查仓库是否公开，请稍后重试。");
+// Never infer visibility from an unauthenticated 404. Do not send CLI output to the page.
+async function repositoryMetadata(repository: string): Promise<unknown> {
+  const binary = process.env.ATLAS_GH_PATH || "gh";
+  const { stdout } = await promisify(execFile)(binary, [
+    "api", "--hostname", "github.com", "repos/" + repository,
+    "--jq", "{full_name,visibility,private}",
+  ], { windowsHide: true, timeout: 12000, maxBuffer: 65536,
+    env: { ...process.env, GH_PROMPT_DISABLED: "1", GH_NO_UPDATE_NOTIFIER: "1" } });
+  return JSON.parse(stdout);
+}
+
+export async function verifyPrivate(repository: string, lookup = repositoryMetadata) {
+  let info: unknown;
+  try {
+    info = await lookup(repository);
+  } catch {
+    throw new Error("无法确认仓库为私有，已停止同步。请检查网络、GitHub CLI 登录状态和仓库权限。");
+  }
+  const data = info as { full_name?: unknown; visibility?: unknown; private?: unknown } | null;
+  if (typeof data?.full_name !== "string" || data.full_name.toLowerCase() !== repository.toLowerCase() ||
+      data.visibility !== "private" || data.private !== true) {
+    throw new Error("目标仓库不匹配或未确认为私有，已停止同步。请核对仓库名与可见性。");
+  }
 }
 function git(repo: string, args: string[], input?: string, extraEnv?: NodeJS.ProcessEnv): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -132,6 +148,7 @@ export function createProgressSyncService(options: Options) {
     if (await run(["remote", "get-url", "origin"]) !== remote) throw new Error("同步目录的远端不匹配，已停止。");
     let lastError: unknown;
     for (let attempt = 0; attempt < 3; attempt++) {
+      await checkPrivate(client.repository);
       await run(["fetch", "--quiet", "origin", "+refs/heads/main:refs/remotes/origin/main"]);
       const head = await run(["rev-parse", "refs/remotes/origin/main"]);
       const files = await run(["ls-tree", "-r", "--name-only", head, "--", "progress/latest.json"]);
@@ -142,7 +159,6 @@ export function createProgressSyncService(options: Options) {
       await atomicJson(path.join(directory, "outbox.json"), { receipt, backup: merged });
       let commit = head, uploaded = false;
       if (!remoteBackup || fingerprint(merged) !== fingerprint(remoteBackup)) {
-        await checkPrivate(client.repository);
         const index = path.join(repo, `${receipt}-${attempt}.index`);
         const env = { GIT_INDEX_FILE: index };
         try {
@@ -153,11 +169,19 @@ export function createProgressSyncService(options: Options) {
           await run(["update-index", "--add", "--cacheinfo", `100644,${blob},progress/latest.json`], undefined, env);
           const tree = await run(["write-tree"], undefined, env);
           commit = await run(["commit-tree", tree, "-p", head, "-m", "Sync Word Atlas learning progress"]);
+          if (await run(["remote", "get-url", "--push", "--all", "origin"]) !== remote)
+            throw new Error("同步推送地址不匹配，已停止上传。");
+          await checkPrivate(client.repository);
           // No force push: a competing upload causes fetch + remerge on the next attempt.
-          await run(["push", "--quiet", "origin", `${commit}:refs/heads/main`]);
+          try {
+            await run(["push", "--quiet", "origin", `${commit}:refs/heads/main`]);
+          } catch (error) {
+            lastError = error; working = merged;
+            if (attempt < 2) continue;
+            throw error;
+          }
           uploaded = true;
-        } catch (error) { lastError = error; working = merged; if (attempt < 2) continue; throw lastError; }
-        finally { await fs.unlink(index).catch(() => {}); }
+        } finally { await fs.unlink(index).catch(() => {}); }
       }
       const result = { receipt, backup: merged, commit, uploaded, createdAt: Date.now() };
       await atomicJson(path.join(directory, "receipts", `${receipt}.json`), result);
@@ -173,6 +197,7 @@ export function createProgressSyncService(options: Options) {
     },
     async enable(repository: string) {
       validateRepo(repository);
+      await checkPrivate(repository);
       const token = randomBytes(32).toString("hex");
       await atomicJson(path.join(clientRoot(token), "client.json"), { repository, enabled: true } satisfies Client);
       return { token, repository };

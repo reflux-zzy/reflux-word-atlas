@@ -9,7 +9,7 @@ import { createProgressSyncService } from "./progressSync/service";
 
 test("HTTP sync authorization is local, same-origin and per-browser; disabling one client leaves another enabled", async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "word-atlas-sync-http-"));
-  const middleware = createProgressSyncMiddleware(createProgressSyncService({ root }));
+  const middleware = createProgressSyncMiddleware(createProgressSyncService({ root, verifyPrivate: async () => {} }));
   const server = http.createServer((req, res) => middleware(req, res, () => { res.statusCode = 404; res.end(); }));
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address() as import("node:net").AddressInfo;

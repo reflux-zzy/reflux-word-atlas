@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { createProgressSyncService } from "./service";
+import { createProgressSyncService, verifyPrivate } from "./service";
 import { defaultSettings, emptyProgress } from "../../src/store/store";
 import { review, Rating } from "../../src/store/srs";
 import { trackProgressChange } from "../../src/store/progressSync";
@@ -90,12 +90,28 @@ test("failed push preserves the browser input and outbox; retry succeeds without
   } finally { await f.cleanup(); }
 });
 
-test("public-repository check stops publication and keeps local recovery data", async () => {
+test("visibility requires positive private metadata for the exact repository", async () => {
+  const repo = "test/records";
+  const good = { full_name: "Test/Records", private: true, visibility: "private" };
+  await verifyPrivate(repo, async () => good);
+  for (const metadata of [null, {}, { ...good, private: false }, { ...good, visibility: "internal" },
+    { ...good, visibility: "public" }, { ...good, full_name: "test/renamed" }]) {
+    await assert.rejects(verifyPrivate(repo, async () => metadata), /未确认为私有/);
+  }
+  await assert.rejects(verifyPrivate(repo, async () => { throw new Error("404 private details"); }),
+    (error: Error) => error.message.includes("无法确认") && !error.message.includes("private details"));
+});
+
+test("rejects public targets at enable and again if visibility changes before push", async () => {
   const f = await fixture();
   try {
+    let checks = 0;
     const service = createProgressSyncService({ root: path.join(f.root, "service"), remoteFor: () => f.remote,
-      verifyPrivate: async () => { throw new Error("不能上传到公开仓库"); } });
-    const client = await service.enable("test/public-progress");
+      verifyPrivate: async (name) => {
+        if (name === "test/public-progress" || ++checks === 3) throw new Error("不能上传到公开仓库");
+      } });
+    await assert.rejects(service.enable("test/public-progress"), /公开仓库/);
+    const client = await service.enable("test/private-progress");
     await assert.rejects(service.sync(client.token, blank()), /公开仓库/);
     assert.equal(f.git(f.remote, "ls-tree", "-r", "--name-only", "main"), "README.md");
   } finally { await f.cleanup(); }
@@ -107,10 +123,11 @@ test("a competing device push is fetched and remerged without force", async () =
     const b = createProgressSyncService({ root: path.join(f.root, "b"), remoteFor: () => f.remote, verifyPrivate: async () => {} });
     const bt = await b.enable("test/private-progress");
     let competing: ProgressBackup | undefined;
-    let raced = false;
+    let raced = false, passedFetchCheck = false;
     const a = createProgressSyncService({ root: path.join(f.root, "a"), remoteFor: () => f.remote,
       verifyPrivate: async () => {
         if (!competing) return;
+        if (!passedFetchCheck) { passedFetchCheck = true; return; }
         const value = competing; competing = undefined; raced = true;
         const result = await b.sync(bt.token, value); await b.acknowledge(bt.token, result.receipt);
       } });

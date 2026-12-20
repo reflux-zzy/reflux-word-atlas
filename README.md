@@ -240,7 +240,7 @@ npm run preview -- --configLoader runner --host 127.0.0.1 --port 5188
 | 查图鉴外的词 | [Python 3](https://www.python.org/downloads/) 和自己有权使用的朗文、韦氏 MDX 文件 | 打开本地词典，切换词典查看释义和例句 |
 | 跳到欧路查词 | [欧路词典 Windows 桌面版](https://www.eudic.net/) | 点词卡上的「在欧路查词」 |
 | 准备章节精读和好句赏析 | 自备文本，使用支持 Skill 的 Codex 和配套 [word-atlas-preview](https://github.com/reflux-zzy/reflux-word-atlas/tree/main/.agents/skills/word-atlas-preview)，或导入已有清单 | 在「材料 → 阅读预习」打开章节，检查词汇、正文和好句 |
-| 换电脑继续 | [Git](https://git-scm.com/downloads)、GitHub 私有仓库和 SSH 授权 | 两台电脑分别启用，检查最近同步时间 |
+| 换电脑继续 | [Git](https://git-scm.com/downloads)、已登录的 [GitHub CLI](https://cli.github.com/)、GitHub 私有仓库和 SSH 授权 | 两台电脑分别启用，检查最近同步时间 |
 
 <details>
 <summary>本地语音 · Kokoro 接口与可复制的 Codex 接入提示词</summary>
