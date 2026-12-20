@@ -8,7 +8,7 @@ import { go, openWord, type Route } from "../lib/router";
 import { wordStatuses, type WordStatus } from "../store/session";
 import { useStore } from "../store/store";
 import { Illustration } from "../ui/Illustration";
-import { searchAtlas } from "../ui/Palette";
+import { isChinese, matchSense, searchAtlas } from "../lib/search";
 import { Speak } from "../ui/Speak";
 
 const STATUS = ["全部", "未学", "学习中", "语境已会", "已掌握", "收藏"] as const;
@@ -227,9 +227,9 @@ export function AtlasPage({
           <p>这片星域还没有词。换个筛选条件试试。</p>
         </div>
       ) : view === "grid" ? (
-        <VirtualGrid items={list} statuses={statuses} />
+        <VirtualGrid items={list} statuses={statuses} query={q} />
       ) : (
-        <VirtualList items={list} statuses={statuses} />
+        <VirtualList items={list} statuses={statuses} query={q} />
       )}
     </div>
   );
@@ -284,11 +284,19 @@ function useWidth(ref: React.RefObject<HTMLDivElement | null>) {
   return w;
 }
 
+/** The gloss under a headword: whichever sense the Chinese query hit, else the first. */
+function glossFor(w: WordRef, query: string) {
+  const term = query.trim();
+  return term && isChinese(term) ? (matchSense(w, term)?.sense ?? w.zh) : w.zh;
+}
+
 function VirtualGrid({
   items,
   statuses,
+  query,
 }: {
   items: WordRef[];
+  query: string;
   statuses: ReadonlyMap<string, WordStatus>;
 }) {
   const atlas = useAtlas();
@@ -337,7 +345,7 @@ function VirtualGrid({
               <span className={`tile-lv lv-${atlas.cefr[w.cefr]}`}>
                 {atlas.cefr[w.cefr]}
               </span>
-              <span className="tile-zh">{w.zh}</span>
+              <span className="tile-zh">{glossFor(w, query)}</span>
             </span>
           </button>,
         );
@@ -352,8 +360,10 @@ function VirtualGrid({
 function VirtualList({
   items,
   statuses,
+  query,
 }: {
   items: WordRef[];
+  query: string;
   statuses: ReadonlyMap<string, WordStatus>;
 }) {
   const atlas = useAtlas();
@@ -385,7 +395,7 @@ function VirtualList({
               {w.word}
             </span>
             <span className="row-ipa ipa">{w.ipa}</span>
-            <span className="row-zh">{w.zh}</span>
+            <span className="row-zh">{glossFor(w, query)}</span>
             <span
               className={`row-dot ${state ? statusClass[state] : ""}`}
               title={state}

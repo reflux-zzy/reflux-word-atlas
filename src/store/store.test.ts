@@ -39,3 +39,19 @@ test("course identities survive backup sanitization and invalid or duplicate ali
   assert.deepEqual(p.courseUnits["888"], [unit]);
   assert.deepEqual(sanitizeProgress(JSON.parse(JSON.stringify(p)), "test").courseUnits, p.courseUnits);
 });
+
+const session = { id: "s1", started: 1, steps: [], index: 0, graded: {}, newIds: [], reviewIds: [] };
+
+test("keeps a well-formed session", () => {
+  const p = sanitizeProgress({ version: 2, session }, "x");
+  assert.equal(p.session?.id, "s1");
+});
+
+test("drops a session missing newIds/reviewIds/started without losing other progress", () => {
+  for (const key of ["newIds", "reviewIds", "started"] as const) {
+    const { [key]: _drop, ...partial } = session;
+    const p = sanitizeProgress({ version: 2, cards: { ok: card }, session: partial }, "word-atlas-open");
+    assert.equal(p.session, null, `session with missing ${key} should be dropped`);
+    assert.deepEqual(Object.keys(p.cards), ["ok"], "the rest of progress is kept");
+  }
+});

@@ -253,6 +253,7 @@ export function sanitizeProgress(v: unknown, datasetId: string): Progress {
     }
   }
   const validSession = (x: unknown): x is ActiveSession => isObj(x) && typeof x.id === "string" &&
+    num(x.started, 0) && Array.isArray(x.newIds) && Array.isArray(x.reviewIds) &&
     Array.isArray(x.steps) && num(x.index, 0) && isObj(x.graded);
   if (validSession(v.pausedDaily)) out.pausedDaily = v.pausedDaily;
   if (isObj(v.pausedReading)) {
@@ -260,9 +261,7 @@ export function sanitizeProgress(v: unknown, datasetId: string): Progress {
     for (const [key, value] of Object.entries(v.pausedReading))
       if (validSession(value) && key === "unit:" + value.readingUnit) out.pausedReading[key] = value;
   }
-  const s = v.session;
-  if (isObj(s) && typeof s.id === "string" && Array.isArray(s.steps) && num(s.index, 0) && isObj(s.graded))
-    out.session = s as unknown as ActiveSession;
+  if (validSession(v.session)) out.session = v.session;
   return out;
 }
 
@@ -320,31 +319,35 @@ function scheduleSave() {
 export function flush() {
   window.clearTimeout(saveTimer);
   if (!dirty) return;
-  dirty = false;
   const progressOk = loadedId !== state.progress.datasetId || write(progressKey(state.progress.datasetId), state.progress);
   const ok = progressOk && write(SETTINGS_KEY, state.settings);
+  dirty = !ok; // keep the change pending so a later flush retries after a transient failure (e.g. quota)
   if (ok === state.saveError) {
     state = { ...state, saveError: !ok };
     emit();
   }
 }
 
+/** Another tab saved: adopt its data instead of keeping a stale copy. */
+export function onExternalStorage(key: string | null, newValue: string | null) {
+  if (!newValue) return;
+  // But never over an unsaved change this tab made: adopting would drop the pending
+  // bookmark/review edit, which the next flush would otherwise persist.
+  if (dirty) return;
+  try {
+    if (key === SETTINGS_KEY) state = { ...state, settings: sanitizeSettings(JSON.parse(newValue)) };
+    else if (key === progressKey(state.progress.datasetId)) state = { ...state, progress: sanitizeProgress(JSON.parse(newValue), state.progress.datasetId) };
+    else return;
+    emit();
+  } catch {
+    /* ignore malformed writes */
+  }
+}
+
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", flush);
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
-  // Another tab saved: adopt its data instead of keeping a stale copy.
-  window.addEventListener("storage", (e) => {
-    if (!e.newValue) return;
-    try {
-      if (e.key === SETTINGS_KEY) state = { ...state, settings: sanitizeSettings(JSON.parse(e.newValue)) };
-      else if (e.key === progressKey(state.progress.datasetId))
-        state = { ...state, progress: sanitizeProgress(JSON.parse(e.newValue), state.progress.datasetId) };
-      else return;
-      emit();
-    } catch {
-      /* ignore malformed writes */
-    }
-  });
+  window.addEventListener("storage", (e) => onExternalStorage(e.key, e.newValue));
 }
 
 export const store = {
@@ -434,6 +437,8 @@ export function importBackup(text: string): { ok: true; cards: number } | { ok: 
       !Object.entries(data.progress.studyRecords).every(([key, value]) => validStudyRecord(key, value))))
     return { ok: false, error: "句子学习记录格式不兼容或已损坏。" };
   if (data.progress.datasetId !== id) return { ok: false, error: "备份来自另一个词库，请先切换到对应词库。" };
+  // Reject an unsupported inner version instead of letting sanitizeProgress empty it and overwrite real cards.
+  if (data.progress.version !== 2) return { ok: false, error: "备份的数据版本不受支持，未做改动。" };
   const progress = sanitizeProgress({ ...data.progress, pausedDaily: undefined, pausedReading: undefined, session: null }, id);
   state = { ...state, progress, settings: { ...sanitizeSettings(data.settings), onboarded: true } };
   emit();
