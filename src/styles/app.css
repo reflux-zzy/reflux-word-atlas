@@ -3023,7 +3023,12 @@ code {
   inset: 0;
   font-size: 16px;
 }
-.typing-peek {
+.typing-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.typing-controls, .typing-zh .link, .typing-peek {
   position: relative;
   z-index: 1;
 }

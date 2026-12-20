@@ -1,3 +1,4 @@
+import { accepts, acceptsSentence, spellingLimit } from "../lib/spelling";
 import { recordActivity } from "../lib/activity";
 import { Headphones, Keyboard, RotateCcw, Type } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -126,6 +127,8 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: 
   const peek = peekFor === i;
   const peekScope = useRef<HTMLElement>(null);
   const togglePeek = () => setPeekFor((shown) => shown === i ? undefined : i);
+  const skipped = useRef(0);
+  const locked = useRef(false);
   const started = useRef<number | null>(null);
   const input = useRef<HTMLInputElement>(null);
   useRevealShortcut(peekScope, togglePeek, input);
@@ -135,6 +138,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: 
   useEffect(() => {
     setValue("");
     started.current = null;
+    locked.current = false;
     input.current?.focus();
     if (mode === "dictation") void play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent);
     if (mode === "word" && settings.autoplay) void play(atlas.audio(e, settings.accent), e.w, settings.accent);
@@ -142,7 +146,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: 
   useEffect(() => () => stopAudio(), []);
 
   const onChange = (next: string) => {
-    if (done) return;
+    if (done || locked.current) return;
     if (started.current === null && next) started.current = performance.now();
     const d = typingDelta(value, next, target);
     if (settings.sfx && d.total > 0) void cue("key");
@@ -150,16 +154,44 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: 
     totalsRef.current = { ...t, typed: t.typed + d.total, correct: t.correct + d.correct };
     setTotals(totalsRef.current);
     setValue(next);
-    if (clean(next).length >= clean(target).length && same(next.trimEnd(), target)) finishItem(next);
+    if (mode === "word" ? accepts(next, target) : acceptsSentence(next, target)) finishItem(next);
   };
 
-  const finishItem = (final: string) => {
-    const ms = started.current ? performance.now() - started.current : 0;
-    recordActivity(a=>a.practice++);
-    const accepted = correctCharacterCount(final, target);
-    if (settings.sfx) void cue("correct");
+  const replay = () => {
+    if (mode === "word") void play(atlas.audio(e, settings.accent), e.w, settings.accent);
+    else void play(atlas.audio(e, "ex"), target, settings.accent);
+  };
+
+  const editKey = (ev: React.KeyboardEvent<HTMLInputElement>) => {
+    if (ev.nativeEvent.isComposing || locked.current) return;
+    if (ev.key === "Escape") onChange("");
+    else if ((ev.ctrlKey || ev.altKey) && ev.key === "Backspace") onChange(value.trimEnd().replace(/\S+$/, ""));
+    else if (ev.altKey && ev.code === "KeyR") replay();
+    else if (ev.ctrlKey && ev.key === "Enter") {
+      if (!ev.repeat) finishItem(null);
+    } else return;
+    ev.preventDefault();
+
+  };
+
+  const finishItem = (final: string | null) => {
+    if (locked.current) return;
+    locked.current = true;
     const t = totalsRef.current;
-    const nt = { ...t, accepted: t.accepted + accepted, ms: t.ms + ms };
+    const ms = started.current ? performance.now() - started.current : 0;
+    const nt = { ...t, ms: t.ms + ms };
+    if (final === null) {
+      skipped.current++;
+      // Leave at least one missed character even after repeated edits.
+      nt.typed += Math.max(1, Array.from(clean(target)).length - Array.from(value).length);
+    } else {
+      recordActivity(a => a.practice++);
+      const size = Array.from(clean(final)).length;
+      nt.accepted += size;
+      // Credit only differences in the final variant, preserving earlier mistakes.
+      nt.correct += size - correctCharacterCount(final, target);
+      if (settings.sfx) void cue("correct");
+    }
     totalsRef.current = nt;
     setTotals(nt);
     if (i + 1 >= entries.length) {
@@ -170,8 +202,8 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: 
   };
 
   const m = typingMetrics(totals.correct, totals.typed, totals.accepted, totals.ms);
-  const chars = Array.from(target);
   const typed = Array.from(value);
+  const chars = Array.from(target.padEnd(value.length));
 
   if (done)
     return (
@@ -181,7 +213,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: 
           <h1 className="display">
             {m.wpm} <small>WPM</small>
           </h1>
-          <p className="lede">准确率 {m.accuracy}% · {entries.length} 项</p>
+          <p className="lede">准确率 {m.accuracy}% · {entries.length} 项{skipped.current > 0 && " · 跳过 " + skipped.current + " 项"}</p>
           <div className="summary-actions">
             <button className="btn btn-ghost" onClick={onExit}>
               返回
@@ -220,7 +252,7 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: 
         {mode !== "word" && (
           <p className="typing-zh">
             {mode === "dictation" && (
-              <button className="link" onClick={() => play(atlas.audio(e, "ex"), e.ex[0].en, settings.accent)}>
+              <button className="link" onClick={replay}>
                 再听一遍
               </button>
             )}
@@ -245,6 +277,8 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: 
         <input
           ref={input}
           className="typing-input"
+          maxLength={spellingLimit(target)}
+          onKeyDown={editKey}
           value={value}
           onChange={(ev) => onChange(ev.target.value)}
           autoFocus
@@ -259,7 +293,12 @@ function TypingRound({ mode, entries, onExit, onAgain }: { mode: Mode; entries: 
             {peek ? "隐藏答案" : "偷瞄答案"} <kbd>{REVEAL_KEYS}</kbd>
           </button>
         )}
+        <div className="typing-controls">
+          <button className="btn btn-ghost" type="button" onClick={replay}>重听 <kbd>Alt+R</kbd></button>
+          <button className="btn btn-ghost" type="button" onClick={() => finishItem(null)}>跳过 <kbd>Ctrl+Enter</kbd></button>
+        </div>
         <p className="muted typing-help">
+          Ctrl/Alt+Backspace 删词 · Esc 清空<br />
           {mode === "dictation" ? "听不清可以点「再听一遍」。" : "直接开始输入，全部正确后自动进入下一项。"} 第 {i + 1}/{entries.length} 项
         </p>
       </section>
