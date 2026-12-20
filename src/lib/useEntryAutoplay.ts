@@ -41,8 +41,9 @@ export function useEntryAutoplay(id: string | null, scope: string, fallbackWord?
         const entry = await atlas.entry(ref.id);
         const recording = atlas.audio(entry, "ex");
         if (signal.aborted) return;
-        const status = entry.ex[0] && recording
-          ? await play(recording, entry.ex[0].en, accent, 1, undefined, signal, undefined, false)
+        const fallback = atlas.kind === "open" && entry.id === "mister" && !recording;
+        const status = entry.ex[0] && (recording || fallback)
+          ? await play(recording, entry.ex[0].en, accent, 1, undefined, signal, undefined, fallback)
           : "failed";
         if (requireExample && !signal.aborted)
           setPhase(status === "recorded" ? "done" : status === "stopped" ? "interrupted" : "failed");

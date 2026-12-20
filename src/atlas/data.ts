@@ -4,6 +4,10 @@ import { MEDIA } from "./types";
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
 const url = (p: string) => `${BASE}/atlas/${p}`;
 
+// Content changed without new IDs. Keep the offline cache for untouched files.
+const revisedChunks = new Set([1, 3, 5, 8, 12, 13, 16, 70]);
+const revisedArt = new Set("january february april june july august september october november december monday tuesday wednesday thursday friday saturday sunday".split(" "));
+
 interface IndexFile {
   id: string;
   name: string;
@@ -17,7 +21,7 @@ interface IndexFile {
 }
 
 export async function loadOpenAtlas(): Promise<Atlas> {
-  const res = await fetch(url("index.json"));
+  const res = await fetch(url("index.json"), { cache: "no-cache" });
   if (!res.ok) throw new Error(`词库索引加载失败（${res.status}）`);
   const idx = (await res.json()) as IndexFile;
   const words: WordRef[] = idx.words.map((r, order) => ({
@@ -38,7 +42,7 @@ export async function loadOpenAtlas(): Promise<Atlas> {
   const loadChunk = (n: number) => {
     let p = pending.get(n);
     if (!p) {
-      p = fetch(url(`entries/${n}.json`))
+      p = fetch(url(`entries/${n}.json`) + (revisedChunks.has(n) ? "?rev=16db19a7" : ""))
         .then((r) => {
           if (!r.ok) throw new Error(`词条加载失败（${r.status}）`);
           return r.json() as Promise<Entry[]>;
@@ -77,10 +81,13 @@ export async function loadOpenAtlas(): Promise<Atlas> {
     },
     img: (ref, size = "full") =>
       ("media" in ref && typeof ref.media === "number" ? ref.media : (ref as Entry).m) & MEDIA.img
-        ? url(`${size === "thumb" ? "thumb" : "img"}/${ref.id}.webp`)
+        ? url(`${size === "thumb" ? "thumb" : "img"}/${ref.id}.webp`) + (revisedArt.has(ref.id) ? "?rev=cca66292" : "")
         : null,
     audio(ref, kind) {
       const m = "media" in ref && typeof ref.media === "number" ? ref.media : (ref as Entry).m;
+      // Old recordings no longer match the revised text. Use the normal speech fallback.
+      if (ref.id === "headphone" && (kind === "uk" || kind === "us")) return null;
+      if (ref.id === "mister" && (kind === "ex" || kind === "ex2")) return null;
       const bit = MEDIA[kind];
       return m & bit ? url(`audio/${kind}/${ref.id}.mp3`) : null;
     },
