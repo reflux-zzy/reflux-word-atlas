@@ -148,6 +148,35 @@ try {
   );
   await p.reload();
   await p.locator(".spell-result").waitFor();
+  // Exercise both modes with a synthetic word. No dictionary server is contacted.
+  await p.goto(url + "#/atlas");
+  await p.getByPlaceholder("搜索单词或中文释义").waitFor();
+  await p.evaluate((key) => {
+    const data = JSON.parse(localStorage.getItem(key));
+    const id = "personal:test";
+    const word = { term: "sample", meaning: "测试释义" };
+    data.personal = { [id]: word };
+    data.session = {
+      id: "test-cards", started: Date.now(), index: 0, graded: {},
+      newIds: [id], reviewIds: [],
+      steps: [
+        { id, kind: "reading-card", word },
+        { id, kind: "reading-card", word, assess: true },
+      ],
+    };
+    localStorage.setItem(key, JSON.stringify(data));
+  }, key);
+  await p.goto("about:blank");
+  await p.goto(url + "#/learn");
+  await button("本地词典").waitFor();
+  await button("继续").click();
+  await button("查看释义").waitFor();
+  assert.equal(await p.getByText("测试释义").count(), 0);
+  assert.equal(await button("在欧路查词").count(), 0);
+  await button("查看释义").click();
+  await p.getByText("测试释义").waitFor();
+  await button("在欧路查词").waitFor();
+  console.log("PASS reading card and personal answer visibility");
   assert.deepEqual(errors, []);
   console.log("PASS pronunciation focus, grading and reload");
 } finally {
