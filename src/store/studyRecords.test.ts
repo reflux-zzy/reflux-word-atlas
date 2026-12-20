@@ -57,3 +57,14 @@ test("sentence mastery and manual removal survive backup and merge", () => {
  const merged=sanitizeProgress({...base,studyRecords:mergeStudyRecords(a.studyRecords,b.studyRecords)},"test");
  assert.equal((readSharedStudyValue(merged,key,null) as {status:string}).status,"removed");
 });
+
+test("sentence history survives backup and malformed counters are rejected", () => {
+  const key = "word-atlas:sentence-review:dictation-1-2";
+  const state = {status:"active",days:[],lastDay:"2026-11-01",lastPassed:false,
+    history:{recent:["correct","wrong"], mistakes:1, streak:0}};
+  const saved = writeStudyRecords(emptyProgress("test"),key,state,null);
+  assert.deepEqual(readSharedStudyValue(sanitizeProgress(saved,"test"), key, null),state);
+  const invalid = JSON.parse(JSON.stringify(saved));
+  invalid.studyRecords[JSON.stringify([key,null])].value.history.mistakes = -1;
+  assert.equal(readSharedStudyValue(sanitizeProgress(invalid,"test"), key, null),null);
+});

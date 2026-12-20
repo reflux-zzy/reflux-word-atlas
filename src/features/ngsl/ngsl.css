@@ -483,7 +483,9 @@ input.ethan-spell-slot:focus-visible { outline: none; }
 .review-day-progress { display:inline-flex; align-items:center; gap:8px; }
 .review-day-dots { display:flex; gap:4px; }
 .review-day-dots i { width:6px; height:6px; border-radius:50%; background:var(--line-strong); }
-.review-day-dots i.is-filled { background:var(--sage); }
+.review-day-dots i.is-correct { background:var(--sage); }
+.review-day-dots i.is-wrong { background:#e45a57; }
+.review-day-dots i.is-help { background:#d9a334; }
 .review-row-actions { display:flex; align-items:center; gap:12px; flex:none; }
 .review-row-actions .btn { padding:9px 15px; font-size:14px; }
 .review-remove { color:var(--ink-3); }

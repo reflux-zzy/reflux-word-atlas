@@ -15,6 +15,8 @@ import { sentenceIndex } from "./identity";
 import { recordIssues, StudySummary, studyTime, useStudyStats } from "./studyStats";
 import { toast } from "../../ui/Toast";
 
+const outcomeLabels = { correct: "独立拼对", wrong: "拼错或删改", help: "借助提示、原文或多次重听" };
+
 export function EthanReview({ study, onRoundChange, showMixedReview = true, series = "Ethan" }: {
   study: EthanStudyProps;
   series?: string;
@@ -313,16 +315,22 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
           </div>
           {game && <EthanWordGame key={game + ":" + puzzleWords.map(({ answer }) => answer).join(",")}
             mode={game} words={puzzleWords} />}
-          {allEntries.length > 0 && <><div className="review-list-toolbar" hidden={!managing}><label>句子状态 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="active">待巩固</option><option value="retry">重点复习</option><option value="mastered">已掌握</option><option value="all">全部</option></select></label><span>{displayed.length} 项 <span className="review-list-hint">· 独立通过 3 个练习日后停止自动安排</span></span></div><ul id="ethan-review-queue" className="ethan-review-queue" hidden={!managing}>
+          {allEntries.length > 0 && <><div className="review-list-toolbar" hidden={!managing}><label>句子状态 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="active">待巩固</option><option value="retry">重点复习</option><option value="mastered">已掌握</option><option value="all">全部</option></select></label><span>{displayed.length} 项 <span className="review-list-hint">· 独立通过 3 个练习日后停止自动安排</span></span></div><p hidden={!managing} className="ngsl-count">最近 8 次整句拼写，右侧最新 · 绿点独立拼对，红点拼错或删改，黄点借助提示或多次重听</p><ul id="ethan-review-queue" className="ethan-review-queue" hidden={!managing}>
               {displayed.map(([id]) => {
                 const item = cards.get(id)!;
+                const state = sentenceReviewKey(id) ? sentenceState(id) : undefined;
+                const history = state?.history;
                 return <li key={id}>
                   <div className="review-row-body"><p className="review-row-sentence" lang="en">{sentenceReviewKey(id) ? item.sentence : item.text}</p>
-                    <div className="review-row-meta"><span>{item.prompt}</span>{sentenceReviewKey(id) && <span className={"review-state-badge" + (sentenceState(id).status === "mastered" ? " is-mastered" : "")}>
-                      {sentenceState(id).status === "mastered" ? "已掌握" : quick.retry.includes(id) ? "重点复习" : sentenceState(id).lastPassed ? "快速已通过" : "待巩固"}</span>}
-                      {sentenceReviewKey(id) && <span className="review-day-progress" title="不同练习日独立通过才累计，同一天不重复计数">
-                        <span className="review-day-dots" aria-hidden="true">{[0,1,2].map((n) => <i key={n} className={sentenceState(id).days.length > n ? "is-filled" : ""} />)}</span>
-                        {sentenceState(id).days.length}/3 个练习日</span>}
+                    <div className="review-row-meta"><span>{item.prompt}</span>{state && <span className={"review-state-badge" + (state.status === "mastered" ? " is-mastered" : "")}>
+                      {state.status === "mastered" ? "已掌握" : quick.retry.includes(id) ? "重点复习" : state.lastPassed ? "快速已通过" : "待巩固"}</span>}
+                      {history && <span className="review-day-progress">
+                        <span className="review-day-dots" role="img" aria-label={history.recent.map(x => outcomeLabels[x]).join("、")}>
+                          {history.recent.map((x, i) => <i key={i} className={"is-" + x} title={outcomeLabels[x]} />)}
+                        </span>
+                        错 {history.mistakes} 次 · 连对 {history.streak} 次
+                      </span>}
+                      {state && <span title="不同练习日独立通过才累计，同一天不重复计数">{state.days.length}/3 个练习日</span>}
                     </div>
                   </div>
                   <div className="review-row-actions">

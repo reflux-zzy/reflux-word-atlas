@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { quickQueue, nextSentenceState, type SentenceReviewState } from "./sentenceReviewState";
+import { finishSentence, quickQueue, nextSentenceState, type SentenceReviewState } from "./sentenceReviewState";
 const active = (): SentenceReviewState => ({status:"active",days:[],lastDay:"",lastPassed:false});
 test("three distinct practice days graduate; skipped days do not break the streak", () => {
  let state = nextSentenceState(active(),true,"2026-11-01");
@@ -38,4 +38,22 @@ test("quick review retries misses once before unseen sentences and retains three
   assert.deepEqual(plan().order, ["c"]);
   assert.deepEqual(repaired.days, []);
   assert.deepEqual(nextSentenceState(repaired,true,day).days, []);
+});
+
+test("only finished attempts add dots, independently of the three-day schedule", () => {
+  const day = "2026-11-01";
+  const flagged = nextSentenceState(active(), false, day);
+  assert.equal(flagged.history, undefined);
+  const miss = finishSentence(flagged, false, day, {0:["wrong","peek"], 2:["wrong"]});
+  const repair = finishSentence(miss, true, day, {});
+  const repeat = finishSentence(repair, true, day, {});
+  assert.deepEqual(repeat.history, {recent:["wrong","correct","correct"], mistakes:1, streak:2});
+  assert.deepEqual(repeat.days, []);
+  const help = finishSentence(repeat, false, day, {1:["peek"]});
+  assert.deepEqual(help.history, {recent:["wrong","correct","correct","help"], mistakes:1, streak:0});
+  let current: SentenceReviewState = finishSentence(help, false, day, {1:["revised"]});
+  for (let i=0; i<10; i++) current = finishSentence(current, true, day, {});
+  assert.deepEqual(current.history, {recent:Array(8).fill("correct"), mistakes:2, streak:10});
+  const removed = {...current, status:"removed" as const};
+  assert.equal(finishSentence(removed, true, day, {}), removed);
 });

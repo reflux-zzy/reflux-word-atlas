@@ -154,7 +154,7 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
     setIssues(issues);
     const clean = nextResult === "independent" && Object.keys(issues).length === 0 && attemptReplays.current < SENTENCE_REPLAY_LIMIT;
     recordActivity(a=>{a.sentences++;a.spelled+=slots.length;if(clean)a.clean++;});
-    recordSentencePass(reviewId, clean);
+    recordSentencePass(reviewId, clean, issues);
     const independent = independentWords(
       slots.map(({ key }) => spellingWord(key, byWord, wordmap)?.id), issues,
       nextResult === "original" || attemptReplays.current >= SENTENCE_REPLAY_LIMIT,

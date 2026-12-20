@@ -1,6 +1,19 @@
 import type { Progress } from "./store";
 import { compareStamps, newStamp, validStamp, type Stamp } from "./progressSync";
 
+export type SentenceOutcome = "correct" | "wrong" | "help";
+export interface SentenceHistory { recent: SentenceOutcome[]; mistakes: number; streak: number }
+export const HISTORY_LIMIT = 8;
+function validHistory(value: unknown) {
+  if (!value || typeof value !== "object") return false;
+  const h = value as SentenceHistory;
+  return Array.isArray(h.recent) && h.recent.length <= HISTORY_LIMIT &&
+    h.recent.every(x => x === "correct" || x === "wrong" || x === "help") &&
+    Number.isSafeInteger(h.mistakes) && h.mistakes >= 0 &&
+    Number.isSafeInteger(h.streak) && h.streak >= 0 &&
+    Object.keys(h).every(k => ["recent", "mistakes", "streak"].includes(k));
+}
+
 export interface StudyRecord extends Stamp { value: unknown }
 export type StudyRecords = Record<string, StudyRecord>;
 const resultKey = (key: string) => /^word-atlas:ethan-spelling:\d+$/.test(key);
@@ -13,7 +26,7 @@ function validValue(key: string, field: unknown, value: unknown) {
   if (key.includes(":sentence-review:")) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return false;
     const v = value as Record<string, unknown>;
-    return ["active", "mastered", "removed"].includes(v.status as string) && Array.isArray(v.days) && v.days.length <= 3 && v.days.every((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)) && typeof v.lastDay === "string" && (v.lastDay === "" || /^\d{4}-\d{2}-\d{2}$/.test(v.lastDay)) && typeof v.lastPassed === "boolean" && Object.keys(v).every((k) => ["status","days","lastDay","lastPassed"].includes(k));
+    return ["active", "mastered", "removed"].includes(v.status as string) && Array.isArray(v.days) && v.days.length <= 3 && v.days.every((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)) && typeof v.lastDay === "string" && (v.lastDay === "" || /^\d{4}-\d{2}-\d{2}$/.test(v.lastDay)) && typeof v.lastPassed === "boolean" && (v.history === undefined || validHistory(v.history)) && Object.keys(v).every((k) => ["status","days","lastDay","lastPassed","history"].includes(k));
   }
   if (key.includes(":vocabulary:")) {
     if (!value || typeof value !== "object" || Array.isArray(value)) return false;
