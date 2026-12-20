@@ -4,6 +4,12 @@
 
 Reflux 基于 [designfuchen/word-atlas](https://github.com/designfuchen/word-atlas) 二次开发，保留原项目署名与以下授权声明。新增代码按 MIT 发布。Ethan 课程原声／字幕、朗文词典与个人学习数据不包含在公开发布包中，也不由这里的 CC BY 4.0 声明重新授权；自行导入的材料保留各自权利。
 
+## NGSL 1.2 高频词表 / New General Service List
+
+[New General Service List 1.2](https://www.newgeneralservicelist.com/new-general-service-list) 由 Charles Browne、Brent Culligan、Joseph Phillips 编制。本项目将词表整理为本地图鉴匹配索引、词频与词性字段及词形映射，经过筛选及格式转换。随附的 `src/data/ngsl-index.json` 和 `src/data/ngsl-forms.json` 按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 提供。再分发时请保留署名和许可链接，注明修改，并以相同或兼容许可共享改编数据。
+
+The NGSL 1.2 data by Charles Browne, Brent Culligan and Joseph Phillips was filtered and reformatted for atlas matching, ranks, part-of-speech labels and word forms. The two NGSL data files above are distributed under CC BY-SA 4.0. The code and other datasets retain their respective licenses below.
+
 ## 英语词形数据 / English inflections
 
 `src/data/english-inflections.json` is a generated subset of the English
