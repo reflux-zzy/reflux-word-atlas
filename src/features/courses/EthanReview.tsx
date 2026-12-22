@@ -70,7 +70,15 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
   const quick = quickQueue(study.sentences.map((s, i) =>
     sentenceReviewId(study.episodeId, sentenceIndex(s, i))).filter(key => schedules.has(key)));
   const [quickRound, setQuickRound] = useState(false);
-  const displayed = allEntries.filter(([id]) => statusFilter === "retry" ? quick.retry.includes(id) : statusFilter === "all" || (sentenceReviewKey(id) ? sentenceState(id).status : "active") === statusFilter);
+  const displayed = allEntries.filter(([id]) => {
+    if (statusFilter === "all") return true;
+    if (statusFilter === "retry") return quick.retry.includes(id);
+    const state = sentenceReviewKey(id) ? sentenceState(id) : undefined;
+    if (statusFilter.startsWith("errors-")) {
+      return (state?.history?.mistakes ?? 0) >= Number(statusFilter.slice(7));
+    }
+    return (state?.status ?? "active") === statusFilter;
+  });
   const due = available.filter(([, state]) => !state || state.due <= now);
   const spellingDue = due.filter(([id]) => id.startsWith("dictation-"));
   const byWord = new Map(atlas.words.map((word) => [word.word.toLowerCase(), word.id]));
@@ -315,7 +323,11 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
           </div>
           {game && <EthanWordGame key={game + ":" + puzzleWords.map(({ answer }) => answer).join(",")}
             mode={game} words={puzzleWords} />}
-          {allEntries.length > 0 && <><div className="review-list-toolbar" hidden={!managing}><label>句子状态 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="active">待巩固</option><option value="retry">重点复习</option><option value="mastered">已掌握</option><option value="all">全部</option></select></label><span>{displayed.length} 项 <span className="review-list-hint">· 独立通过 3 个练习日后停止自动安排</span></span></div><p hidden={!managing} className="ngsl-count">最近 8 次整句拼写，右侧最新 · 绿点独立拼对，红点拼错或删改，黄点借助提示或多次重听</p><ul id="ethan-review-queue" className="ethan-review-queue" hidden={!managing}>
+          {allEntries.length > 0 && <><div className="review-list-toolbar" hidden={!managing}><label>句子状态 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}><option value="active">待巩固</option><option value="retry">重点复习</option><option value="mastered">已掌握</option><option value="all">全部</option>
+              <optgroup label="加入复习后的累计错次">
+                {[1, 2, 3].map(n => <option key={n} value={"errors-" + n}>拼错 ≥ {n} 次</option>)}
+              </optgroup>
+            </select></label><span>{displayed.length} 项 <span className="review-list-hint">· 独立通过 3 个练习日后停止自动安排</span></span></div><p hidden={!managing} className="ngsl-count">最近 8 次整句拼写，右侧最新 · 绿点独立拼对，红点拼错或删改，黄点借助提示或多次重听</p><ul id="ethan-review-queue" className="ethan-review-queue" hidden={!managing}>
               {displayed.map(([id]) => {
                 const item = cards.get(id)!;
                 const state = sentenceReviewKey(id) ? sentenceState(id) : undefined;
