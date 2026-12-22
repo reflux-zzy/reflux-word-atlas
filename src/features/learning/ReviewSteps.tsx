@@ -1,7 +1,7 @@
 import { canonical, submitPersonal } from "../../store/contextReview";
 import { ContextReview } from "./ContextReview";
 import { WordCardExtras } from "../../ui/WordCardExtras";
-import { gradePersonal } from "../../store/session";
+import { earlyPractice, gradePersonal } from "../../store/session";
 import type { Grade } from "../../store/srs";
 import { ArrowRight, Check, Volume2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -120,7 +120,7 @@ export function PersonalReview({step,session,previous}:{step:Extract<Step,{kind:
  const item=useStore(s=>s.progress.personal?.[step.id]);
  const [shown,show]=useState(false);
  const elapsed=useStepTimer();
- const done=!!session.graded[step.id] || session.index < (session.furthestIndex??session.index) || !item || item.paused || (item.card?.due??0)>Date.now();
+ const done=!!session.graded[step.id] || session.index < (session.furthestIndex??session.index) || !item || item.paused || (!earlyPractice(session,item.card?.due) && (item.card?.due??0)>Date.now());
  const next=(grade?:Grade)=>{
    stopAudio();
    if(store.get().progress.session!==session)return;

@@ -1,12 +1,12 @@
 import { filterRemaining } from "./wordStatus";
 import type { ActiveSession, Progress } from "./store";
-import { needsPractice } from "./wordRegistry";
+import { canSelectForPractice, needsPractice } from "./wordRegistry";
 
 // Keep the visited prefix intact: answer history and drafts use step indices.
 export function reconcile(s: ActiveSession | undefined, p: Progress) {
   if (!s || s.finished) return;
   return filterRemaining(s, step => {
-    if (step.kind === "reading-card") return needsPractice(p, step.id) && (p.personal?.[step.id]?.card?.last ?? 0) < s.started;
+    if (step.kind === "reading-card") return (s.readingUnit?.startsWith("course-vocab/") ? canSelectForPractice(p, step.id) : needsPractice(p, step.id)) && (p.personal?.[step.id]?.card?.last ?? 0) < s.started;
     const card = p.cards[step.id];
     return (
       !p.ngslKnown.includes(step.id) &&

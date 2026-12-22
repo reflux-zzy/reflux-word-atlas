@@ -11,10 +11,16 @@ export function previewStatus(p:Progress,id:string) {
     p.personal?.[id] || p.dailyWordQueue.includes(id) ? "已收录" : null);
 }
 
-export function needsPractice(p: Progress, id: string, now = Date.now()) {
+export function canSelectForPractice(p: Progress, id: string) {
   const status = wordStatus(p, id);
   if (status === "已掌握" || status === "语境已会") return false;
-  if (id.startsWith("personal:")) return !p.personal?.[id]?.paused && (p.personal?.[id]?.card?.due ?? 0) <= now;
+  return !p.personal?.[id]?.paused;
+}
+
+export function needsPractice(p: Progress, id: string, now = Date.now()) {
+  if (!canSelectForPractice(p,id)) return false;
+  const status = wordStatus(p,id);
+  if (id.startsWith("personal:")) return (p.personal?.[id]?.card?.due ?? 0) <= now;
 
   return !status || (status === "学习中" && p.cards[id]?.due <= now);
 }

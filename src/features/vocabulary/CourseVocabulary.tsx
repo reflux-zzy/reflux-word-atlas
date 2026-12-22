@@ -2,7 +2,7 @@ import { definition, enroll } from "./collectWords";
 import { courseUnit, enterReading, reconcile } from "../../store/readingSessions";
 import { buildMixedSession } from "../../store/contextReview";
 import { useSources } from "../../ui/WordSources";
-import { wordIndex, resolveWordId, needsPractice } from "../../store/wordRegistry";
+import { wordIndex, resolveWordId, needsPractice, canSelectForPractice } from "../../store/wordRegistry";
 import { vocabularyMetrics, type VocabularyText } from "./vocabularyOrder";
 import { useEffect, useRef, useState } from "react";
 import { Grid3x3, List, MoreHorizontal, Volume2 } from "lucide-react";
@@ -74,7 +74,7 @@ export function CourseVocabulary({ library, course, play, segments, courses, onO
     const id=identity(sources[0]);
     return (atlas.byId.has(id)||progress.personal?.[id]) && needsPractice(progress,id);
   });
-  const selectable = entries.filter(([, sources]) => needsPractice(progress, identity(sources[0])));
+  const selectable = entries.filter(([, sources]) => canSelectForPractice(progress, identity(sources[0])));
   const selected = selectable.filter(([word]) => selection.has(word));
   const unit = courseUnit(library, course);
   const paused = reconcile(progress.pausedReading?.["unit:" + unit], progress);
@@ -111,7 +111,7 @@ export function CourseVocabulary({ library, course, play, segments, courses, onO
         next = enroll(next, { ...source, wordId: undefined }, meanings.get(word) ?? "");
       }
       const ids = [...new Set(chosen.map(([, sources]) => identity(sources[0])))].filter(id =>
-        (atlas.byId.has(id) || next.personal?.[id]) && needsPractice(next, id));
+        (atlas.byId.has(id) || next.personal?.[id]) && (onlySelected ? canSelectForPractice(next, id) : needsPractice(next, id)));
       const failed = missing.filter(([, [source]]) => !next.personal?.[identity(source)]).map(([word]) => word);
       if (failed.length) {
         setNotice("本地词典未找到释义：" + failed.join("、") + "。请在个人词库补充释义，或取消勾选后重试。");
@@ -145,10 +145,10 @@ export function CourseVocabulary({ library, course, play, segments, courses, onO
       }}>继续生词本复习（{paused.index + 1}/{paused.steps.length}）</button>}
       <button type="button" className="btn btn-primary" disabled={busy || !eligible.length} onClick={() => startReview(false)}>复习当前范围（{eligible.length}）</button>
       <button type="button" className="btn btn-ghost" disabled={busy || !selected.length} onClick={() => startReview(true)}>复习选中（{selected.length}）</button>
-      <button type="button" className="scene-word" onClick={() => setSelection(new Set(selectable.map(([word]) => word)))}>全选可复习词</button>
+      <button type="button" className="scene-word" onClick={() => setSelection(new Set(selectable.map(([word]) => word)))}>全选可复习词（{selectable.length}）</button>
       <button type="button" className="scene-word" onClick={() => setSelection(new Set())}>清空选择</button>
     </div>
-    <p className="ngsl-count">「复习当前范围」只包含已收录的新词和到期词。勾选「词典生词」并点击「复习选中」，将自动查找释义并收录到个人词库。生词本不会因本次通过而自动移除。</p>
+    <p className="ngsl-count">「复习当前范围」只包含已收录的新词和到期词。手动勾选可提前练习未到期的词，不改变复习时间。勾选「词典生词」并点击「复习选中」，将自动查找释义并收录到个人词库。生词本不会因本次通过而自动移除。</p>
     {progress.session && !progress.session.finished && <p className="ngsl-count">日常练习已保留，退出本轮后可从首页继续。</p>}
     {busy && <p role="status">正在查找本地释义…</p>}
     {notice && <p role="status">{notice}</p>}
@@ -158,7 +158,7 @@ export function CourseVocabulary({ library, course, play, segments, courses, onO
         const status = wordStatus(progress, id) ?? (personal ? personal.paused?"已暂停":personal.card?"学习中":"个人新词":null);
         const open = () => ref ? openWord(ref.id) : setDictionary(word);
         return <li className={view === "grid" ? "vocabulary-card" : "vocabulary-row"} key={word}>
-          <input className="vocabulary-select" type="checkbox" aria-label={"选择 " + word} checked={available && selection.has(word)} disabled={busy || !available} title={!available ? "已认识、已暂停或未到期" : "选择加入本轮复习"} onChange={(e) => setSelection((old) => { const next = new Set(old); if (e.target.checked) next.add(word); else next.delete(word); return next; })} />
+          <input className="vocabulary-select" type="checkbox" aria-label={"选择 " + word} checked={available && selection.has(word)} disabled={busy || !available} title={!available ? "已认识或已暂停" : "选择加入本轮复习"} onChange={(e) => setSelection((old) => { const next = new Set(old); if (e.target.checked) next.add(word); else next.delete(word); return next; })} />
           <VocabularyWord word={word} entry={ref} grid={view === "grid"} onOpen={open}
             meaning={ref?.zh ?? personal?.meaning ?? "本地词典查看释义"}
             caption={<>{status ?? (ref ? "未学" : "词典生词")}{sort === "frequency" && ` · 出现 ${metrics.get(word)?.count ?? 0} 次`}</>}>

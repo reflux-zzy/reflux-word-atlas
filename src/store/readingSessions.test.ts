@@ -1,10 +1,10 @@
-import { needsPractice, personalId, resolveWordId } from "./wordRegistry";
+import { canSelectForPractice, needsPractice, personalId, resolveWordId } from "./wordRegistry";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { courseUnit, reviewReturn, enterReading, leaveReading, reconcile } from "./readingSessions";
 import { defaultSettings, emptyProgress, sanitizeProgress, store, type ActiveSession } from "./store";
 import { setManualKnown } from "./wordStatus";
-import { stepBreakdown, advance, previousStep, gradeFor } from "./session";
+import { gradePersonal, stepBreakdown, advance, previousStep, gradeFor } from "./session";
 import { mergeProgressBackups, parseProgressBackup } from "./mergeBackup";
 import { Rating, review } from "./srs";
 
@@ -132,4 +132,21 @@ test("summary counts personal assessments once and distinguishes previews and re
     {kind:"meaning",id:"a",retry:true},
   ] };
   assert.deepEqual(stepBreakdown(session),{previews:1,first:2,retries:1,personal:1});
+});
+
+test("selecting a future personal word allows rehearsal without rescheduling", () => {
+  const id = personalId("cleanser"), p = emptyProgress("test");
+  const card = review(undefined, Rating.Good, 100, 0.9);
+  const item = { term:"cleanser", meaning:"清洁剂", card };
+  p.personal = { [id]: item };
+  p.session = {...daily, started:200, readingUnit:courseUnit("demo","1"), steps:[
+    {kind:"reading-card", id, word:item, assess:true}
+  ], index:0, reviewIds:[id], newIds:[]};
+  assert.equal(needsPractice(p,id,200),false);
+  assert.equal(canSelectForPractice(p,id),true);
+  assert.ok(reconcile(p.session,p));
+  const result = gradePersonal(p,id,Rating.Again,0.9,300);
+  assert.equal(result.session?.graded[id],Rating.Again);
+  assert.equal(result.personal?.[id].card,card);
+  assert.equal(canSelectForPractice(setManualKnown(p,[id],true),id),false);
 });

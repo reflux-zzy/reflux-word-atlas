@@ -138,6 +138,11 @@ export function gradeFor(kind: QuizKind, correct: boolean, ms: number, hinted: b
   return Rating.Good;
 }
 
+// Elective course practice counts within the round, without moving the FSRS due date.
+export function earlyPractice(s: ActiveSession, due?: number) {
+  return !!s.readingUnit?.startsWith("course-vocab/") && due !== undefined && due > s.started;
+}
+
 /** Apply an answer. Only the first attempt for a word in a session updates memory and stats. */
 export function answer(atlas: Atlas, step: Step & { kind: QuizKind }, correct: boolean, grade: Grade, value: string) {
   const { settings } = store.get();
@@ -147,7 +152,9 @@ export function answer(atlas: Atlas, step: Step & { kind: QuizKind }, correct: b
     const pending = { correct, value };
     let next: Progress = { ...p, session: { ...sess, draft: undefined, pending, answers: { ...sess.answers, [sess.index]: pending } } };
     const first = !(step.id in sess.graded) && !step.retry;
-    if (first) {
+    if (first && earlyPractice(sess, p.cards[step.id]?.due)) {
+      next.session = { ...next.session!, graded: { ...sess.graded, [step.id]: grade } };
+    } else if (first) {
       next = {
         ...next,
         cards: { ...next.cards, [step.id]: review(p.cards[step.id], grade, Date.now(), settings.retention) },
@@ -194,6 +201,7 @@ export function gradePersonal(p: Progress, id: string, grade: Grade, retention: 
   const item=p.personal?.[id], s=p.session;
   if(!item || item.paused || !s || s.finished || s.steps[s.index]?.id !== id || s.graded[id] || s.index < (s.furthestIndex ?? s.index)) return p;
   const fresh=!item.card;
+  if (earlyPractice(s, item.card?.due)) return {...p,session:{...s,graded:{...s.graded,[id]:grade}}};
   if(item.card && item.card.due > now) return p;
   const card=review(item.card, grade, now, retention);
   return bumpDay({...p,personal:{...p.personal,[id]:{...item,card}},session:{...s,graded:{...s.graded,[id]:grade}}},
