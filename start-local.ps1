@@ -37,6 +37,15 @@ if (Test-Path -LiteralPath $voiceLauncher) {
 }
 
 if (-not $running) {
+    $ghFile = Join-Path $stateDir 'gh-path.txt'
+    if (-not $env:ATLAS_GH_PATH -and (Test-Path -LiteralPath $ghFile -PathType Leaf)) {
+        $ghPath = ([string](Get-Content -LiteralPath $ghFile -Raw -Encoding UTF8)).Trim()
+        if ($ghPath -match '^[A-Za-z]:[\\/].*[\\/]gh\.exe$' -and (Test-Path -LiteralPath $ghPath -PathType Leaf)) {
+            $env:ATLAS_GH_PATH = $ghPath
+        } else {
+            Write-Warning 'Invalid GitHub CLI path. Check .local/deploy/gh-path.txt.'
+        }
+    }
     if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'dist/index.html'))) {
         throw 'The app has not been built. Build the project before starting it.'
     }
