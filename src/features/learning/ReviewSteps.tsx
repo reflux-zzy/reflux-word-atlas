@@ -1,3 +1,4 @@
+import { NewWordKnown } from "../../ui/NewWordKnown";
 import { canonical, submitPersonal } from "../../store/contextReview";
 import { ContextReview } from "./ContextReview";
 import { WordCardExtras } from "../../ui/WordCardExtras";
@@ -135,6 +136,7 @@ export function PersonalReview({step,session,previous}:{step:Extract<Step,{kind:
  {step.word.occurrence && <PreviewOriginalSentence sentence={step.word.occurrence.sentence} clip={step.audio} accent={settings.accent}/>}
  <WordCardExtras mode="personal" id={step.id} term={step.word.term} /></div>}
  <footer className="reading-review-actions">{previous}
+ {!done && <NewWordKnown id={step.id} />}
  {done?<button className="btn btn-primary" onClick={()=>next()}>继续</button>:!shown?<button className="btn btn-primary" onClick={()=>show(true)}>查看释义</button>:
  ([Rating.Again,Rating.Hard,Rating.Good,Rating.Easy] as const).map((grade,i)=><button key={grade} className="btn btn-ghost" onClick={()=>next(grade)}>{["忘了","模糊","记得","轻松"][i]}</button>)}
  </footer></div>

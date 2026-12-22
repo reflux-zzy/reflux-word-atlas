@@ -1,3 +1,4 @@
+import { NewWordKnown } from "../ui/NewWordKnown";
 import { useKeys } from "../lib/useKeys";
 import { useStepTimer } from "../features/learning/useStepTimer";
 import { TimedContext, PersonalReview, ReadingCard } from "../features/learning/ReviewSteps";
@@ -104,7 +105,7 @@ function Runner({ session }: { session: ActiveSession }) {
         </span>
         <AmbiencePicker />
       </header>
-      <main className={`learn-stage ${step.kind === "intro" ? "has-intro" : ""}`} key={`${session.id}-${session.index}`}>
+      <main className={`learn-stage ${step.kind === "intro" ? "has-intro" : ""}`} key={`${session.id}-${session.index}-${step.id}`}>
         {session.contexts?.[step.id] && !("retry" in step && step.retry)
           ? <TimedContext session={session} previous={previous} saveDraft={saveDraft}/>
           : step.kind === "intro" ? <Intro step={step} previous={previous} />
@@ -135,6 +136,7 @@ function Intro({ step, previous }: { step: Step; previous: React.ReactNode }) {
       <EntryView entry={entry} mode="intro" />
       <footer className="learn-actions">
         {previous}
+        <NewWordKnown id={step.id} />
         <button className="btn btn-primary btn-xl" onClick={next} autoFocus>
           开始练习 <ArrowRight size={20} />
         </button>
