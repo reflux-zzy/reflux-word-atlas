@@ -43,12 +43,32 @@ export function recordSentencePass(id: string, passed: boolean, completedIssues?
   if (after !== before) saveStudyValue(sentenceStateKey(id), after);
 }
 
-export function quickQueue(ids: string[], read = sentenceState) {
+export const roundKey = (episode: string) => "word-atlas:quick-round:" + episode;
+export const resultKey = (id: string) => "word-atlas:quick-result:" + id;
+export function quickRoundNumber(episode: string) {
+  const number = readStudyValue(roundKey(episode));
+  return typeof number === "number" && Number.isSafeInteger(number) && number >= 2 ? number : 1;
+}
+
+// One bounded record per sentence. A new round makes older results irrelevant.
+export const quickResult = (number: number, passed: boolean) => number * 2 + Number(passed);
+
+export function quickQueue(ids: string[], read = sentenceState, number = 1, result = readStudyValue) {
+  const eligible: string[] = [];
   const retry: string[] = [], fresh: string[] = [];
   for (const id of new Set(ids)) {
     const state = read(id);
+    if (state.status === "removed") continue;
+    eligible.push(id);
+    if (number > 1) {
+      const value = result(resultKey(id));
+      if (value !== quickResult(number, true)) {
+        (value === quickResult(number, false) ? retry : fresh).push(id);
+      }
+      continue;
+    }
     if (state.status !== "active" || state.lastPassed) continue;
     (state.lastDay ? retry : fresh).push(id);
   }
-  return { retry, fresh, order: [...retry, ...fresh] };
+  return { eligible, retry, fresh, order: [...retry, ...fresh] };
 }

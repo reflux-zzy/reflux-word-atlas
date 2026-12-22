@@ -1,7 +1,8 @@
 import { buildMixedSession } from "../../store/contextReview";
 import { useSources } from "../../ui/WordSources";
 import { RotateCcw, X } from "lucide-react";
-import { quickQueue, sentenceState, setSentenceState } from "./sentenceReviewState";
+import { saveStudyValue } from "./studyStorage";
+import { quickResult, quickRoundNumber, resultKey, roundKey, quickQueue, sentenceState, setSentenceState } from "./sentenceReviewState";
 import { useEffect, useState } from "react";
 import { useAtlas } from "../../atlas/context";
 import { go } from "../../lib/router";
@@ -67,9 +68,10 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
   }
   const allEntries = [...schedules].filter(([id]) => !sentenceReviewKey(id) || sentenceState(id).status !== "removed");
   const available = allEntries.filter(([id]) => !sentenceReviewKey(id) || sentenceState(id).status === "active");
+  const roundNumber = quickRoundNumber(study.episodeId);
   const quick = quickQueue(study.sentences.map((s, i) =>
-    sentenceReviewId(study.episodeId, sentenceIndex(s, i))).filter(key => schedules.has(key)));
-  const [quickRound, setQuickRound] = useState(false);
+    sentenceReviewId(study.episodeId, sentenceIndex(s, i))).filter(key => schedules.has(key)), sentenceState, roundNumber);
+  const [quickRound, setQuickRound] = useState(0);
   const displayed = allEntries.filter(([id]) => {
     if (statusFilter === "all") return true;
     if (statusFilter === "retry") return quick.retry.includes(id);
@@ -199,7 +201,7 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
     go({ page: "learn" });
   };
 
-  const startRound = (items: typeof due, quickMode = false) => {
+  const startRound = (items: typeof due, quickMode = 0) => {
     setQuickRound(quickMode);
     const ordered = quickMode ? items : [...items].sort(([a], [b]) => {
       const ai = sentenceReviewKey(a) ? indexFor(a) : -1;
@@ -234,9 +236,9 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
       <div hidden={summary}>
       {card && id ? (
         <div className="ethan-review-card" key={id}>
-          {quickRound && <p className="ngsl-count" role="status">
-            快速巩固 · {planned.indexOf(id) + 1}/{planned.length} · {completedId === id
-              ? quick.retry.includes(id) ? "下轮重点复习" : "本句已通过"
+          {quickRound > 0 && <p className="ngsl-count" role="status">
+            第 {quickRound} 轮快速巩固 · {planned.indexOf(id) + 1}/{planned.length} · {completedId === id
+              ? quick.retry.includes(id) ? "本轮需重练" : "本句已通过"
               : quick.retry.includes(id) ? "重点复习" : "待练句"}
           </p>}
           {spellingIndex !== undefined ? <EthanSentenceStudy key={id} {...study} active={!summary} review={{
@@ -250,6 +252,10 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
                   [planned.indexOf(id)]: { independent: detail.independent, words: detail.words },
                 } };
               });
+              if (quickRound > 1 && quickRound === quickRoundNumber(study.episodeId) &&
+                  !saveStudyValue(resultKey(id), quickResult(quickRound, clean))) {
+                toast("本句巩固进度未保存，请检查浏览器存储空间。");
+              }
               gradeCard(id, clean ? Rating.Good : Rating.Again, false);
               const nextId = round?.find((entry) => entry !== id && members.has(entry));
               if (!quickRound && nextId && (!sentenceReviewKey(nextId) || study.sentences[indexFor(nextId)]?.group !== study.sentences[spellingIndex]?.group)) {
@@ -291,12 +297,23 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
         </div>
       ) : (
         <>
-          {allEntries.some(([key]) => sentenceReviewKey(key)) && <div className="scene-listening-actions">
-            <button className="btn btn-primary" type="button" disabled={!quick.order.length}
-              onClick={() => startRound(quick.order.map(key => [key, schedules.get(key) ?? null]), true)}>
-              {quick.order.length ? "快速巩固（" + quick.order.length + "）" : "快速巩固已完成"}
+          {quick.eligible.length > 0 && <div className="scene-listening-actions">
+            <button className="btn btn-primary" type="button" onClick={() => {
+              const restart = !quick.order.length;
+              const number = restart ? roundNumber + 1 : roundNumber;
+              if (restart && !saveStudyValue(roundKey(study.episodeId), number)) {
+                toast("无法保存新轮次，请检查浏览器存储空间。");
+                return;
+              }
+              startRound((restart ? quick.eligible : quick.order).map(key => [key, schedules.get(key) ?? null]), number);
+            }}>
+              {quick.order.length
+                ? "第 " + roundNumber + " 轮快速巩固（剩余 " + quick.order.length + " 句）"
+                : "开启新一轮巩固（" + quick.eligible.length + " 句）"}
             </button>
-            <span className="ngsl-count">先练 {quick.retry.length} 句重点句，再练 {quick.fresh.length} 句待练句。独立通过后不再加入快速巩固。</span>
+            <span className="ngsl-count">{quick.order.length
+              ? <>先练 {quick.retry.length} 句重点句，再练 {quick.fresh.length} 句待练句。独立通过后本轮不再重复。</>
+              : <>第 {roundNumber} 轮已完成。下一轮从头练习本集复习句，包含已掌握的句子，保留学习记录。</>}</span>
           </div>}
           <p className="ngsl-count" role="status">
             {available.length === 0 ? (allEntries.length ? "本集暂无待巩固条目，已掌握记录可在管理复习中查看。" : "可以把本集需要巩固的词语或句子加入复习。") :
@@ -335,7 +352,7 @@ export function EthanReview({ study, onRoundChange, showMixedReview = true, seri
                 return <li key={id}>
                   <div className="review-row-body"><p className="review-row-sentence" lang="en">{sentenceReviewKey(id) ? item.sentence : item.text}</p>
                     <div className="review-row-meta"><span>{item.prompt}</span>{state && <span className={"review-state-badge" + (state.status === "mastered" ? " is-mastered" : "")}>
-                      {state.status === "mastered" ? "已掌握" : quick.retry.includes(id) ? "重点复习" : state.lastPassed ? "快速已通过" : "待巩固"}</span>}
+                      {quick.retry.includes(id) ? "重点复习" : state.status === "mastered" ? "已掌握" : quick.fresh.includes(id) ? "待巩固" : "快速已通过"}</span>}
                       {history && <span className="review-day-progress">
                         <span className="review-day-dots" role="img" aria-label={history.recent.map(x => outcomeLabels[x]).join("、")}>
                           {history.recent.map((x, i) => <i key={i} className={"is-" + x} title={outcomeLabels[x]} />)}

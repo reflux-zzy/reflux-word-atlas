@@ -17,7 +17,7 @@ function validHistory(value: unknown) {
 export interface StudyRecord extends Stamp { value: unknown }
 export type StudyRecords = Record<string, StudyRecord>;
 const resultKey = (key: string) => /^word-atlas:ethan-spelling:\d+$/.test(key);
-export const sharedStudyKey = (key: string) => /^word-atlas:(?:course-preview:\d+:\d+|ethan-known-senses|ethan-episode|reading-size|reading-marks|library-track:[a-zA-Z0-9_-]+|ethan-sentence:\d+|course-position:\d+|ethan-spelling:\d+|subtitle-layout:\d+|sentence-review:dictation-\d+-\d+|vocabulary:[a-z0-9%\-]+:\d+:\d+)$/.test(key);
+export const sharedStudyKey = (key: string) => /^word-atlas:(?:quick-round:\d+|quick-result:dictation-\d+-\d+|course-preview:\d+:\d+|ethan-known-senses|ethan-episode|reading-size|reading-marks|library-track:[a-zA-Z0-9_-]+|ethan-sentence:\d+|course-position:\d+|ethan-spelling:\d+|subtitle-layout:\d+|sentence-review:dictation-\d+-\d+|vocabulary:[a-z0-9%\-]+:\d+:\d+)$/.test(key);
 const recordKey = (key: string, field: string | null) => JSON.stringify([key, field]);
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 function validValue(key: string, field: unknown, value: unknown) {

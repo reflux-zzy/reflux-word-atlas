@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finishSentence, quickQueue, nextSentenceState, type SentenceReviewState } from "./sentenceReviewState";
+import { emptyProgress, sanitizeProgress } from "../../store/store";
+import { readSharedStudyValue, writeStudyRecords, mergeStudyRecords } from "../../store/studyRecords";
+import { quickResult, resultKey, roundKey, finishSentence, quickQueue, nextSentenceState, type SentenceReviewState } from "./sentenceReviewState";
 const active = (): SentenceReviewState => ({status:"active",days:[],lastDay:"",lastPassed:false});
 test("three distinct practice days graduate; skipped days do not break the streak", () => {
  let state = nextSentenceState(active(),true,"2026-11-01");
@@ -56,4 +58,26 @@ test("only finished attempts add dots, independently of the three-day schedule",
   assert.deepEqual(current.history, {recent:Array(8).fill("correct"), mistakes:2, streak:10});
   const removed = {...current, status:"removed" as const};
   assert.equal(finishSentence(removed, true, day, {}), removed);
+});
+
+test("restart in subtitle order, resume misses first, keep mastery and skip removals", () => {
+  const ids = [0,1,2,3].map(i => "dictation-22-" + i);
+  const read = (id: string): SentenceReviewState => ({
+    ...active(), lastPassed: true, status: id === ids[0] ? "mastered" : id === ids[3] ? "removed" : "active",
+  });
+  const first = quickQueue(ids, read);
+  assert.deepEqual(first.order, []);
+  assert.deepEqual(first.eligible, ids.slice(0,3));
+  const base = emptyProgress("test");
+  const started = writeStudyRecords(base, roundKey("22"), 2, null);
+  assert.deepEqual(started.ethanCards, base.ethanCards);
+  const passed = writeStudyRecords(started, resultKey(ids[0]), quickResult(2,true), null);
+  const missed = writeStudyRecords(started, resultKey(ids[2]), quickResult(2,false), null);
+  const restored = sanitizeProgress({ ...base, studyRecords: mergeStudyRecords(passed.studyRecords, missed.studyRecords) }, "test");
+  const get = (key:string) => readSharedStudyValue(restored,key,null);
+  assert.equal(get(roundKey("22")),2);
+  assert.equal(get(roundKey("23")),null);
+  assert.deepEqual(quickQueue(ids, read, 2, get).order, [ids[2],ids[1]]);
+  assert.deepEqual(quickQueue(ids, read, 2, () => quickResult(2,true)).order, []);
+  assert.deepEqual(quickQueue(ids, read, 3, get).order, first.eligible);
 });
