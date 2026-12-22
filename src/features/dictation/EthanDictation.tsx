@@ -3,7 +3,7 @@ import { rememberVocabulary } from "../vocabulary/vocabulary";
 import { useEffect, useId, useRef, useState } from "react";
 import { openWord, useLocation } from "../../lib/router";
 import { spellingCorrectSound as correctSound, createFeedbackSequence, playFile, preloadFiles } from "../../lib/sound";
-import { LocalDictionary } from "../dictionary/LocalDictionary";
+import { CourseDictionary } from "../courses/CourseDictionary";
 import type { WordRef } from "../../atlas/types";
 import type { StudySentence } from "../courses/sentenceStudy";
 import { reportLearningEvent } from "../../store/learningEvents";
@@ -271,7 +271,7 @@ export function EthanDictation({ sentence, index, episodeId, words, wordmap, sta
           <div>
             <strong lang="en">{slots[localCard].text}</strong>
             <p lang="en">{slots[localCard].prompt}</p>
-            <LocalDictionary key={localCard} word={wordmap[slots[localCard].key] ?? slots[localCard].key}
+            <CourseDictionary source={{ course: episodeId, index: sentenceIndex(sentence, index), sentence: sentence.en, start: sentence.start, end: sentence.end }} key={localCard} word={wordmap[slots[localCard].key] ?? slots[localCard].key}
               auto onClose={() => { setLocalCard(undefined); requestAnimationFrame(() => input.current?.focus()); }} />
             <button type="button" className="scene-word" onClick={() => { setLocalCard(undefined); input.current?.focus(); }}>关闭词卡</button>
           </div>

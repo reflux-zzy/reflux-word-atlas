@@ -14,7 +14,7 @@ import { escapeRegex, type EthanCard, type Vocabulary } from "./ethanVocabulary"
 import type { AudioRange, StudySentence } from "./sentenceStudy";
 import { linkedWords } from "./ethanLibrary";
 import { EthanDictation } from "../dictation/EthanDictation";
-import { LocalDictionary } from "../dictionary/LocalDictionary";
+import { CourseDictionary } from "./CourseDictionary";
 import { CompletedSentenceHistory } from "./CompletedSentenceHistory";
 import { REVISION_RULE } from "./revisionDetection";
 import { toast } from "../../ui/Toast";
@@ -269,6 +269,7 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
     } else if (index + 1 < sentences.length) changeSentence(index + 1, true);
   };
 
+  const dictionarySource = { course: episodeId, index: sentenceIndex(sentence, index), sentence: sentence.en, start: sentence.start, end: sentence.end };
   const renderCard = (term: Term, isKnown: boolean, flags: SpellingIssue[] = []) => {
     const { id, text } = term;
     const linkedWord = "word" in term && !!term.word;
@@ -315,7 +316,7 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
             {term.meaning && <p lang="en">{term.meaning}</p>}
             <div className="scene-listening-actions">
               {word ? <button className="scene-word" type="button" onClick={openDetail}>看词光卡片 · {word.word}</button>
-                : <LocalDictionary word={term.headword ?? text} onOpen={pause} />}
+                : <CourseDictionary source={dictionarySource} word={term.headword ?? text} onOpen={pause} />}
               {reviewCards.has(reviewId) && <button className="scene-word" type="button" aria-pressed={added}
                 onClick={() => toggleReview(reviewId)}>{added ? "已加入复习 · 移出" : "加入复习"}</button>}
             </div>
@@ -431,7 +432,7 @@ export function EthanSentenceStudy({ episodeId, active, wordmap, sentences, revi
         </details>}
       </div>}
       </div>
-      {contextLookup && <LocalDictionary key={contextLookup} word={contextLookup} auto onClose={() => setContextLookup(undefined)} />}
+      {contextLookup && <CourseDictionary source={dictionarySource} key={contextLookup} word={contextLookup} auto onClose={() => setContextLookup(undefined)} />}
     </section>
   );
 }

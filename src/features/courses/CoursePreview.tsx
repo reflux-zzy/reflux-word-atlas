@@ -10,7 +10,7 @@ import { flush, store, useStore } from "../../store/store";
 import { Speak } from "../../ui/Speak";
 import { toast } from "../../ui/Toast";
 import { definition } from "../vocabulary/collectWords";
-import { LocalDictionary } from "../dictionary/LocalDictionary";
+import { CourseDictionary } from "./CourseDictionary";
 import type { CourseReference, PreparedCourse } from "./sourceAdapter";
 import { loadCoursePosition, loadCourseResults, saveCoursePosition } from "./progressIdentity";
 import { candidatesFor, confirmPreview, previewWindow } from "./preview";
@@ -37,7 +37,7 @@ export function CoursePreview({reference,data,wordmap,enter}:{
     return new Set<string>();
   });
   const [showAll,setShowAll]=useState(false);
-  const [lookup,setLookup]=useState("");
+  const [lookup,setLookup]=useState<import("./preview").Candidate["item"]>();
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
   const mounted=useRef(true);
@@ -125,7 +125,7 @@ export function CoursePreview({reference,data,wordmap,enter}:{
         return <div key={id} className={"prep-word"+(!status && selected.has(id)?" picked":"")}>
           <input type="checkbox" aria-label={"选为生词 "+item.word} disabled={saving || !!status}
             checked={!status && selected.has(id)} onChange={e=>select(id,e.target.checked)}/>
-          <button type="button" className="prep-detail" onClick={()=>ref?openWord(id):setLookup(item.word)}>
+          <button type="button" className="prep-detail" onClick={()=>ref?openWord(id):setLookup(item)}>
             <strong lang="en">{detail?.term ?? item.word}</strong> {count>1 && <small>×{count}</small>}
             <span>{status ? status+" · " : ""}{detail?.meaning ?? ref?.zh ?? "本地词典"}</span>
             {detail?.hint && <small>{detail.hint}</small>}
@@ -139,6 +139,6 @@ export function CoursePreview({reference,data,wordmap,enter}:{
     {candidates.length > 12 && <div className="prep-footer"><button className="btn btn-primary" disabled={locked} onClick={finish}>{saving?"正在保存…":"确认并开始听写"}</button></div>}
     <p className="muted">确认后同步到本集生词本和今日计划，拼对一次仍保留复习资格。查不到释义的词留在个人词库待确认。</p>
     </>}
-    {lookup && <LocalDictionary auto word={lookup} key={lookup} onClose={()=>setLookup("")}/>}
+    {lookup && <CourseDictionary source={lookup} auto word={lookup.word} key={lookup.word} onClose={()=>setLookup(undefined)}/>}
   </section>;
 }

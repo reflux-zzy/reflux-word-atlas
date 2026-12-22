@@ -4,10 +4,10 @@ import { trackPlayback } from "../../lib/activity";
 import { Reader, ReaderRow, ReaderSize, ReaderTools } from "../../ui/Reader";
 import { sentenceState, setSentenceState } from "./sentenceReviewState";
 import { CourseVocabulary } from "../vocabulary/CourseVocabulary";
-import { rememberVocabulary, vocabularyItems, vocabularyKey } from "../vocabulary/vocabulary";
+import { rememberVocabulary, vocabularyKey } from "../vocabulary/vocabulary";
 import { loadReadingPreferences, loadSpellingResults, readStudyValue, saveStudyValue } from "./studyStorage";
 import { sentenceIndex } from "./identity";
-import { learningWordIds, wordStatuses, setWordStatus } from "../../store/wordStatus";
+import { learningWordIds, wordStatuses } from "../../store/wordStatus";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Bookmark, Volume2 } from "lucide-react";
 import { playingSentence, sentenceBookmarked, toggleSentenceBookmark } from "./reading";
@@ -28,7 +28,7 @@ import { addSpellingCards, sentenceReviewKey } from "../dictation/ethanSpelling"
 import type { AudioRange } from "./sentenceStudy";
 import { SceneTabs } from "../scenes/SceneTabs";
 import { LookupText } from "../../ui/LookupText";
-import { LocalDictionary } from "../dictionary/LocalDictionary";
+import { CourseDictionary } from "./CourseDictionary";
 import { importedReviewCards, reviewSource } from "./ethanLibrary";
 
 export function EthanLesson() {
@@ -162,8 +162,6 @@ function EthanEpisode({ reference, wordmap, initialPreview, initialVocabulary }:
     start: source.start, end: source.end, reason: "manual",
   };
   const readingKey = readingItem && vocabularyKey(readingItem);
-  const alreadySaved = (records: typeof progress.studyRecords) =>
-    !!readingKey && vocabularyItems(records).some(item => vocabularyKey(item) === readingKey);
   const [showChinese, setShowChinese] = useState(false);
   const revealScope = useRef<HTMLDivElement>(null);
   const toggleChinese = () => setShowChinese((shown) => !shown);
@@ -328,7 +326,7 @@ function EthanEpisode({ reference, wordmap, initialPreview, initialVocabulary }:
           {word ? <button className="scene-word" type="button" onClick={() => {
             pauseAudio();
             openWord(word.id);
-          }}>看词光卡片 · {word.word}</button> : <LocalDictionary key={phrase.id} word={phrase.headword ?? phrase.text} />}
+          }}>看词光卡片 · {word.word}</button> : <CourseDictionary source={card ? reviewSource(card, sentences, String(id)) : undefined} key={phrase.id} word={phrase.headword ?? phrase.text} />}
         </div>
       </div>
     </div>
@@ -473,15 +471,8 @@ function EthanEpisode({ reference, wordmap, initialPreview, initialVocabulary }:
                     {readingLookup?.paragraph === index && <div className="ethan-definition" aria-label="查词结果">
                       <div>
                         <strong lang="en">{readingLookup.word}</strong>
-                        <LocalDictionary key={readingKey} word={readingLookup.word}
-                          saved={alreadySaved(progress.studyRecords)} onSaveWord={() => {
-                            if (!readingItem) return false;
-                            if (alreadySaved(store.get().progress.studyRecords)) return true;
-                            void rememberVocabulary(readingItem);
-                            if (!alreadySaved(store.get().progress.studyRecords)) return false;
-                            if (matched) store.progress((p) => setWordStatus(p, matched.id, "学习中"));
-                            return true;
-                        }}
+                        <CourseDictionary key={readingKey} word={readingLookup.word}
+                          source={readingItem}
                           auto onClose={() => setReadingLookup(undefined)} />
                       </div>
                     </div>}
